@@ -1,0 +1,2864 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tombola Napoletana - Segna Numeri</title>
+    <style>
+        /* =========================================================
+           RESET & DESIGN TOKENS (100% Self-Contained Vanilla CSS)
+           ========================================================= */
+        :root {
+            --bg-wood: #1f1410;
+            --bg-wood-deep: #140c09;
+            --bg-panel: #2b1a14;
+            --parchment: #fdf6e3;
+            --parchment-dark: #f2e4c4;
+            --crimson: #7c1d1d;
+            --crimson-dark: #541212;
+            --crimson-light: #9e2a2b;
+            --gold: #d9a036;
+            --gold-bright: #f5c542;
+            --gold-soft: rgba(217, 160, 54, 0.25);
+            --text-cream: #fdf6e3;
+            --text-muted: #cbb89d;
+            --text-dark: #2c1810;
+            --emerald: #1b6e46;
+            --emerald-bright: #228b57;
+            --danger: #b91c1c;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-serif: Georgia, "Times New Roman", serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: radial-gradient(circle at top, #2e1d16 0%, var(--bg-wood-deep) 100%);
+            color: var(--text-cream);
+            font-family: var(--font-sans);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Input file sempre nascosti */
+        input[type="file"].hidden-file-input {
+            display: none !important;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           APP SHELL (ZERO-SCROLL 100dvh)
+           ========================================================= */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* =========================================================
+           TOP HEADER & PRIZE STRIP
+           ========================================================= */
+        .top-header {
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #2a1812 0%, #1c100c 100%);
+            border-bottom: 1px solid rgba(217, 160, 54, 0.3);
+            padding: 6px 8px 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            min-height: 32px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .counter-badge {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(217, 160, 54, 0.45);
+            color: var(--gold-bright);
+            font-weight: 800;
+            font-size: 12px;
+            padding: 4px 7px;
+            border-radius: var(--radius-sm);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .counter-badge span.dim {
+            opacity: 0.6;
+            font-weight: 600;
+        }
+
+        .recent-pills {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .recent-pill {
+            background: var(--crimson);
+            color: var(--text-cream);
+            border: 1px solid var(--gold);
+            font-weight: 800;
+            font-size: 12px;
+            min-width: 26px;
+            height: 24px;
+            padding: 0 5px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recent-pill.latest {
+            background: var(--gold-bright);
+            color: var(--text-dark);
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(245, 197, 66, 0.5);
+        }
+
+        .recent-empty {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .btn-hdr {
+            background: rgba(217, 160, 54, 0.16);
+            border: 1px solid rgba(217, 160, 54, 0.45);
+            color: var(--text-cream);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .btn-hdr:hover {
+            background: rgba(217, 160, 54, 0.28);
+        }
+
+        .btn-hdr.danger {
+            background: rgba(158, 42, 43, 0.4);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+            padding: 5px 9px;
+            font-size: 13px;
+        }
+
+        /* Barra Premi */
+        .prizes-strip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .prizes-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .prize-pill {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(217, 160, 54, 0.35);
+            color: var(--gold-bright);
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s, opacity 0.15s;
+        }
+
+        .prize-pill.claimed {
+            background: rgba(0, 0, 0, 0.35);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #8c7a6b;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        /* =========================================================
+           MAIN CARDS AREA (6 CARTELLE SIMULTANEE, ZERO SCROLL)
+           ========================================================= */
+        .cards-stage {
+            flex: 1;
+            min-height: 0;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .cards-grid {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .cards-grid.count-4 {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .cards-grid.count-2 {
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        @media (orientation: landscape) and (min-width: 600px) {
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+            }
+            .cards-grid.count-2 {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: 1fr;
+            }
+        }
+
+        .tombola-card {
+            background: var(--parchment);
+            border: 2px solid var(--crimson);
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+            min-height: 0;
+            min-width: 0;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tombola-card.has-latest {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 4px 16px rgba(245, 197, 66, 0.35);
+        }
+
+        .card-header {
+            flex-shrink: 0;
+            background: linear-gradient(90deg, var(--crimson-dark), var(--crimson));
+            color: var(--text-cream);
+            padding: 2px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            min-height: 20px;
+            cursor: pointer;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .card-name {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--gold-bright);
+            white-space: nowrap;
+        }
+
+        .card-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: var(--gold-bright);
+            color: var(--text-dark);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .card-badge.near {
+            background: #f97316;
+            color: #fff;
+            animation: pulseNear 1.1s infinite;
+        }
+
+        @keyframes pulseNear {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        .card-zoom-btn {
+            font-size: 11px;
+            color: rgba(253, 246, 227, 0.85);
+            padding: 0 2px;
+            line-height: 1;
+        }
+
+        .card-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            background: rgba(124, 29, 29, 0.22);
+            gap: 1px;
+            padding: 1px;
+        }
+
+        .cell {
+            background: var(--parchment);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: clamp(10px, 2.8vw, 15px);
+            color: var(--text-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell.empty {
+            background: var(--parchment-dark);
+            opacity: 0.65;
+        }
+
+        .cell.num {
+            cursor: pointer;
+        }
+
+        .cell.num.marked {
+            background: var(--crimson);
+            color: var(--gold-bright);
+            box-shadow: inset 0 0 0 1.5px var(--gold);
+        }
+
+        .cell.num.marked.latest,
+        .cell.num.latest {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1c1917;
+            font-weight: 900;
+            box-shadow: inset 0 0 0 2px #ffffff, 0 0 10px rgba(251, 191, 36, 0.9);
+            z-index: 3;
+            animation: latestPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes latestPulse {
+            0%, 100% {
+                box-shadow: inset 0 0 0 2px #ffffff, 0 0 6px rgba(251, 191, 36, 0.75);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: inset 0 0 0 2px #fffbeb, 0 0 14px rgba(251, 191, 36, 1);
+                transform: scale(1.04);
+            }
+        }
+
+        .cell.num.flash {
+            animation: goldFlash 0.85s ease-out;
+        }
+
+        @keyframes goldFlash {
+            0% { background: #fff3b0; color: #541212; transform: scale(1.12); z-index: 2; }
+            45% { background: var(--gold-bright); color: #541212; }
+            100% { transform: scale(1); }
+        }
+
+        /* =========================================================
+           BOTTOM INTEGRATED THUMB KEYPAD
+           ========================================================= */
+        .keypad-dock {
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #251610 0%, #160d0a 100%);
+            border-top: 1px solid rgba(217, 160, 54, 0.35);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 15;
+        }
+
+        .keypad-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 36px;
+        }
+
+        .keypad-display {
+            flex: 1;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(217, 160, 54, 0.35);
+            border-radius: var(--radius-sm);
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gold-bright);
+            min-width: 0;
+        }
+
+        .keypad-display .hint {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .keypad-display .ok-msg {
+            color: #6ee7b7;
+            font-size: 12px;
+        }
+
+        .btn-kp-ctrl {
+            height: 100%;
+            min-width: 38px;
+            padding: 0 9px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(217, 160, 54, 0.3);
+            color: var(--text-cream);
+            font-size: 15px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-kp-ctrl.confirm {
+            background: var(--emerald);
+            border-color: #34d399;
+            color: #fff;
+        }
+
+        .btn-kp-ctrl.undo {
+            background: rgba(217, 160, 54, 0.2);
+            color: var(--gold-bright);
+        }
+
+        .keypad-digits {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .keypad-digits.collapsed {
+            display: none;
+        }
+
+        .btn-digit {
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(180deg, #3c251c 0%, #2a1812 100%);
+            border: 1px solid rgba(217, 160, 54, 0.35);
+            color: var(--text-cream);
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-digit:active {
+            background: var(--gold);
+            color: var(--text-dark);
+        }
+
+        /* =========================================================
+           TOAST & WIN BANNER
+           ========================================================= */
+        .toast {
+            position: fixed;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 12, 9, 0.94);
+            color: var(--gold-bright);
+            border: 1px solid var(--gold);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 90;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .win-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(90vw, 330px);
+            background: linear-gradient(160deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+            border: 3px solid var(--gold-bright);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            text-align: center;
+            z-index: 80;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .win-banner.open {
+            display: flex;
+        }
+
+        .win-title {
+            font-family: var(--font-serif);
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--gold-bright);
+            margin: 0;
+        }
+
+        .win-sub {
+            font-size: 14px;
+            color: var(--text-cream);
+            margin: 0;
+        }
+
+        .win-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        /* Canvas coriandoli per Tombola */
+        .confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 85;
+            display: none;
+        }
+
+        .confetti-canvas.active {
+            display: block;
+        }
+
+        /* Pulsanti prova canzoncine */
+        .sound-test-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sound-test-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: #fff;
+            border: 1px solid rgba(124, 29, 29, 0.28);
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 13px;
+            text-align: left;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+        }
+
+        .sound-test-btn:active {
+            background: #fef3c7;
+            border-color: var(--gold);
+        }
+
+        .sound-test-btn.tombola-btn {
+            background: linear-gradient(90deg, var(--crimson) 0%, #9e2a2b 100%);
+            color: var(--gold-bright);
+            border-color: var(--gold);
+        }
+
+        .sound-test-desc {
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.75;
+        }
+
+        /* =========================================================
+           MODALS (SEMPRE NASCOSTI DI DEFAULT: display: none)
+           ========================================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--parchment);
+            color: var(--text-dark);
+            border: 2px solid var(--crimson);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            max-height: 92dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-box.small {
+            max-width: 320px;
+        }
+
+        .modal-box.fullscreen-board {
+            max-width: 620px;
+            height: 92dvh;
+        }
+
+        .modal-head {
+            flex-shrink: 0;
+            background: linear-gradient(90deg, var(--crimson-dark), var(--crimson));
+            color: var(--text-cream);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .modal-head h2 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 16px;
+            color: var(--gold-bright);
+        }
+
+        .btn-close-modal {
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Tabellone 1-90 senza scroll */
+        .board-90-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(9, 1fr);
+            gap: 3px;
+            padding: 8px;
+            background: #23140e;
+        }
+
+        .board-cell {
+            background: var(--parchment);
+            color: var(--text-dark);
+            border-radius: 5px;
+            font-weight: 800;
+            font-size: clamp(11px, 3.2vw, 16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(124, 29, 29, 0.25);
+        }
+
+        .board-cell.marked {
+            background: var(--crimson);
+            color: var(--gold-bright);
+            border-color: var(--gold);
+        }
+
+        .board-cell.marked.latest,
+        .board-cell.latest {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1c1917;
+            border-color: #ffffff;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+            z-index: 2;
+            animation: latestPulse 1.6s ease-in-out infinite;
+        }
+
+        /* Zoom singola cartella */
+        .zoom-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(3, 54px);
+            gap: 2px;
+            background: rgba(124, 29, 29, 0.3);
+            padding: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        .zoom-grid .cell {
+            font-size: 18px;
+        }
+
+        /* Bottoni generici nei modali */
+        .btn-primary {
+            background: var(--crimson);
+            color: var(--gold-bright);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-gold {
+            background: var(--gold-bright);
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .btn-emerald:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e2d5bc;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+        }
+
+        /* Tabs Serie */
+        .modal-tabs {
+            flex-shrink: 0;
+            display: flex;
+            background: var(--parchment-dark);
+            border-bottom: 1px solid rgba(124, 29, 29, 0.2);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b4e3d;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--crimson);
+            border-bottom-color: var(--crimson);
+            background: var(--parchment);
+        }
+
+        .photo-actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .preview-box {
+            background: #fff;
+            border: 1px solid rgba(124, 29, 29, 0.25);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preview-box img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            background: #f3f0ea;
+        }
+
+        .loading-box {
+            background: #fff8e7;
+            border: 1px solid var(--gold);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 4px solid rgba(124, 29, 29, 0.2);
+            border-top-color: var(--crimson);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .verify-section {
+            border-top: 1px solid rgba(124, 29, 29, 0.2);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid rgba(124, 29, 29, 0.4);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 700;
+            background: #fff;
+            color: var(--text-dark);
+        }
+
+        .integrity-box {
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .integrity-box.ok {
+            background: #dcfce7;
+            border: 1px solid #22c55e;
+            color: #166534;
+        }
+
+        .integrity-box.warn {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .edit-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .edit-cards-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .edit-card-box {
+            background: #fff;
+            border: 1px solid rgba(124, 29, 29, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .edit-card-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--crimson);
+        }
+
+        .edit-row-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .draft-num-input {
+            width: 100%;
+            text-align: center;
+            padding: 5px 2px;
+            font-size: 13px;
+            font-weight: 800;
+            border-radius: 5px;
+            border: 1px solid #cbb89d;
+            background: var(--parchment);
+            color: var(--text-dark);
+        }
+
+        .draft-num-input.invalid {
+            border-color: #dc2626;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Selettore modalità scansione (senza chiavi API) */
+        .scan-mode-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .scan-mode-btn {
+            padding: 8px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(124, 29, 29, 0.3);
+            background: #fff;
+            color: #5c4033;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .scan-mode-btn.active {
+            background: var(--crimson);
+            color: var(--gold-bright);
+            border-color: var(--crimson);
+        }
+
+        .ocr-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(124, 29, 29, 0.15);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .ocr-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--crimson), var(--gold));
+            transition: width 0.2s ease;
+        }
+
+        /* Lista Serie Salvate */
+        .saved-item {
+            background: #fff;
+            border: 1px solid rgba(124, 29, 29, 0.25);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .saved-item.active {
+            background: #fef3c7;
+            border-color: var(--crimson);
+        }
+
+        .saved-meta {
+            min-width: 0;
+        }
+
+        .saved-name {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .active-tag {
+            font-size: 10px;
+            background: var(--emerald);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .saved-sub {
+            font-size: 11px;
+            color: #6b4e3d;
+            margin-top: 2px;
+        }
+
+        .saved-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- =========================================================
+             TOP HEADER + PRIZE STRIP
+             ========================================================= -->
+        <header class="top-header">
+            <div class="header-row">
+                <div class="header-left">
+                    <div class="counter-badge"><span id="counterText">0</span><span class="dim">/90</span></div>
+                    <div id="recentNumbers" class="recent-pills">
+                        <span class="recent-empty">Pronto...</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="btnAudioToggle" type="button" class="btn-hdr" title="Attiva/Disattiva audio">🔊</button>
+                    <button id="openSoundsBtn" type="button" class="btn-hdr" title="Prova canzoncine">🎵</button>
+                    <button id="openBoardBtn" type="button" class="btn-hdr" title="Tabellone 1-90">⊞ 1-90</button>
+                    <button id="openSeriesBtn" type="button" class="btn-hdr" title="Cambia o scansiona serie">📷 Serie</button>
+                    <button id="openResetBtn" type="button" class="btn-hdr danger" title="Azzera partita">↺</button>
+                </div>
+            </div>
+            <div id="prizesBar" class="prizes-strip"></div>
+        </header>
+
+        <!-- =========================================================
+             CENTER STAGE: ALL 6 CARDS (ZERO-SCROLL)
+             ========================================================= -->
+        <main class="cards-stage">
+            <div id="cardsGrid" class="cards-grid"></div>
+        </main>
+
+        <!-- =========================================================
+             BOTTOM INTEGRATED THUMB KEYPAD
+             ========================================================= -->
+        <section class="keypad-dock" aria-label="Tastierino rapido">
+            <div class="keypad-bar">
+                <div id="keypadDisplay" class="keypad-display">
+                    <span class="hint">Digita numero (1–90)</span>
+                </div>
+                <button id="btnConfirm" type="button" class="btn-kp-ctrl confirm" title="Conferma numero">✓</button>
+                <button id="btnBackspace" type="button" class="btn-kp-ctrl" title="Cancella cifra">⌫</button>
+                <button id="btnUndo" type="button" class="btn-kp-ctrl undo" title="Annulla ultimo estratto">↩</button>
+                <button id="btnToggleKeypad" type="button" class="btn-kp-ctrl" title="Riduci/Espandi tastierino">▾</button>
+            </div>
+            <div id="keypadDigits" class="keypad-digits">
+                <button type="button" class="btn-digit" data-digit="1">1</button>
+                <button type="button" class="btn-digit" data-digit="2">2</button>
+                <button type="button" class="btn-digit" data-digit="3">3</button>
+                <button type="button" class="btn-digit" data-digit="4">4</button>
+                <button type="button" class="btn-digit" data-digit="5">5</button>
+                <button type="button" class="btn-digit" data-digit="6">6</button>
+                <button type="button" class="btn-digit" data-digit="7">7</button>
+                <button type="button" class="btn-digit" data-digit="8">8</button>
+                <button type="button" class="btn-digit" data-digit="9">9</button>
+                <button type="button" class="btn-digit" data-digit="0">0</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastEl" class="toast"></div>
+
+    <!-- CONFETTI CANVAS (TOMBOLA) -->
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+    <!-- WIN CELEBRATION BANNER -->
+    <div id="winBanner" class="win-banner">
+        <h3 id="winTitle" class="win-title">🎉 AMBO!</h3>
+        <p id="winSub" class="win-sub">Cartella 1 — Numero 45</p>
+        <div class="win-actions">
+            <button id="btnClaimWin" type="button" class="btn-gold" style="flex:1;">Segna Vinto</button>
+            <button id="btnCloseWin" type="button" class="btn-secondary" style="flex:1;">Chiudi</button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE PROVA CANZONCINE
+         ========================================================= -->
+    <div id="soundsModal" class="modal-overlay">
+        <div class="modal-box small">
+            <div class="modal-head">
+                <h2>🎵 Prova Canzoncine</h2>
+                <button id="closeSoundsBtn" type="button" class="btn-close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin:0; font-size:12px; color:#4b3629;">
+                    Ascolta la progressione musicale delle vincite (dall'Ambo alla festa di Tombola):
+                </p>
+                <div class="sound-test-list">
+                    <button type="button" class="sound-test-btn" data-test-sound="ambo">
+                        <span>🎵 Ambo <span class="sound-test-desc">· Sorriso veloce</span></span>
+                        <span>▶</span>
+                    </button>
+                    <button type="button" class="sound-test-btn" data-test-sound="terno">
+                        <span>🎵 Terno <span class="sound-test-desc">· Vivace e saltellante</span></span>
+                        <span>▶</span>
+                    </button>
+                    <button type="button" class="sound-test-btn" data-test-sound="quaterna">
+                        <span>🎶 Quaterna <span class="sound-test-desc">· Festoso e ritmato</span></span>
+                        <span>▶</span>
+                    </button>
+                    <button type="button" class="sound-test-btn" data-test-sound="cinquina">
+                        <span>🎺 Cinquina <span class="sound-test-desc">· Fanfara di festa</span></span>
+                        <span>▶</span>
+                    </button>
+                    <button type="button" class="sound-test-btn tombola-btn" data-test-sound="tombola">
+                        <span>🎉 TOMBOLA! <span class="sound-test-desc">· Tarantella + Coriandoli</span></span>
+                        <span>▶</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE TABELLONE 1-90 (ZERO SCROLL)
+         ========================================================= -->
+    <div id="boardModal" class="modal-overlay">
+        <div class="modal-box fullscreen-board">
+            <div class="modal-head">
+                <h2>Tabellone 1–90</h2>
+                <button id="closeBoardBtn" type="button" class="btn-close-modal">✕</button>
+            </div>
+            <div id="board90Grid" class="board-90-grid"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE ZOOM SINGOLA CARTELLA
+         ========================================================= -->
+    <div id="zoomModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="zoomCardTitle">Cartella 1</h2>
+                <button id="closeZoomBtn" type="button" class="btn-close-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="zoomCardGrid" class="zoom-grid"></div>
+                <div id="zoomCardStats" style="font-size:12px; font-weight:700; color:#541212; text-align:center;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE CONFERMA RESET
+         ========================================================= -->
+    <div id="resetModal" class="modal-overlay">
+        <div class="modal-box small">
+            <div class="modal-head">
+                <h2>Nuova Partita?</h2>
+                <button id="closeResetBtn" type="button" class="btn-close-modal">✕</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="margin:4px 0 8px; font-size:13px; color:#4b3629;">
+                    Tutti i numeri segnati e i premi spuntati verranno azzerati.
+                </p>
+                <div style="display:flex; gap:8px;">
+                    <button id="cancelResetBtn" type="button" class="btn-secondary" style="flex:1;">Annulla</button>
+                    <button id="confirmResetBtn" type="button" class="btn-danger" style="flex:1;">Sì, Azzera</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE GESTORE SERIE & SCANNER FOTO AI
+         ========================================================= -->
+    <div id="seriesModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2>📷 Le tue Serie di Cartelle</h2>
+                <button id="closeSeriesBtn" type="button" class="btn-close-modal">✕</button>
+            </div>
+
+            <div class="modal-tabs">
+                <button id="tabScanBtn" type="button" class="tab-btn active">📷 Scansiona Foto</button>
+                <button id="tabSavedBtn" type="button" class="tab-btn">📚 Serie Salvate (<span id="savedCountBadge">1</span>)</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- TAB 1: SCANSIONA FOTO -->
+                <div id="panelScan" style="display:flex; flex-direction:column; gap:10px;">
+                    <p style="margin:0; font-size:12px; color:#4b3629; line-height:1.4;">
+                        Fotografa le tue cartelle ben illuminate e dall'alto. La lettura avviene <strong>direttamente sul telefono</strong> (zero chiavi o account) e poi puoi ritoccare subito eventuali numeri.
+                    </p>
+
+                    <div class="scan-mode-row">
+                        <button id="mode6Btn" type="button" class="scan-mode-btn active">🗂️ 6 Cartelle insieme</button>
+                        <button id="mode1Btn" type="button" class="scan-mode-btn">🃏 1 Cartella sola</button>
+                    </div>
+
+                    <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden-file-input">
+                    <input id="galleryInput" type="file" accept="image/*" class="hidden-file-input">
+
+                    <div class="photo-actions-row">
+                        <button id="btnTakePhoto" type="button" class="btn-primary">📷 Scatta Foto</button>
+                        <button id="btnPickGallery" type="button" class="btn-gold">🖼️ Galleria</button>
+                    </div>
+
+                    <button id="btnManualSeries" type="button" class="btn-secondary" style="width:100%;">
+                        ✍️ Oppure inserisci i numeri a mano
+                    </button>
+
+                    <div id="photoPreviewWrap" class="preview-box hidden">
+                        <img id="photoPreviewImg" alt="Anteprima cartelle">
+                        <button id="btnAnalyzeAI" type="button" class="btn-emerald">✨ Leggi Numeri dalla Foto</button>
+                    </div>
+
+                    <div id="aiLoadingWrap" class="loading-box hidden">
+                        <div class="spinner"></div>
+                        <div id="ocrStatusTitle" style="font-size:13px; font-weight:800; color:#7c1d1d;">Lettura foto in corso...</div>
+                        <div class="ocr-progress-bar">
+                            <div id="ocrProgressFill" class="ocr-progress-fill"></div>
+                        </div>
+                        <div id="ocrStatusSub" style="font-size:11px; color:#6b4e3d;">Riconoscimento numeri sul dispositivo</div>
+                    </div>
+
+                    <div id="aiErrorBox" class="error-box hidden"></div>
+
+                    <div id="verifyWrap" class="verify-section hidden">
+                        <div style="font-family:Georgia,serif; font-weight:800; font-size:15px; color:#541212;">
+                            Verifica &amp; Correggi
+                        </div>
+                        <input id="newSeriesNameInput" type="text" class="text-input" placeholder="Nome della serie...">
+                        <div id="integrityReport" class="integrity-box ok"></div>
+                        <div id="editableCardsList" class="edit-cards-grid"></div>
+                        <button id="btnSaveScannedSeries" type="button" class="btn-emerald">✅ Salva e Usa questa Serie</button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SERIE SALVATE -->
+                <div id="panelSaved" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+                    <div id="savedSeriesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           DATI PREDEFINITI & STATO
+           ========================================================= */
+        const DEFAULT_CARDS = [
+            { id: 1, rows: [[11, 30, 54, 72, 83], [2, 28, 46, 63, 76], [13, 34, 56, 68, 87]] },
+            { id: 2, rows: [[4, 20, 45, 53, 70], [12, 39, 57, 74, 81], [9, 27, 49, 61, 88]] },
+            { id: 3, rows: [[6, 22, 43, 60, 71], [15, 31, 52, 77, 84], [18, 29, 47, 65, 86]] },
+            { id: 4, rows: [[16, 35, 42, 66, 89], [1, 19, 38, 50, 73], [3, 24, 44, 59, 75]] },
+            { id: 5, rows: [[10, 21, 41, 62, 85], [7, 25, 33, 55, 79], [14, 36, 58, 67, 90]] },
+            { id: 6, rows: [[5, 23, 32, 51, 78], [8, 26, 40, 64, 80], [17, 37, 48, 69, 82]] }
+        ];
+
+        const PRIZES = [
+            { key: 'ambo', label: 'Ambo', needRow: 2 },
+            { key: 'terno', label: 'Terno', needRow: 3 },
+            { key: 'quaterna', label: 'Quaterna', needRow: 4 },
+            { key: 'cinquina', label: 'Cinquina', needRow: 5 },
+            { key: 'tombola', label: 'Tombola', needTotal: 15 }
+        ];
+
+        const STORAGE_KEY = 'tombola_napoletana_state_v3';
+        const SERIES_KEY = 'tombola_napoletana_series_v3';
+
+        let state = {
+            markedOrder: [],
+            claimedPrizes: {},
+            soundEnabled: true
+        };
+
+        let savedSeries = [];
+        let activeSeriesId = 'default';
+        let activeCards = DEFAULT_CARDS;
+        let NUMBER_MAP = {};
+
+        let inputBuffer = '';
+        let keypadCollapsed = false;
+        let currentZoomCardId = null;
+        let activeWinPrizeKey = null;
+        let toastTimer = null;
+
+        let preprocessedOCRCanvas = null;
+        let scanCardMode = '6';
+        let draftScannedCards = [];
+        let tesseractLoadPromise = null;
+
+        /* =========================================================
+           ELEMENTI DOM
+           ========================================================= */
+        const counterTextEl = document.getElementById('counterText');
+        const recentNumbersEl = document.getElementById('recentNumbers');
+        const prizesBarEl = document.getElementById('prizesBar');
+        const cardsGridEl = document.getElementById('cardsGrid');
+
+        const keypadDisplayEl = document.getElementById('keypadDisplay');
+        const keypadDigitsEl = document.getElementById('keypadDigits');
+        const btnConfirm = document.getElementById('btnConfirm');
+        const btnBackspace = document.getElementById('btnBackspace');
+        const btnUndo = document.getElementById('btnUndo');
+        const btnToggleKeypad = document.getElementById('btnToggleKeypad');
+
+        const btnAudioToggle = document.getElementById('btnAudioToggle');
+        const openSoundsBtn = document.getElementById('openSoundsBtn');
+        const soundsModal = document.getElementById('soundsModal');
+        const closeSoundsBtn = document.getElementById('closeSoundsBtn');
+        const confettiCanvas = document.getElementById('confettiCanvas');
+
+        const toastEl = document.getElementById('toastEl');
+        const winBanner = document.getElementById('winBanner');
+        const winTitle = document.getElementById('winTitle');
+        const winSub = document.getElementById('winSub');
+        const btnClaimWin = document.getElementById('btnClaimWin');
+        const btnCloseWin = document.getElementById('btnCloseWin');
+
+        const boardModal = document.getElementById('boardModal');
+        const board90Grid = document.getElementById('board90Grid');
+        const openBoardBtn = document.getElementById('openBoardBtn');
+        const closeBoardBtn = document.getElementById('closeBoardBtn');
+
+        const zoomModal = document.getElementById('zoomModal');
+        const zoomCardTitle = document.getElementById('zoomCardTitle');
+        const zoomCardGrid = document.getElementById('zoomCardGrid');
+        const zoomCardStats = document.getElementById('zoomCardStats');
+        const closeZoomBtn = document.getElementById('closeZoomBtn');
+
+        const resetModal = document.getElementById('resetModal');
+        const openResetBtn = document.getElementById('openResetBtn');
+        const closeResetBtn = document.getElementById('closeResetBtn');
+        const cancelResetBtn = document.getElementById('cancelResetBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+        const seriesModal = document.getElementById('seriesModal');
+        const openSeriesBtn = document.getElementById('openSeriesBtn');
+        const closeSeriesBtn = document.getElementById('closeSeriesBtn');
+        const tabScanBtn = document.getElementById('tabScanBtn');
+        const tabSavedBtn = document.getElementById('tabSavedBtn');
+        const savedCountBadge = document.getElementById('savedCountBadge');
+        const panelScan = document.getElementById('panelScan');
+        const panelSaved = document.getElementById('panelSaved');
+        const cameraInput = document.getElementById('cameraInput');
+        const galleryInput = document.getElementById('galleryInput');
+        const btnTakePhoto = document.getElementById('btnTakePhoto');
+        const btnPickGallery = document.getElementById('btnPickGallery');
+        const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+        const photoPreviewImg = document.getElementById('photoPreviewImg');
+        const btnAnalyzeAI = document.getElementById('btnAnalyzeAI');
+        const aiLoadingWrap = document.getElementById('aiLoadingWrap');
+        const aiErrorBox = document.getElementById('aiErrorBox');
+        const verifyWrap = document.getElementById('verifyWrap');
+        const newSeriesNameInput = document.getElementById('newSeriesNameInput');
+        const integrityReport = document.getElementById('integrityReport');
+        const editableCardsList = document.getElementById('editableCardsList');
+        const btnSaveScannedSeries = document.getElementById('btnSaveScannedSeries');
+        const savedSeriesList = document.getElementById('savedSeriesList');
+
+        const mode6Btn = document.getElementById('mode6Btn');
+        const mode1Btn = document.getElementById('mode1Btn');
+        const ocrStatusTitle = document.getElementById('ocrStatusTitle');
+        const ocrStatusSub = document.getElementById('ocrStatusSub');
+        const ocrProgressFill = document.getElementById('ocrProgressFill');
+        const btnManualSeries = document.getElementById('btnManualSeries');
+
+        /* =========================================================
+           MOTORE AUDIO PROGRESSIVO (WEB AUDIO API - ZERO FILE ESTERNI)
+           ========================================================= */
+        const TombolaAudio = (() => {
+            let ctx = null;
+
+            // Mappa frequenze note musicali (Hz)
+            const N = {
+                C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+                C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+                C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+            };
+
+            function ensureCtx() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return null;
+                    ctx = new AudioCtx();
+                }
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function unlock() {
+                ensureCtx();
+            }
+
+            // Sintetizzatore nota con inviluppo ADSR morbido e filtro opzionale
+            function playTone(freq, startOffset, duration, opts = {}) {
+                const c = ensureCtx();
+                if (!c) return;
+                const {
+                    type = 'triangle',
+                    gain = 0.16,
+                    attack = 0.015,
+                    decay = 0.08,
+                    sustain = 0.55,
+                    release = 0.09,
+                    filterFreq = 3200
+                } = opts;
+
+                const now = c.currentTime + startOffset;
+                const osc = c.createOscillator();
+                const filter = c.createBiquadFilter();
+                const env = c.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(filterFreq, now);
+                filter.Q.setValueAtTime(1.0, now);
+
+                env.gain.setValueAtTime(0.0001, now);
+                env.gain.linearRampToValueAtTime(gain, now + attack);
+                const sustainLevel = Math.max(0.0001, gain * sustain);
+                const decayEnd = now + attack + Math.min(decay, duration * 0.5);
+                env.gain.exponentialRampToValueAtTime(sustainLevel, decayEnd);
+
+                const releaseStart = Math.max(decayEnd, now + duration - release);
+                env.gain.setValueAtTime(sustainLevel, releaseStart);
+                env.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.02);
+
+                osc.connect(filter);
+                filter.connect(env);
+                env.connect(c.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.04);
+            }
+
+            function playChord(freqs, startOffset, duration, opts = {}) {
+                const perGain = (opts.gain || 0.14) / Math.max(1, freqs.length * 0.75);
+                freqs.forEach(f => playTone(f, startOffset, duration, { ...opts, gain: perGain }));
+            }
+
+            // Suono discreto al tocco / segnatura numero
+            function playTick() {
+                if (!state.soundEnabled) return;
+                playTone(N.G5, 0, 0.075, { type: 'sine', gain: 0.08, attack: 0.006, decay: 0.03, sustain: 0.2, release: 0.03, filterFreq: 2600 });
+            }
+
+            // Suono morbido discendente su Annulla / Rimozione
+            function playUndo() {
+                if (!state.soundEnabled) return;
+                playTone(N.E5, 0, 0.08, { type: 'sine', gain: 0.075, attack: 0.008, release: 0.04 });
+                playTone(N.C5, 0.06, 0.11, { type: 'sine', gain: 0.07, attack: 0.008, release: 0.05 });
+            }
+
+            // 1. AMBO (~0.55s): Sorriso veloce, 4 note stile marimba/campanellino
+            function playAmbo() {
+                const notes = [
+                    [N.C5, 0.00, 0.12],
+                    [N.E5, 0.10, 0.12],
+                    [N.G5, 0.20, 0.14],
+                    [N.C6, 0.32, 0.24]
+                ];
+                notes.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'sine', gain: 0.16, attack: 0.01, decay: 0.06, sustain: 0.35, release: 0.08, filterFreq: 3600 });
+                    playTone(f * 2, t, d * 0.5, { type: 'sine', gain: 0.035, attack: 0.005, release: 0.04 });
+                });
+            }
+
+            // 2. TERNO (~1.0s): Vivace e saltellante con leggere armonie carillon
+            function playTerno() {
+                const mel = [
+                    [N.C5, 0.00, 0.12],
+                    [N.E5, 0.11, 0.12],
+                    [N.G5, 0.22, 0.12],
+                    [N.A5, 0.35, 0.14],
+                    [N.G5, 0.49, 0.12],
+                    [N.E5, 0.61, 0.12],
+                    [N.C6, 0.74, 0.28]
+                ];
+                mel.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'triangle', gain: 0.16, attack: 0.01, decay: 0.06, sustain: 0.45, release: 0.08, filterFreq: 3400 });
+                });
+                playChord([N.C4, N.E4], 0.00, 0.32, { type: 'sine', gain: 0.10 });
+                playChord([N.F4, N.A4], 0.35, 0.25, { type: 'sine', gain: 0.10 });
+                playChord([N.C4, N.E4, N.G4], 0.74, 0.30, { type: 'sine', gain: 0.12 });
+            }
+
+            // 3. QUATERNA (~1.6s): Festoso e ritmato con accordi e basso allegro
+            function playQuaterna() {
+                const mel = [
+                    [N.G4, 0.00, 0.12], [N.C5, 0.12, 0.14], [N.E5, 0.26, 0.14], [N.G5, 0.40, 0.18],
+                    [N.F5, 0.60, 0.12], [N.A5, 0.72, 0.16], [N.G5, 0.90, 0.14],
+                    [N.A5, 1.04, 0.12], [N.B5, 1.16, 0.12], [N.C6, 1.30, 0.34]
+                ];
+                mel.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'triangle', gain: 0.17, attack: 0.012, decay: 0.07, sustain: 0.55, release: 0.09, filterFreq: 3600 });
+                });
+                const bass = [
+                    [N.C3, 0.00, 0.24], [N.G3, 0.26, 0.24],
+                    [N.F3, 0.60, 0.26], [N.G3, 0.90, 0.34],
+                    [N.C3, 1.30, 0.34]
+                ];
+                bass.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'sine', gain: 0.15, attack: 0.015, release: 0.08, filterFreq: 900 });
+                });
+                playChord([N.C4, N.E4, N.G4], 0.12, 0.42, { type: 'triangle', gain: 0.10, filterFreq: 2000 });
+                playChord([N.F4, N.A4, N.C5], 0.60, 0.28, { type: 'triangle', gain: 0.10, filterFreq: 2000 });
+                playChord([N.G4, N.B4, N.D5], 0.90, 0.36, { type: 'triangle', gain: 0.10, filterFreq: 2200 });
+                playChord([N.C4, N.E4, N.G4, N.C5], 1.30, 0.36, { type: 'triangle', gain: 0.14, filterFreq: 2800 });
+            }
+
+            // 4. CINQUINA (~2.3s): Fanfara di grande festa con ottoni caldi, basso e arpeggio finale
+            function playCinquina() {
+                const fanfare = [
+                    [N.C5, 0.00, 0.14], [N.C5, 0.15, 0.10], [N.C5, 0.26, 0.10], [N.E5, 0.38, 0.22],
+                    [N.G5, 0.62, 0.20], [N.E5, 0.84, 0.12], [N.G5, 0.98, 0.22],
+                    [N.A5, 1.22, 0.18], [N.G5, 1.42, 0.14], [N.B5, 1.58, 0.16], [N.C6, 1.76, 0.50]
+                ];
+                fanfare.forEach(([f, t, d]) => {
+                    // Voce principale calda (sawtooth filtrata stile ottone festoso)
+                    playTone(f, t, d, { type: 'sawtooth', gain: 0.11, attack: 0.015, decay: 0.08, sustain: 0.6, release: 0.10, filterFreq: 2100 });
+                    // Rinforzo campanellino
+                    playTone(f, t, d, { type: 'triangle', gain: 0.10, attack: 0.01, release: 0.08, filterFreq: 3800 });
+                });
+                // Basso ritmato
+                const bass = [
+                    [N.C3, 0.00, 0.32], [N.G3, 0.38, 0.22], [N.C3, 0.62, 0.32],
+                    [N.F3, 1.22, 0.30], [N.G3, 1.58, 0.16], [N.C3, 1.76, 0.50]
+                ];
+                bass.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'triangle', gain: 0.16, attack: 0.015, release: 0.08, filterFreq: 800 });
+                });
+                // Accordi + arpeggio brillante finale
+                playChord([N.C4, N.E4, N.G4], 0.38, 0.55, { type: 'triangle', gain: 0.11, filterFreq: 2200 });
+                playChord([N.F4, N.A4, N.C5], 1.22, 0.32, { type: 'triangle', gain: 0.11, filterFreq: 2200 });
+                playChord([N.C4, N.E4, N.G4, N.C5], 1.76, 0.54, { type: 'triangle', gain: 0.15, filterFreq: 3000 });
+                [N.E6, N.G6].forEach((f, idx) => {
+                    playTone(f, 1.88 + idx * 0.10, 0.26, { type: 'sine', gain: 0.07, attack: 0.01, release: 0.12 });
+                });
+            }
+
+            // 5. TOMBOLA! (~3.6s): Tarantella napoletana allegra + fanfara trionfale + scintillii
+            function playTombola() {
+                // Parte A: Tarantella vivace in 6/8 (0.0s -> 2.1s)
+                const step = 0.115;
+                const tarantella = [
+                    N.G5, N.E5, N.C5, N.G5, N.E5, N.C5,
+                    N.A5, N.F5, N.D5, N.A5, N.F5, N.D5,
+                    N.B5, N.G5, N.D5, N.G5, N.A5, N.B5
+                ];
+                tarantella.forEach((f, i) => {
+                    const t = i * step;
+                    playTone(f, t, step * 0.92, { type: 'triangle', gain: 0.15, attack: 0.008, decay: 0.04, sustain: 0.5, release: 0.04, filterFreq: 3600 });
+                    playTone(f, t, step * 0.7, { type: 'sawtooth', gain: 0.055, attack: 0.008, release: 0.04, filterFreq: 1900 });
+                });
+
+                // Basso cadenzato tarantella + accordi in levare
+                const bassBeats = [
+                    [N.C3, 0], [N.G3, 3], [N.F3, 6], [N.D3, 9], [N.G3, 12], [N.G3, 15]
+                ];
+                bassBeats.forEach(([f, idx]) => {
+                    const t = idx * step;
+                    playTone(f, t, step * 2.2, { type: 'triangle', gain: 0.17, attack: 0.01, release: 0.08, filterFreq: 750 });
+                });
+                const chordBeats = [
+                    [[N.C4, N.E4, N.G4], 1.5], [[N.C4, N.E4, N.G4], 4.5],
+                    [[N.F4, N.A4, N.C5], 7.5], [[N.F4, N.A4, N.C5], 10.5],
+                    [[N.G4, N.B4, N.D5], 13.5], [[N.G4, N.B4, N.D5], 16.5]
+                ];
+                chordBeats.forEach(([ch, idx]) => {
+                    playChord(ch, idx * step, step * 1.3, { type: 'triangle', gain: 0.10, filterFreq: 2100 });
+                });
+
+                // Parte B: Fanfara finale esultante (2.15s -> 3.65s)
+                const t0 = 2.12;
+                const finale = [
+                    [N.C6, t0 + 0.00, 0.16],
+                    [N.G5, t0 + 0.17, 0.14],
+                    [N.A5, t0 + 0.32, 0.14],
+                    [N.B5, t0 + 0.47, 0.16],
+                    [N.C6, t0 + 0.65, 0.85]
+                ];
+                finale.forEach(([f, t, d]) => {
+                    playTone(f, t, d, { type: 'sawtooth', gain: 0.12, attack: 0.015, decay: 0.1, sustain: 0.65, release: 0.15, filterFreq: 2400 });
+                    playTone(f, t, d, { type: 'triangle', gain: 0.12, attack: 0.01, release: 0.15, filterFreq: 4000 });
+                });
+                playTone(N.C3, t0 + 0.00, 0.45, { type: 'triangle', gain: 0.18, filterFreq: 700 });
+                playTone(N.G3, t0 + 0.47, 0.18, { type: 'triangle', gain: 0.18, filterFreq: 700 });
+                playTone(N.C3, t0 + 0.65, 0.90, { type: 'triangle', gain: 0.20, filterFreq: 700 });
+                playChord([N.C4, N.E4, N.G4, N.C5], t0 + 0.65, 0.92, { type: 'triangle', gain: 0.18, filterFreq: 3200 });
+
+                // Scintillii acuti finali
+                [N.E6, N.G6, N.C6, N.E6, N.G6].forEach((f, idx) => {
+                    playTone(f, t0 + 0.72 + idx * 0.11, 0.32, { type: 'sine', gain: 0.075, attack: 0.01, release: 0.16 });
+                });
+            }
+
+            function playWin(prizeKey, forcePlay = false) {
+                if (!state.soundEnabled && !forcePlay) return;
+                if (prizeKey === 'ambo') playAmbo();
+                else if (prizeKey === 'terno') playTerno();
+                else if (prizeKey === 'quaterna') playQuaterna();
+                else if (prizeKey === 'cinquina') playCinquina();
+                else if (prizeKey === 'tombola') playTombola();
+            }
+
+            return { unlock, playTick, playUndo, playWin };
+        })();
+
+        // Sblocca Web Audio API al primo gesto dell'utente (iOS/Android)
+        window.addEventListener('pointerdown', TombolaAudio.unlock, { once: true });
+        window.addEventListener('keydown', TombolaAudio.unlock, { once: true });
+
+        /* =========================================================
+           ANIMAZIONE CORIANDOLI (CANVAS) PER TOMBOLA!
+           ========================================================= */
+        let confettiAnimId = null;
+        function launchConfetti() {
+            const ctx = confettiCanvas.getContext('2d');
+            if (!ctx) return;
+
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiCanvas.classList.add('active');
+
+            const colors = ['#f5c542', '#e11d48', '#22c55e', '#38bdf8', '#fb923c', '#ffffff'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * confettiCanvas.width,
+                y: -20 - Math.random() * confettiCanvas.height * 0.4,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 5,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 2.5 + Math.random() * 4.5,
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 0.2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            const startTime = performance.now();
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                let alive = false;
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.04;
+                    p.rot += p.vrot;
+                    if (p.y < confettiCanvas.height + 20) alive = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (alive && elapsed < 4200) {
+                    confettiAnimId = requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    confettiCanvas.classList.remove('active');
+                    confettiAnimId = null;
+                }
+            }
+
+            confettiAnimId = requestAnimationFrame(frame);
+        }
+
+        /* =========================================================
+           PERSISTENZA LOCALSTORAGE
+           ========================================================= */
+        function getDecadeCol(num) {
+            return num === 90 ? 8 : Math.floor(num / 10);
+        }
+
+        function rebuildNumberMap() {
+            NUMBER_MAP = {};
+            activeCards.forEach(card => {
+                card.rows.forEach((row, rowIndex) => {
+                    row.forEach(num => {
+                        NUMBER_MAP[num] = { cardId: card.id, rowIndex };
+                    });
+                });
+            });
+        }
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 1800);
+        }
+
+        function setDisplay(text, isOk) {
+            if (!text) {
+                keypadDisplayEl.innerHTML = '<span class="hint">Digita numero (1–90)</span>';
+                return;
+            }
+            keypadDisplayEl.innerHTML = isOk
+                ? `<span class="ok-msg">✓ ${text}</span>`
+                : `<span>${text}</span>`;
+        }
+
+        function loadStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.markedOrder)) {
+                        state.markedOrder = parsed.markedOrder.filter(n => Number.isInteger(n) && n >= 1 && n <= 90);
+                    }
+                    if (parsed.claimedPrizes && typeof parsed.claimedPrizes === 'object') {
+                        state.claimedPrizes = parsed.claimedPrizes;
+                    }
+                    if (typeof parsed.soundEnabled === 'boolean') {
+                        state.soundEnabled = parsed.soundEnabled;
+                    }
+                }
+            } catch (e) {
+                console.error('Errore lettura stato:', e);
+            }
+
+            const defaultEntry = {
+                id: 'default',
+                name: 'Serie Predefinita',
+                isDefault: true,
+                cards: DEFAULT_CARDS
+            };
+
+            try {
+                const rawS = localStorage.getItem(SERIES_KEY);
+                if (rawS) {
+                    const parsed = JSON.parse(rawS);
+                    const custom = Array.isArray(parsed.customSeries) ? parsed.customSeries : [];
+                    savedSeries = [defaultEntry, ...custom];
+                    activeSeriesId = parsed.activeSeriesId || 'default';
+                } else {
+                    savedSeries = [defaultEntry];
+                    activeSeriesId = 'default';
+                }
+            } catch (e) {
+                savedSeries = [defaultEntry];
+                activeSeriesId = 'default';
+            }
+
+            const found = savedSeries.find(s => s.id === activeSeriesId) || defaultEntry;
+            activeSeriesId = found.id;
+            activeCards = found.cards;
+            rebuildNumberMap();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Errore salvataggio stato:', e);
+            }
+        }
+
+        function saveSeriesStorage() {
+            try {
+                const customSeries = savedSeries.filter(s => !s.isDefault);
+                localStorage.setItem(SERIES_KEY, JSON.stringify({
+                    activeSeriesId,
+                    customSeries
+                }));
+            } catch (e) {
+                console.error('Errore salvataggio serie:', e);
+            }
+        }
+
+        /* =========================================================
+           COSTRUZIONE DOM (CARTELLE, PREMI, TABELLONE)
+           ========================================================= */
+        function buildPrizesBar() {
+            prizesBarEl.innerHTML = '';
+            PRIZES.forEach(p => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'prize-pill';
+                btn.dataset.prize = p.key;
+                btn.textContent = p.label;
+                btn.addEventListener('click', () => {
+                    state.claimedPrizes[p.key] = !state.claimedPrizes[p.key];
+                    saveState();
+                    updateUI();
+                });
+                prizesBarEl.appendChild(btn);
+            });
+        }
+
+        function buildCardsDOM() {
+            cardsGridEl.innerHTML = '';
+            cardsGridEl.className = 'cards-grid';
+            if (activeCards.length <= 2) cardsGridEl.classList.add('count-2');
+            else if (activeCards.length <= 4) cardsGridEl.classList.add('count-4');
+
+            activeCards.forEach(card => {
+                const cardEl = document.createElement('article');
+                cardEl.className = 'tombola-card';
+                cardEl.id = `card-${card.id}`;
+
+                // Header cartella (clic per zoom)
+                const head = document.createElement('div');
+                head.className = 'card-header';
+                head.innerHTML = `
+                    <div class="card-title-group">
+                        <span class="card-name">C${card.id}</span>
+                        <span id="badge-${card.id}" class="card-badge hidden"></span>
+                    </div>
+                    <span class="card-zoom-btn" title="Ingrandisci">🔍</span>
+                `;
+                head.addEventListener('click', () => openZoomCard(card.id));
+
+                // Griglia 3x9
+                const grid = document.createElement('div');
+                grid.className = 'card-grid';
+
+                card.rows.forEach(row => {
+                    const rowCols = new Array(9).fill(null);
+                    row.forEach(num => {
+                        const col = getDecadeCol(num);
+                        if (rowCols[col] === null) {
+                            rowCols[col] = num;
+                        } else {
+                            // Fallback se decina occupata
+                            const emptyIdx = rowCols.findIndex(v => v === null);
+                            if (emptyIdx !== -1) rowCols[emptyIdx] = num;
+                        }
+                    });
+
+                    rowCols.forEach(num => {
+                        const cell = document.createElement('div');
+                        if (num === null) {
+                            cell.className = 'cell empty';
+                        } else {
+                            cell.className = 'cell num';
+                            cell.dataset.num = num;
+                            cell.textContent = num;
+                            cell.addEventListener('click', () => toggleNumber(num, false));
+                        }
+                        grid.appendChild(cell);
+                    });
+                });
+
+                cardEl.appendChild(head);
+                cardEl.appendChild(grid);
+                cardsGridEl.appendChild(cardEl);
+            });
+        }
+
+        function buildBoard90DOM() {
+            board90Grid.innerHTML = '';
+            for (let n = 1; n <= 90; n++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'board-cell';
+                btn.dataset.bnum = n;
+                btn.textContent = n;
+                btn.addEventListener('click', () => toggleNumber(n, true));
+                board90Grid.appendChild(btn);
+            }
+        }
+
+        /* =========================================================
+           AGGIORNAMENTO UI & LOGICA VINCITE
+           ========================================================= */
+        function getNextActivePrize() {
+            return PRIZES.find(p => !state.claimedPrizes[p.key]) || null;
+        }
+
+        function updateUI() {
+            const markedSet = new Set(state.markedOrder);
+            const latestNum = state.markedOrder.length > 0
+                ? state.markedOrder[state.markedOrder.length - 1]
+                : null;
+            const latestCardId = (latestNum !== null && NUMBER_MAP[latestNum])
+                ? NUMBER_MAP[latestNum].cardId
+                : null;
+
+            // Contatore
+            counterTextEl.textContent = state.markedOrder.length;
+
+            // Icona Audio
+            btnAudioToggle.textContent = state.soundEnabled ? '🔊' : '🔇';
+            btnAudioToggle.style.opacity = state.soundEnabled ? '1' : '0.6';
+
+            // Ultimi 3 estratti
+            if (state.markedOrder.length === 0) {
+                recentNumbersEl.innerHTML = '<span class="recent-empty">Pronto...</span>';
+            } else {
+                const last3 = state.markedOrder.slice(-3).reverse();
+                recentNumbersEl.innerHTML = last3.map((n, idx) =>
+                    `<span class="recent-pill ${idx === 0 ? 'latest' : ''}">${n}</span>`
+                ).join('');
+            }
+
+            // Barra premi
+            prizesBarEl.querySelectorAll('.prize-pill').forEach(btn => {
+                const key = btn.dataset.prize;
+                btn.classList.toggle('claimed', !!state.claimedPrizes[key]);
+            });
+
+            // Celle cartelle
+            cardsGridEl.querySelectorAll('.cell.num').forEach(cell => {
+                const n = parseInt(cell.dataset.num, 10);
+                cell.classList.toggle('marked', markedSet.has(n));
+                cell.classList.toggle('latest', n === latestNum);
+            });
+
+            // Evidenzia bordo della cartella contenente l'ultimo numero estratto
+            activeCards.forEach(card => {
+                const cardEl = document.getElementById(`card-${card.id}`);
+                if (cardEl) {
+                    cardEl.classList.toggle('has-latest', card.id === latestCardId);
+                }
+            });
+
+            // Celle tabellone 1-90
+            board90Grid.querySelectorAll('.board-cell').forEach(btn => {
+                const n = parseInt(btn.dataset.bnum, 10);
+                btn.classList.toggle('marked', markedSet.has(n));
+                btn.classList.toggle('latest', n === latestNum);
+            });
+
+            // Badge e avviso -1 su ogni cartella
+            const nextPrize = getNextActivePrize();
+            activeCards.forEach(card => {
+                let totalMarked = 0;
+                let maxRowMarked = 0;
+                card.rows.forEach(row => {
+                    let rowCount = 0;
+                    row.forEach(n => {
+                        if (markedSet.has(n)) {
+                            rowCount++;
+                            totalMarked++;
+                        }
+                    });
+                    if (rowCount > maxRowMarked) maxRowMarked = rowCount;
+                });
+
+                const badgeEl = document.getElementById(`badge-${card.id}`);
+                if (!badgeEl) return;
+
+                let badgeText = '';
+                let isNear = false;
+
+                if (totalMarked === 15) {
+                    badgeText = 'TOMBOLA';
+                } else if (nextPrize) {
+                    if (nextPrize.needTotal && totalMarked === nextPrize.needTotal - 1) {
+                        badgeText = '-1 TOMB';
+                        isNear = true;
+                    } else if (nextPrize.needRow && maxRowMarked === nextPrize.needRow - 1) {
+                        badgeText = `-1 ${nextPrize.label.slice(0, 4).toUpperCase()}`;
+                        isNear = true;
+                    } else if (maxRowMarked >= 2) {
+                        const names = { 2: 'AMBO', 3: 'TERNO', 4: 'QUAT', 5: 'CINQ' };
+                        badgeText = names[maxRowMarked] || '';
+                    }
+                } else if (maxRowMarked >= 2) {
+                    const names = { 2: 'AMBO', 3: 'TERNO', 4: 'QUAT', 5: 'CINQ' };
+                    badgeText = names[maxRowMarked] || '';
+                }
+
+                if (badgeText) {
+                    badgeEl.textContent = badgeText;
+                    badgeEl.classList.remove('hidden');
+                    badgeEl.classList.toggle('near', isNear);
+                } else {
+                    badgeEl.classList.add('hidden');
+                }
+            });
+
+            // Aggiorna modale zoom se aperto
+            if (currentZoomCardId !== null && zoomModal.classList.contains('open')) {
+                renderZoomCard(currentZoomCardId);
+            }
+        }
+
+        function flashNumber(num) {
+            const cell = cardsGridEl.querySelector(`.cell.num[data-num="${num}"]`);
+            if (!cell) return;
+            cell.classList.remove('flash');
+            void cell.offsetWidth;
+            cell.classList.add('flash');
+        }
+
+        function checkWin(num) {
+            const info = NUMBER_MAP[num];
+            if (!info) return;
+            const card = activeCards.find(c => c.id === info.cardId);
+            if (!card) return;
+
+            const markedSet = new Set(state.markedOrder);
+            const row = card.rows[info.rowIndex];
+            const rowCount = row.filter(n => markedSet.has(n)).length;
+            const totalCount = card.rows.flat().filter(n => markedSet.has(n)).length;
+
+            let wonPrize = null;
+            if (totalCount === 15 && !state.claimedPrizes.tombola) {
+                wonPrize = PRIZES.find(p => p.key === 'tombola');
+            } else if (rowCount === 5 && !state.claimedPrizes.cinquina) {
+                wonPrize = PRIZES.find(p => p.key === 'cinquina');
+            } else if (rowCount === 4 && !state.claimedPrizes.quaterna) {
+                wonPrize = PRIZES.find(p => p.key === 'quaterna');
+            } else if (rowCount === 3 && !state.claimedPrizes.terno) {
+                wonPrize = PRIZES.find(p => p.key === 'terno');
+            } else if (rowCount === 2 && !state.claimedPrizes.ambo) {
+                wonPrize = PRIZES.find(p => p.key === 'ambo');
+            }
+
+            if (wonPrize) {
+                activeWinPrizeKey = wonPrize.key;
+                winTitle.textContent = `🎵 ${wonPrize.label.toUpperCase()}!`;
+                winSub.textContent = `Cartella ${card.id} — Numero ${num}`;
+                winBanner.classList.add('open');
+                TombolaAudio.playWin(wonPrize.key);
+                if (wonPrize.key === 'tombola') {
+                    launchConfetti();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function toggleNumber(num, fromKeypadOrBoard) {
+            if (!Number.isInteger(num) || num < 1 || num > 90) return;
+            const info = NUMBER_MAP[num];
+            const cardLabel = info ? `C${info.cardId}` : 'Fuori serie';
+            const idx = state.markedOrder.indexOf(num);
+
+            if (idx === -1) {
+                state.markedOrder.push(num);
+                saveState();
+                updateUI();
+                if (info) flashNumber(num);
+                if (fromKeypadOrBoard) setDisplay(`${num} → ${cardLabel}`, !!info);
+                const triggeredWin = info ? checkWin(num) : false;
+                if (!triggeredWin) TombolaAudio.playTick();
+            } else {
+                state.markedOrder.splice(idx, 1);
+                saveState();
+                updateUI();
+                if (info) flashNumber(num);
+                TombolaAudio.playUndo();
+                setDisplay(`${num} rimosso (${cardLabel})`, false);
+                showToast(`${num} rimosso (${cardLabel})`);
+            }
+        }
+
+        /* =========================================================
+           TASTIERINO RAPIDO (AUTO-CONFERMA A 2 CIFRE)
+           ========================================================= */
+        function handleDigit(d) {
+            if (inputBuffer.length >= 2) inputBuffer = '';
+            inputBuffer += d;
+            setDisplay(inputBuffer, false);
+
+            if (inputBuffer.length === 2) {
+                const val = parseInt(inputBuffer, 10);
+                inputBuffer = '';
+                if (val >= 1 && val <= 90) {
+                    toggleNumber(val, true);
+                } else {
+                    setDisplay('Numero non valido (1-90)', false);
+                    showToast('Inserisci un numero tra 1 e 90');
+                }
+            }
+        }
+
+        function handleConfirmBuffer() {
+            if (!inputBuffer) return;
+            const val = parseInt(inputBuffer, 10);
+            inputBuffer = '';
+            if (val >= 1 && val <= 90) {
+                toggleNumber(val, true);
+            } else {
+                setDisplay('Numero non valido', false);
+            }
+        }
+
+        keypadDigitsEl.querySelectorAll('.btn-digit').forEach(btn => {
+            btn.addEventListener('click', () => handleDigit(btn.dataset.digit));
+        });
+
+        btnConfirm.addEventListener('click', handleConfirmBuffer);
+
+        btnBackspace.addEventListener('click', () => {
+            if (inputBuffer.length > 0) {
+                inputBuffer = inputBuffer.slice(0, -1);
+                setDisplay(inputBuffer, false);
+            }
+        });
+
+        btnUndo.addEventListener('click', () => {
+            if (state.markedOrder.length === 0) {
+                showToast('Nessun numero da annullare');
+                return;
+            }
+            const removed = state.markedOrder.pop();
+            saveState();
+            updateUI();
+            TombolaAudio.playUndo();
+            const info = NUMBER_MAP[removed];
+            const label = info ? `C${info.cardId}` : '—';
+            setDisplay(`Annullato ${removed} (${label})`, false);
+            showToast(`Annullato ${removed}`);
+        });
+
+        btnToggleKeypad.addEventListener('click', () => {
+            keypadCollapsed = !keypadCollapsed;
+            keypadDigitsEl.classList.toggle('collapsed', keypadCollapsed);
+            btnToggleKeypad.textContent = keypadCollapsed ? '▴' : '▾';
+        });
+
+        /* =========================================================
+           MODALI: TABELLONE, ZOOM, RESET, WIN BANNER
+           ========================================================= */
+        function openModal(el) { el.classList.add('open'); }
+        function closeModal(el) { el.classList.remove('open'); }
+
+        openBoardBtn.addEventListener('click', () => openModal(boardModal));
+        closeBoardBtn.addEventListener('click', () => closeModal(boardModal));
+        boardModal.addEventListener('click', (e) => { if (e.target === boardModal) closeModal(boardModal); });
+
+        // Audio toggle & modale prova canzoncine
+        btnAudioToggle.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateUI();
+            if (state.soundEnabled) {
+                TombolaAudio.unlock();
+                TombolaAudio.playTick();
+                showToast('Audio attivato 🔊');
+            } else {
+                showToast('Audio disattivato 🔇');
+            }
+        });
+
+        openSoundsBtn.addEventListener('click', () => {
+            TombolaAudio.unlock();
+            openModal(soundsModal);
+        });
+        closeSoundsBtn.addEventListener('click', () => closeModal(soundsModal));
+        soundsModal.addEventListener('click', (e) => { if (e.target === soundsModal) closeModal(soundsModal); });
+        soundsModal.querySelectorAll('[data-test-sound]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.testSound;
+                TombolaAudio.unlock();
+                TombolaAudio.playWin(key, true);
+                if (key === 'tombola') launchConfetti();
+            });
+        });
+
+        function openZoomCard(cardId) {
+            currentZoomCardId = cardId;
+            renderZoomCard(cardId);
+            openModal(zoomModal);
+        }
+
+        function renderZoomCard(cardId) {
+            const card = activeCards.find(c => c.id === cardId);
+            if (!card) return;
+            const markedSet = new Set(state.markedOrder);
+            const latestNum = state.markedOrder.length > 0
+                ? state.markedOrder[state.markedOrder.length - 1]
+                : null;
+            zoomCardTitle.textContent = `Cartella ${card.id}`;
+            zoomCardGrid.innerHTML = '';
+
+            let total = 0;
+            card.rows.forEach(row => {
+                const rowCols = new Array(9).fill(null);
+                row.forEach(num => {
+                    const col = getDecadeCol(num);
+                    if (rowCols[col] === null) rowCols[col] = num;
+                    else {
+                        const emptyIdx = rowCols.findIndex(v => v === null);
+                        if (emptyIdx !== -1) rowCols[emptyIdx] = num;
+                    }
+                });
+
+                rowCols.forEach(num => {
+                    const cell = document.createElement('div');
+                    if (num === null) {
+                        cell.className = 'cell empty';
+                    } else {
+                        const isMarked = markedSet.has(num);
+                        const isLatest = num === latestNum;
+                        if (isMarked) total++;
+                        cell.className = `cell num${isMarked ? ' marked' : ''}${isLatest ? ' latest' : ''}`;
+                        cell.textContent = num;
+                        cell.addEventListener('click', () => toggleNumber(num, false));
+                    }
+                    zoomCardGrid.appendChild(cell);
+                });
+            });
+
+            zoomCardStats.textContent = `Numeri segnati su questa cartella: ${total} / 15`;
+        }
+
+        closeZoomBtn.addEventListener('click', () => { closeModal(zoomModal); currentZoomCardId = null; });
+        zoomModal.addEventListener('click', (e) => { if (e.target === zoomModal) { closeModal(zoomModal); currentZoomCardId = null; } });
+
+        openResetBtn.addEventListener('click', () => openModal(resetModal));
+        closeResetBtn.addEventListener('click', () => closeModal(resetModal));
+        cancelResetBtn.addEventListener('click', () => closeModal(resetModal));
+        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeModal(resetModal); });
+        confirmResetBtn.addEventListener('click', () => {
+            state.markedOrder = [];
+            state.claimedPrizes = {};
+            inputBuffer = '';
+            saveState();
+            updateUI();
+            setDisplay('', false);
+            closeModal(resetModal);
+            winBanner.classList.remove('open');
+            showToast('Partita azzerata!');
+        });
+
+        btnCloseWin.addEventListener('click', () => winBanner.classList.remove('open'));
+        btnClaimWin.addEventListener('click', () => {
+            if (activeWinPrizeKey) {
+                state.claimedPrizes[activeWinPrizeKey] = true;
+                saveState();
+                updateUI();
+            }
+            winBanner.classList.remove('open');
+        });
+
+        /* =========================================================
+           MODALE SERIE & SCANNER FOTO GEMINI AI
+           ========================================================= */
+        function switchSeriesTab(tab) {
+            const isScan = tab === 'scan';
+            tabScanBtn.classList.toggle('active', isScan);
+            tabSavedBtn.classList.toggle('active', !isScan);
+            panelScan.classList.toggle('hidden', !isScan);
+            panelSaved.classList.toggle('hidden', isScan);
+            if (!isScan) renderSavedSeriesList();
+        }
+
+        openSeriesBtn.addEventListener('click', () => {
+            savedCountBadge.textContent = savedSeries.length;
+            renderSavedSeriesList();
+            openModal(seriesModal);
+        });
+        closeSeriesBtn.addEventListener('click', () => closeModal(seriesModal));
+        seriesModal.addEventListener('click', (e) => { if (e.target === seriesModal) closeModal(seriesModal); });
+        tabScanBtn.addEventListener('click', () => switchSeriesTab('scan'));
+        tabSavedBtn.addEventListener('click', () => switchSeriesTab('saved'));
+
+        function activateSeries(seriesId) {
+            const found = savedSeries.find(s => s.id === seriesId);
+            if (!found) return;
+            activeSeriesId = found.id;
+            activeCards = found.cards;
+            rebuildNumberMap();
+            saveSeriesStorage();
+            buildCardsDOM();
+            updateUI();
+            closeModal(seriesModal);
+            showToast(`Serie attiva: ${found.name}`);
+        }
+
+        function deleteCustomSeries(seriesId) {
+            savedSeries = savedSeries.filter(s => s.id !== seriesId || s.isDefault);
+            if (activeSeriesId === seriesId) {
+                activateSeries('default');
+            } else {
+                saveSeriesStorage();
+                savedCountBadge.textContent = savedSeries.length;
+                renderSavedSeriesList();
+            }
+            showToast('Serie eliminata');
+        }
+
+        function renderSavedSeriesList() {
+            savedCountBadge.textContent = savedSeries.length;
+            savedSeriesList.innerHTML = '';
+            savedSeries.forEach(s => {
+                const isActive = s.id === activeSeriesId;
+                const item = document.createElement('div');
+                item.className = `saved-item${isActive ? ' active' : ''}`;
+
+                const meta = document.createElement('div');
+                meta.className = 'saved-meta';
+                meta.innerHTML = `
+                    <div class="saved-name">
+                        <span>${s.name}</span>
+                        ${isActive ? '<span class="active-tag">ATTIVA</span>' : ''}
+                    </div>
+                    <div class="saved-sub">${s.cards.length} cartelle</div>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'saved-actions';
+
+                if (!isActive) {
+                    const useBtn = document.createElement('button');
+                    useBtn.type = 'button';
+                    useBtn.className = 'btn-primary';
+                    useBtn.style.padding = '6px 12px';
+                    useBtn.textContent = 'Usa';
+                    useBtn.addEventListener('click', () => activateSeries(s.id));
+                    actions.appendChild(useBtn);
+                }
+
+                if (!s.isDefault) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn-danger';
+                    delBtn.style.padding = '6px 10px';
+                    delBtn.textContent = '🗑️';
+                    delBtn.title = 'Elimina serie';
+                    delBtn.addEventListener('click', () => deleteCustomSeries(s.id));
+                    actions.appendChild(delBtn);
+                }
+
+                item.appendChild(meta);
+                item.appendChild(actions);
+                savedSeriesList.appendChild(item);
+            });
+        }
+
+        btnTakePhoto.addEventListener('click', () => cameraInput.click());
+        btnPickGallery.addEventListener('click', () => galleryInput.click());
+        cameraInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
+        galleryInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
+
+        mode6Btn.addEventListener('click', () => {
+            scanCardMode = '6';
+            mode6Btn.classList.add('active');
+            mode1Btn.classList.remove('active');
+        });
+
+        mode1Btn.addEventListener('click', () => {
+            scanCardMode = '1';
+            mode1Btn.classList.add('active');
+            mode6Btn.classList.remove('active');
+        });
+
+        btnManualSeries.addEventListener('click', () => {
+            aiErrorBox.classList.add('hidden');
+            const count = scanCardMode === '1' ? 1 : 6;
+            draftScannedCards = Array.from({ length: count }, (_, idx) => ({
+                id: idx + 1,
+                rows: [
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 0]
+                ]
+            }));
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            newSeriesNameInput.value = `Serie Manuale ${dd}/${mm}`;
+            renderEditableDraft();
+            verifyWrap.classList.remove('hidden');
+            verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        function handleImageFile(file) {
+            if (!file) return;
+            aiErrorBox.classList.add('hidden');
+            verifyWrap.classList.add('hidden');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const MAX_DIM = 1800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > MAX_DIM || h > MAX_DIM) {
+                        if (w > h) {
+                            h = Math.round((h * MAX_DIM) / w);
+                            w = MAX_DIM;
+                        } else {
+                            w = Math.round((w * MAX_DIM) / h);
+                            h = MAX_DIM;
+                        }
+                    }
+
+                    // Anteprima originale pulita
+                    const previewCanvas = document.createElement('canvas');
+                    previewCanvas.width = w;
+                    previewCanvas.height = h;
+                    const pCtx = previewCanvas.getContext('2d');
+                    pCtx.drawImage(img, 0, 0, w, h);
+                    photoPreviewImg.src = previewCanvas.toDataURL('image/jpeg', 0.85);
+                    photoPreviewWrap.classList.remove('hidden');
+
+                    // Immagine pre-elaborata in scala di grigi ad alto contrasto per OCR
+                    const ocrCanvas = document.createElement('canvas');
+                    ocrCanvas.width = w;
+                    ocrCanvas.height = h;
+                    const oCtx = ocrCanvas.getContext('2d');
+                    oCtx.drawImage(img, 0, 0, w, h);
+                    const imgData = oCtx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+                    const contrast = 1.45;
+                    const intercept = 128 * (1 - contrast);
+                    for (let i = 0; i < d.length; i += 4) {
+                        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        const boosted = Math.max(0, Math.min(255, gray * contrast + intercept));
+                        d[i] = d[i + 1] = d[i + 2] = boosted;
+                    }
+                    oCtx.putImageData(imgData, 0, 0);
+                    preprocessedOCRCanvas = ocrCanvas;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadTesseractScript() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (tesseractLoadPromise) return tesseractLoadPromise;
+
+            const urls = [
+                'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+                'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
+            ];
+
+            tesseractLoadPromise = new Promise((resolve, reject) => {
+                let idx = 0;
+                function tryNext() {
+                    if (idx >= urls.length) {
+                        tesseractLoadPromise = null;
+                        reject(new Error('Impossibile caricare il lettore OCR. Controlla la connessione internet.'));
+                        return;
+                    }
+                    const s = document.createElement('script');
+                    s.src = urls[idx++];
+                    s.onload = () => window.Tesseract ? resolve(window.Tesseract) : tryNext();
+                    s.onerror = () => tryNext();
+                    document.head.appendChild(s);
+                }
+                tryNext();
+            });
+            return tesseractLoadPromise;
+        }
+
+        function buildCardRowsFromPoints(points, fallbackMinY, fallbackMaxY) {
+            if (points.length === 0) {
+                return [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+            }
+            const ys = points.map(p => p.cy);
+            const minY = points.length >= 6 ? Math.min(...ys) : fallbackMinY;
+            const maxY = points.length >= 6 ? Math.max(...ys) : fallbackMaxY;
+            const spanY = Math.max(1, maxY - minY);
+
+            const rowBuckets = [[], [], []];
+            points.forEach(p => {
+                const rel = (p.cy - minY) / spanY;
+                const rIdx = rel < 0.34 ? 0 : (rel < 0.67 ? 1 : 2);
+                rowBuckets[rIdx].push(p);
+            });
+
+            return rowBuckets.map(bucket => {
+                bucket.sort((a, b) => a.cx - b.cx);
+                const nums = [];
+                bucket.forEach(p => {
+                    if (!nums.includes(p.num) && nums.length < 5) nums.push(p.num);
+                });
+                while (nums.length < 5) nums.push(0);
+                return nums;
+            });
+        }
+
+        function parseOCRWordsToCards(words, imgW, imgH, mode) {
+            // 1. Estrai solo numeri validi 1-90 con le loro coordinate
+            const rawCandidates = [];
+            (words || []).forEach(w => {
+                const clean = String(w.text || '').replace(/\D/g, '');
+                if (!clean || clean.length > 2) return;
+                const num = parseInt(clean, 10);
+                if (!Number.isInteger(num) || num < 1 || num > 90) return;
+                const b = w.bbox;
+                if (!b) return;
+                const bw = b.x1 - b.x0;
+                const bh = b.y1 - b.y0;
+                if (bh < 8 || bw < 4) return;
+                rawCandidates.push({
+                    num,
+                    cx: (b.x0 + b.x1) / 2,
+                    cy: (b.y0 + b.y1) / 2,
+                    h: bh
+                });
+            });
+
+            if (rawCandidates.length === 0) return [];
+
+            // 2. Filtra il rumore piccolo (didascalie/illustrazioni) usando l'altezza tipica dei numeri
+            const sortedH = rawCandidates.map(c => c.h).sort((a, b) => a - b);
+            const refH = sortedH[Math.floor(sortedH.length * 0.65)] || sortedH[0];
+            const points = rawCandidates.filter(c => c.h >= refH * 0.48 && c.h <= refH * 2.2);
+
+            if (points.length === 0) return [];
+
+            if (mode === '1') {
+                return [{
+                    id: 1,
+                    rows: buildCardRowsFromPoints(points, 0, imgH)
+                }];
+            }
+
+            // 3. Modalità 6 cartelle: suddividi il rettangolo occupato dai numeri in 2x3 (o 3x2 se molto largo)
+            const xs = points.map(p => p.cx);
+            const ys = points.map(p => p.cy);
+            const minX = Math.min(...xs);
+            const maxX = Math.max(...xs);
+            const minY = Math.min(...ys);
+            const maxY = Math.max(...ys);
+            const spanX = Math.max(1, maxX - minX);
+            const spanY = Math.max(1, maxY - minY);
+
+            const is3x2 = (spanX / spanY) > 1.85;
+            const cols = is3x2 ? 3 : 2;
+            const rows = is3x2 ? 2 : 3;
+
+            const cards = [];
+            let cardId = 1;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x0 = minX + (c / cols) * spanX - 2;
+                    const x1 = minX + ((c + 1) / cols) * spanX + 2;
+                    const y0 = minY + (r / rows) * spanY - 2;
+                    const y1 = minY + ((r + 1) / rows) * spanY + 2;
+
+                    const cellPoints = points.filter(p => p.cx >= x0 && p.cx <= x1 && p.cy >= y0 && p.cy <= y1);
+                    cards.push({
+                        id: cardId++,
+                        rows: buildCardRowsFromPoints(cellPoints, y0, y1)
+                    });
+                }
+            }
+            return cards;
+        }
+
+        btnAnalyzeAI.addEventListener('click', async () => {
+            if (!preprocessedOCRCanvas) return;
+            aiErrorBox.classList.add('hidden');
+            verifyWrap.classList.add('hidden');
+            aiLoadingWrap.classList.remove('hidden');
+            ocrProgressFill.style.width = '5%';
+            ocrStatusTitle.textContent = 'Avvio lettore foto...';
+            ocrStatusSub.textContent = 'Nessuna chiave API richiesta';
+            btnAnalyzeAI.disabled = true;
+
+            let worker = null;
+            try {
+                const Tesseract = await loadTesseractScript();
+                ocrStatusTitle.textContent = 'Preparazione riconoscimento...';
+                ocrProgressFill.style.width = '20%';
+
+                worker = await Tesseract.createWorker('eng', 1, {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                            const pct = Math.round(25 + m.progress * 75);
+                            ocrProgressFill.style.width = `${pct}%`;
+                            ocrStatusTitle.textContent = `Lettura numeri: ${Math.round(m.progress * 100)}%`;
+                            ocrStatusSub.textContent = 'Analisi cartelle direttamente sul dispositivo';
+                        }
+                    }
+                });
+
+                await worker.setParameters({
+                    tessedit_char_whitelist: '0123456789 ',
+                    tessedit_pageseg_mode: '11'
+                });
+
+                const { data } = await worker.recognize(preprocessedOCRCanvas);
+                await worker.terminate();
+                worker = null;
+
+                const parsedCards = parseOCRWordsToCards(
+                    data.words,
+                    preprocessedOCRCanvas.width,
+                    preprocessedOCRCanvas.height,
+                    scanCardMode
+                );
+
+                if (parsedCards.length === 0) {
+                    throw new Error('Nessun numero riconosciuto. Prova con una foto più nitida e ben illuminata, oppure usa "1 Cartella sola".');
+                }
+
+                draftScannedCards = parsedCards;
+
+                const now = new Date();
+                const dd = String(now.getDate()).padStart(2, '0');
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const hh = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                newSeriesNameInput.value = `Serie ${dd}/${mm} ${hh}:${min}`;
+
+                renderEditableDraft();
+                verifyWrap.classList.remove('hidden');
+                verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (err) {
+                if (worker) {
+                    try { await worker.terminate(); } catch (e) {}
+                }
+                aiErrorBox.textContent = `Lettura non riuscita: ${err.message}`;
+                aiErrorBox.classList.remove('hidden');
+            } finally {
+                aiLoadingWrap.classList.add('hidden');
+                btnAnalyzeAI.disabled = false;
+            }
+        });
+
+        function renderEditableDraft() {
+            const counts = {};
+            draftScannedCards.forEach(card => {
+                card.rows.forEach(row => {
+                    row.forEach(n => {
+                        if (Number.isInteger(n) && n >= 1 && n <= 90) {
+                            counts[n] = (counts[n] || 0) + 1;
+                        }
+                    });
+                });
+            });
+
+            const duplicates = Object.keys(counts).map(Number).filter(n => counts[n] > 1).sort((a, b) => a - b);
+            const missing = [];
+            if (draftScannedCards.length === 6) {
+                for (let i = 1; i <= 90; i++) {
+                    if (!counts[i]) missing.push(i);
+                }
+            }
+
+            if (duplicates.length === 0 && missing.length === 0) {
+                integrityReport.className = 'integrity-box ok';
+                integrityReport.textContent = draftScannedCards.length === 6
+                    ? '✅ Perfetto! Tutti i 90 numeri (1–90) sono presenti senza duplicati.'
+                    : `✅ Perfetto! ${draftScannedCards.length} cartelle valide senza duplicati.`;
+            } else {
+                integrityReport.className = 'integrity-box warn';
+                let html = '';
+                if (duplicates.length > 0) html += `<div style="color:#b91c1c;">⚠️ Duplicati: ${duplicates.join(', ')}</div>`;
+                if (missing.length > 0) html += `<div style="color:#c2410c;">🔸 Mancanti (1–90): ${missing.join(', ')}</div>`;
+                integrityReport.innerHTML = html;
+            }
+
+            editableCardsList.innerHTML = '';
+            draftScannedCards.forEach((card, cIdx) => {
+                const box = document.createElement('div');
+                box.className = 'edit-card-box';
+
+                const title = document.createElement('div');
+                title.className = 'edit-card-title';
+                title.textContent = `Cartella ${cIdx + 1}`;
+                box.appendChild(title);
+
+                card.rows.forEach((row, rIdx) => {
+                    const rDiv = document.createElement('div');
+                    rDiv.className = 'edit-row-grid';
+                    row.forEach((num, nIdx) => {
+                        const isInvalid = !Number.isInteger(num) || num < 1 || num > 90 || counts[num] > 1;
+                        const inp = document.createElement('input');
+                        inp.type = 'number';
+                        inp.min = '1';
+                        inp.max = '90';
+                        inp.value = (Number.isInteger(num) && num >= 1 && num <= 90) ? num : '';
+                        inp.className = `draft-num-input${isInvalid ? ' invalid' : ''}`;
+                        inp.addEventListener('change', (e) => {
+                            const v = parseInt(e.target.value, 10);
+                            draftScannedCards[cIdx].rows[rIdx][nIdx] = Number.isInteger(v) ? v : 0;
+                            renderEditableDraft();
+                        });
+                        rDiv.appendChild(inp);
+                    });
+                    box.appendChild(rDiv);
+                });
+
+                editableCardsList.appendChild(box);
+            });
+        }
+
+        btnSaveScannedSeries.addEventListener('click', () => {
+            if (draftScannedCards.length === 0) return;
+            const name = (newSeriesNameInput.value || '').trim() || `Serie ${savedSeries.length}`;
+            const cleanedCards = draftScannedCards.map((c, idx) => ({
+                id: idx + 1,
+                rows: c.rows.map(r => [...r].filter(n => Number.isInteger(n) && n >= 1 && n <= 90).sort((a, b) => a - b))
+            }));
+            const newId = 'series_' + Date.now();
+            savedSeries.push({
+                id: newId,
+                name,
+                isDefault: false,
+                cards: cleanedCards
+            });
+            activateSeries(newId);
+        });
+
+        /* =========================================================
+           SUPPORTO TASTIERA FISICA (DESKTOP)
+           ========================================================= */
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+                if (e.key === 'Escape') closeModal(seriesModal);
+                return;
+            }
+            if (e.key === 'Escape') {
+                closeModal(boardModal);
+                closeModal(zoomModal);
+                closeModal(resetModal);
+                closeModal(seriesModal);
+                closeModal(soundsModal);
+                winBanner.classList.remove('open');
+                return;
+            }
+            if (e.key >= '0' && e.key <= '9') {
+                handleDigit(e.key);
+            } else if (e.key === 'Enter') {
+                handleConfirmBuffer();
+            } else if (e.key === 'Backspace') {
+                if (inputBuffer.length > 0) {
+                    inputBuffer = inputBuffer.slice(0, -1);
+                    setDisplay(inputBuffer, false);
+                }
+            }
+        });
+
+        /* =========================================================
+           AVVIO APPLICAZIONE
+           ========================================================= */
+        loadStorage();
+        buildPrizesBar();
+        buildCardsDOM();
+        buildBoard90DOM();
+        updateUI();
+    </script>
+</body>
+</html>
+```
