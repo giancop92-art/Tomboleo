@@ -816,7 +816,7 @@
         <div class="modal-body">
             <div class="modal-banner">
                 <img src="assets/shop.jpg" alt="Negozio Cartelle" class="pixel-art" onerror="this.style.display='none'">
-                <p><strong>Scegli la tua fortuna!</strong> Nessuna cartella è assegnata di default: seleziona serie salvate, genera una serie da 6 o scansiona una foto con l'AI.</p>
+                <p><strong>Scegli la tua fortuna!</strong> Nessuna cartella è assegnata di default: seleziona serie salvate, genera da <strong>1 a 6 cartelle</strong> o scansiona una foto con l'AI.</p>
             </div>
             <div class="tabs">
                 <button type="button" class="tab-btn active" data-stab="saved">📚 Salvate</button>
@@ -869,7 +869,18 @@
                         <input type="text" id="genInit" maxlength="12" value="L" placeholder="es. Leo">
                     </div>
                 </div>
-                <button type="button" class="btn primary block" id="btnGenerateSeries">✨ Genera & Salva Serie da 6</button>
+                <div class="field">
+                    <label>Quante cartelle vuoi generare? (Dichiarato nella serie)</label>
+                    <select id="genCount">
+                        <option value="1">1 cartella</option>
+                        <option value="2">2 cartelle</option>
+                        <option value="3">3 cartelle</option>
+                        <option value="4">4 cartelle</option>
+                        <option value="5">5 cartelle</option>
+                        <option value="6" selected>6 cartelle (serie completa)</option>
+                    </select>
+                </div>
+                <button type="button" class="btn primary block" id="btnGenerateSeries">✨ Genera & Salva</button>
                 <div id="genResultBox" class="hidden" style="margin-top:10px;">
                     <div class="info-box" id="genResultText"></div>
                     <button type="button" class="btn green block" id="btnShareGen">🔗 Copia / Condividi Serie</button>
@@ -1132,7 +1143,7 @@
     let currentWinCtx = null;
     let drawAnimSpinInterval = null;
     let drawAnimHideTimer = null;
-    let hostSilentHint = null; // { prizeLabel, winners: [string] }
+    let hostSilentHint = null;
 
     const online = {
         active: false,
@@ -1185,7 +1196,6 @@
 
     function playDrawAnimation(finalNum) {
         if (!state.drawAnimEnabled || !finalNum) return;
-        // Disabilita l'animazione in modalità Manuale (offline o online con timer su Manuale)
         if (!online.active) return;
         if (online.isHost && hostAutoSec === 0) return;
 
@@ -1468,6 +1478,15 @@
             if (computeCardProximity(card, next).missing === 0) {
                 showWinBanner(next, card, online.playerName);
                 playWinMelody(next.key);
+                // Mette in pausa automatica l'estrazione dell'Host (anche a 3s) senza spoilerare il nome
+                if (online.active && !online.isHost && online.roomRef && online.data?.status === 'playing' && !online.data?.activeClaim) {
+                    online.roomRef.child('pendingPause').set({
+                        prizeKey: next.key,
+                        prizeLabel: next.label,
+                        winnerName: `${online.playerName} (#${card.origIdx})`,
+                        ts: Date.now()
+                    });
+                }
                 return;
             }
         }
@@ -1928,6 +1947,15 @@
                 hostSilentHint = null;
                 stopTimerInterval();
             }
+            // Auto-pausa istantanea se un giocatore segnala una possibile vincita (es. con timer a 3s)
+            if (online.isHost && val.pendingPause && !val.activeClaim) {
+                hostPaused = true;
+                stopTimerInterval();
+                hostSilentHint = {
+                    prizeLabel: val.pendingPause.prizeLabel,
+                    winners: [val.pendingPause.winnerName || 'Giocatore']
+                };
+            }
             if (state.drawn.length > prevLen) {
                 const newest = state.drawn[state.drawn.length - 1];
                 beep(660, 0.08);
@@ -1941,7 +1969,7 @@
     }
 
     function hostDrawRandom() {
-        if (!online.active || !online.isHost || !online.roomRef || online.data?.activeClaim) return;
+        if (!online.active || !online.isHost || !online.roomRef || online.data?.activeClaim || online.data?.pendingPause) return;
         const drawnSet = new Set(state.drawn);
         const avail = [];
         for (let i = 1; i <= 90; i++) if (!drawnSet.has(i)) avail.push(i);
@@ -1971,9 +1999,7 @@
         updateUI();
     }
 
-    function registerPwaManifest() {
-        // Il manifest è ora caricato direttamente come file statico /manifest.json nell'<head>
-    }
+    function registerPwaManifest() {}
 
     function showScanStep(step) {
         ['scanStepPick', 'scanStepPreview', 'scanStepLoading', 'scanStepResult'].forEach(id => {
@@ -2041,7 +2067,7 @@
             state.drawn = []; state.wonPrizes = []; state.tombolaWinnerCard = null;
             hostSilentHint = null;
             if (online.active && online.isHost && online.roomRef) {
-                online.roomRef.update({ drawn: [], wonPrizes: [], activeClaim: null });
+                online.roomRef.update({ drawn: [], wonPrizes: [], activeClaim: null, pendingPause: null });
             }
             saveStorage(); updateUI();
         });
@@ -2066,6 +2092,7 @@
         document.getElementById('hostResumeFromHintBtn').addEventListener('click', () => {
             hostSilentHint = null;
             hostPaused = false;
+            if (online.roomRef) online.roomRef.child('pendingPause').remove();
             if (hostAutoSec > 0 && !online.data?.activeClaim) {
                 hostAutoTimer = setInterval(hostDrawRandom, hostAutoSec * 1000);
             }
@@ -2112,16 +2139,15 @@
             if (!c || !online.isHost || !online.roomRef) return;
             const wp = Array.isArray(online.data.wonPrizes) ? [...online.data.wonPrizes] : [];
             if (!wp.includes(c.prizeKey)) wp.push(c.prizeKey);
-            online.roomRef.child('wonPrizes').set(wp);
+            online.roomRef.update({ wonPrizes: wp, activeClaim: null, pendingPause: null });
             online.roomRef.child('wins/' + Date.now()).set({ playerName: c.playerName, prizeLabel: c.prizeLabel });
-            online.roomRef.child('activeClaim').remove();
             hostSilentHint = null;
             playWinMelody(c.prizeKey);
             showToast(`Approvato ${c.prizeLabel} a ${c.playerName}! Premi ▶ per ripartire.`);
         });
         document.getElementById('claimRejectBtn').addEventListener('click', () => {
             if (!online.isHost || !online.roomRef) return;
-            online.roomRef.child('activeClaim').remove();
+            online.roomRef.update({ activeClaim: null, pendingPause: null });
             hostSilentHint = null;
             showToast('Reclamo rifiutato. Premi ▶ per ripartire.');
         });
@@ -2144,6 +2170,7 @@
             if (online.data?.activeClaim) { showToast('Approva o rifiuta prima il reclamo'); return; }
             hostSilentHint = null;
             hostPaused = !hostPaused;
+            if (online.roomRef) online.roomRef.child('pendingPause').remove();
             if (hostPaused) stopTimerInterval();
             else if (hostAutoSec > 0) hostAutoTimer = setInterval(hostDrawRandom, hostAutoSec * 1000);
             updateUI();
@@ -2182,11 +2209,14 @@
             if (!currentWinCtx) return;
             const { prize, card, winnerName } = currentWinCtx;
             if (online.active && !online.isHost && online.roomRef) {
-                online.roomRef.child('activeClaim').set({
-                    playerId: online.playerId,
-                    playerName: online.playerName,
-                    prizeKey: prize.key,
-                    prizeLabel: prize.label
+                online.roomRef.update({
+                    pendingPause: null,
+                    activeClaim: {
+                        playerId: online.playerId,
+                        playerName: online.playerName,
+                        prizeKey: prize.key,
+                        prizeLabel: prize.label
+                    }
                 });
                 showToast(`📣 Hai reclamato ${prize.label}! Estrazione in pausa.`);
             } else {
@@ -2194,7 +2224,7 @@
                 if (prize.key === 'tombola') state.tombolaWinnerCard = card.uid;
                 hostSilentHint = null;
                 if (online.active && online.isHost && online.roomRef) {
-                    online.roomRef.child('wonPrizes').set(state.wonPrizes);
+                    online.roomRef.update({ wonPrizes: state.wonPrizes, pendingPause: null });
                     online.roomRef.child('wins/' + Date.now()).set({ playerName: winnerName || online.playerName, prizeLabel: prize.label });
                 }
                 saveStorage(); updateUI();
@@ -2228,9 +2258,11 @@
             const [colorName, colorHex] = document.getElementById('genColor').value.split('|');
             const day = document.getElementById('genDay').value || '1';
             const init = (document.getElementById('genInit').value || 'L').trim();
-            const seed = `${sign}|${colorName}|${day}|${init}`;
-            const cards = generateSixCardSeries(seed);
-            const ser = { id: 'gen_' + Date.now(), name: `${sign} ${colorName} ${day}${init}`, color: colorHex, seed, cards };
+            const count = Math.min(6, Math.max(1, parseInt(document.getElementById('genCount').value, 10) || 6));
+            const seed = `${sign}|${colorName}|${day}|${init}|${count}c`;
+            const cards = generateSixCardSeries(`${sign}|${colorName}|${day}|${init}`).slice(0, count);
+            const labelCount = count === 1 ? '1 cartella' : `${count} cartelle`;
+            const ser = { id: 'gen_' + Date.now(), name: `${sign} ${colorName} ${day}${init} (${labelCount})`, color: colorHex, seed, cards };
             savedSeries.push(ser);
             state.selectedSeriesIds = [ser.id];
             lastGenerated = ser;
@@ -2238,9 +2270,9 @@
             if (online.active && online.roomRef) {
                 online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
             }
-            document.getElementById('genResultText').textContent = `Serie "${ser.name}" generata! Chiave: ${seed}`;
+            document.getElementById('genResultText').textContent = `Generate ${labelCount}: "${ser.name}"! Chiave: ${seed}`;
             document.getElementById('genResultBox').classList.remove('hidden');
-            showToast('Serie da 6 creata!');
+            showToast(`${labelCount} create!`);
         });
 
         document.getElementById('btnShareGen').addEventListener('click', async () => {
