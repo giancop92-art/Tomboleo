@@ -152,7 +152,7 @@
         .icon-btn {
             background: var(--surface-2); color: var(--text);
             border: 1px solid var(--border); border-radius: 10px;
-            padding: 7px 10px; font-size: 0.88rem; font-weight: 700;
+            padding: 7px 10px; font-size: 0.86rem; font-weight: 700;
             cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
         }
         .icon-btn:active { transform: scale(0.96); }
@@ -167,6 +167,31 @@
             font-size: 0.78rem; font-weight: 800; color: var(--gold-soft);
         }
 
+        /* LOBBY STEP BAR */
+        .lobby-steps {
+            display: none; align-items: center; justify-content: center; gap: 6px;
+            padding: 7px 10px;
+            background: rgba(12, 26, 54, 0.95);
+            border-bottom: 1.5px solid var(--border);
+            font-size: 0.72rem; font-weight: 800; color: var(--muted);
+            flex-shrink: 0; overflow-x: auto; white-space: nowrap;
+        }
+        .lobby-steps.show { display: flex; }
+        .step-pill {
+            padding: 3px 8px; border-radius: 999px;
+            background: var(--surface-2); border: 1px solid var(--border);
+        }
+        .step-pill.done {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--green);
+            color: #A7F3D0;
+        }
+        .step-pill.current {
+            background: rgba(245, 166, 35, 0.25);
+            border-color: var(--gold-soft);
+            color: var(--gold-soft);
+        }
+
         /* CLAIM ALERT BANNER (GLOBAL) */
         .claim-alert {
             background: linear-gradient(90deg, #B45309, #9F1239);
@@ -179,6 +204,7 @@
             background: linear-gradient(90deg, #1E3A8A, #92400E);
         }
         .claim-alert-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; font-weight: 800; color: #fff; }
+        .claim-alert-desc { font-size: 0.74rem; color: rgba(255,255,255,0.88); line-height: 1.25; }
         .claim-alert-actions { display: flex; gap: 8px; }
 
         /* STATUS / LAST NUMBER BAR */
@@ -357,11 +383,11 @@
         .kp-btn {
             height: 38px; border-radius: 10px;
             background: var(--surface-2); border: 1px solid var(--border);
-            color: var(--text); font-size: 1rem; font-weight: 800; cursor: pointer;
+            color: var(--text); font-size: 0.95rem; font-weight: 800; cursor: pointer;
         }
         .kp-btn:active { transform: scale(0.95); }
         .kp-btn.enter { background: var(--accent); color: #fff; border-color: var(--gold-soft); }
-        .kp-btn.undo { background: rgba(245,166,35,0.2); color: var(--gold-soft); }
+        .kp-btn.undo { background: rgba(245,166,35,0.2); color: var(--gold-soft); font-size: 0.85rem; }
 
         /* ONLINE BAR */
         .online-bar {
@@ -373,6 +399,7 @@
         .online-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
         .online-status { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
         .online-status strong { color: var(--gold-soft); }
+        .timer-label { font-size: 0.68rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
         .timer-pills { display: flex; gap: 4px; overflow-x: auto; width: 100%; }
         .t-pill {
             padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
@@ -516,6 +543,22 @@
             border: 1px solid var(--border); background: var(--bg);
             color: var(--text); font-size: 0.9rem;
         }
+        .preset-row { display: flex; gap: 6px; margin-top: 6px; }
+        .preset-btn {
+            flex: 1; padding: 6px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--surface-2);
+            color: var(--gold-soft); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+        }
+        .adv-details {
+            background: rgba(12, 26, 54, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
+        }
+        .adv-details summary {
+            cursor: pointer; font-size: 0.8rem; font-weight: 800;
+            color: var(--muted); list-style: none;
+        }
+        .adv-details[open] summary { margin-bottom: 8px; color: var(--gold-soft); }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
@@ -579,11 +622,20 @@
             <span class="count-pill" id="drawnCountPill">0/90</span>
         </div>
         <div class="header-right">
-            <button type="button" class="icon-btn gold hidden" id="hostMyCardsBtn">🎴 Mie</button>
-            <button type="button" class="icon-btn" id="openBoardBtn">⊞ 1-90</button>
-            <button type="button" class="icon-btn accent" id="openSeriesBtn">📷 Serie</button>
+            <button type="button" class="icon-btn gold hidden" id="hostMyCardsBtn">🎴 Extra (0)</button>
+            <button type="button" class="icon-btn" id="openBoardBtn" title="Tabellone 1–90">⊞ 1-90</button>
+            <button type="button" class="icon-btn accent" id="openSeriesBtn">🛒 Cartelle</button>
         </div>
     </header>
+
+    <!-- LOBBY GUIDED STEPS -->
+    <div class="lobby-steps" id="lobbySteps">
+        <span class="step-pill" id="stepPick">① Scegli cartelle</span>
+        <span>→</span>
+        <span class="step-pill" id="stepReady">② Sono pronto</span>
+        <span>→</span>
+        <span class="step-pill" id="stepWait">③ Attendi l'Host</span>
+    </div>
 
     <!-- GLOBAL CLAIM ALERT (VISIBLE TO EVERYONE) -->
     <div class="claim-alert" id="claimAlert">
@@ -602,6 +654,9 @@
         <div class="claim-alert-top">
             <span id="hostHintText">⚠️ Possibile vincita! Estrazione in pausa</span>
             <span style="font-size:0.72rem; color:var(--gold-soft);">⏸ AUTO-PAUSA</span>
+        </div>
+        <div class="claim-alert-desc">
+            L'estrazione si è fermata perché qualcuno ha completato il premio. Attendi il reclamo oppure verifica.
         </div>
         <div class="claim-alert-actions">
             <button type="button" class="btn gold" id="hostRevealWinnerBtn" style="flex:1; padding:7px 10px;">🔍 Rivela nome</button>
@@ -643,7 +698,7 @@
     <section class="keypad" id="manualKeypad">
         <div class="keypad-row">
             <div class="num-display" id="numDisplay">_ _</div>
-            <button type="button" class="kp-btn undo" id="undoBtn" style="padding:0 12px;">↩</button>
+            <button type="button" class="kp-btn undo" id="undoBtn" style="padding:0 10px;" title="Annulla ultimo numero">↩ Annulla</button>
             <button type="button" class="kp-btn enter" id="enterBtn" style="padding:0 14px;">OK</button>
         </div>
         <div class="kp-grid" id="kpGrid">
@@ -652,7 +707,7 @@
             <button type="button" class="kp-btn" data-d="3">3</button>
             <button type="button" class="kp-btn" data-d="4">4</button>
             <button type="button" class="kp-btn" data-d="5">5</button>
-            <button type="button" class="kp-btn" data-d="C">C</button>
+            <button type="button" class="kp-btn" data-d="C" style="font-size:0.78rem;">Canc</button>
             <button type="button" class="kp-btn" data-d="6">6</button>
             <button type="button" class="kp-btn" data-d="7">7</button>
             <button type="button" class="kp-btn" data-d="8">8</button>
@@ -669,19 +724,21 @@
             <div style="display:flex; gap:6px;">
                 <button type="button" class="icon-btn" id="openPlayersBtn">👥 <span id="playersCountSpan">1</span></button>
                 <button type="button" class="icon-btn gold" id="openRankBtn">🏆</button>
-                <button type="button" class="icon-btn" id="copyRoomBtn">📋</button>
+                <button type="button" class="icon-btn" id="copyRoomBtn" title="Copia codice stanza">📋</button>
             </div>
         </div>
         <div class="online-row hidden" id="playerReadyRow">
             <button type="button" class="btn gold block" id="playerReadyBtn">✋ Sono pronto (0 cartelle · € 0.00)</button>
         </div>
         <div class="online-row hidden" id="hostControlsRow" style="flex-direction:column; align-items:stretch;">
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; align-items:center;">
+                <div class="online-status" id="hostLobbySummary" style="flex:1; display:none;">Pronti: <strong>0/1</strong> · Montepremi: <strong>€ 0.00</strong></div>
                 <button type="button" class="btn green" id="hostStartBtn" style="flex:1;">▶ Avvia Partita</button>
                 <button type="button" class="btn primary" id="hostDrawBtn" style="flex:1; display:none;">🎲 Estrai</button>
                 <button type="button" class="btn gold" id="hostPausePlayBtn" style="display:none;">⏸</button>
-                <button type="button" class="btn" id="hostUndoBtn" style="display:none;">↩</button>
+                <button type="button" class="btn" id="hostUndoBtn" style="display:none;" title="Annulla ultimo">↩</button>
             </div>
+            <div class="timer-label" id="hostTimerLabel" style="display:none;">Velocità auto-estrazione:</div>
             <div class="timer-pills" id="hostTimerPills" style="display:none;">
                 <button type="button" class="t-pill active" data-sec="0">Manuale</button>
                 <button type="button" class="t-pill" data-sec="3">3s</button>
@@ -736,7 +793,7 @@
                 <span class="hb-ico">🚪</span>
                 <span>
                     <span class="hb-t">Entra in Stanza Online</span>
-                    <span class="hb-s">Scegli le cartelle e premi «Sono pronto»</span>
+                    <span class="hb-s">Hai un codice stanza? Entra qui</span>
                 </span>
             </button>
         </div>
@@ -784,7 +841,7 @@
         </div>
     </div>
     <div class="win-actions">
-        <button type="button" class="btn" id="winCloseBtn">Chiudi</button>
+        <button type="button" class="btn" id="winCloseBtn">Ignora</button>
         <button type="button" class="btn gold" id="winActionBtn">✓ Rimuovi Premio</button>
     </div>
 </div>
@@ -883,7 +940,8 @@
                 <button type="button" class="btn primary block" id="btnGenerateSeries">✨ Genera & Salva</button>
                 <div id="genResultBox" class="hidden" style="margin-top:10px;">
                     <div class="info-box" id="genResultText"></div>
-                    <button type="button" class="btn green block" id="btnShareGen">🔗 Copia / Condividi Serie</button>
+                    <button type="button" class="btn green block" id="btnUseGenNow" style="margin-bottom:8px;">✓ Usa subito & Torna al gioco</button>
+                    <button type="button" class="btn block" id="btnShareGen">🔗 Copia / Condividi Serie</button>
                 </div>
             </div>
 
@@ -953,48 +1011,59 @@
                 <button type="button" class="tab-btn" data-otab="join">🚪 Entra</button>
             </div>
             <div id="onlineHostPanel">
-                <div class="row-2">
-                    <div class="field">
-                        <label>Il tuo Ruolo</label>
-                        <select id="hostRoleSelect">
-                            <option value="both">Banco + Extra opzionali</option>
-                            <option value="bank">Solo Tombolone</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label>€ per Cartella</label>
-                        <input type="number" id="hostCardPrice" step="0.10" min="0" value="0.50">
-                    </div>
-                </div>
-                <div class="row-2">
-                    <div class="field">
-                        <label>Arrotondamento</label>
-                        <select id="hostRoundSelect">
-                            <option value="0.5">€ 0,50</option>
-                            <option value="0.1">€ 0,10</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label>Tombolino</label>
-                        <select id="hostTombolinoSelect">
-                            <option value="1">Attivo</option>
-                            <option value="0">Disattivo</option>
-                        </select>
-                    </div>
-                </div>
                 <div class="field">
-                    <label>Tombolone (6 cartelle ordinate) partecipa ai premi</label>
-                    <select id="hostTomboloneWinsSelect">
-                        <option value="1" selected>Sì, attivo di default (6 cartelle)</option>
-                        <option value="0">No, solo estrazione</option>
-                    </select>
+                    <label>€ per Cartella</label>
+                    <input type="number" id="hostCardPrice" step="0.10" min="0" value="0.50">
+                    <div class="preset-row">
+                        <button type="button" class="preset-btn" data-price="0.20">€ 0,20</button>
+                        <button type="button" class="preset-btn" data-price="0.50">€ 0,50</button>
+                        <button type="button" class="preset-btn" data-price="1.00">€ 1,00</button>
+                    </div>
                 </div>
+                <details class="adv-details">
+                    <summary>⚙️ Opzioni avanzate (già configurate)</summary>
+                    <div class="row-2">
+                        <div class="field">
+                            <label>Il tuo Ruolo</label>
+                            <select id="hostRoleSelect">
+                                <option value="both">Banco + Extra opzionali</option>
+                                <option value="bank">Solo Tombolone</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Arrotondamento</label>
+                            <select id="hostRoundSelect">
+                                <option value="0.5">€ 0,50</option>
+                                <option value="0.1">€ 0,10</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="field">
+                            <label>Tombolino</label>
+                            <select id="hostTombolinoSelect">
+                                <option value="1">Attivo</option>
+                                <option value="0">Disattivo</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Tombolone (6 cartelle)</label>
+                            <select id="hostTomboloneWinsSelect">
+                                <option value="1" selected>Partecipa ai premi</option>
+                                <option value="0">Solo estrazione</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
                 <button type="button" class="btn primary block" id="btnCreateRoom">🚀 Crea Stanza e Apri Lobby</button>
             </div>
             <div id="onlineJoinPanel" class="hidden">
                 <div class="field">
                     <label>Codice Stanza</label>
-                    <input type="text" id="joinRoomCodeInput" placeholder="es. TOMB-4821" style="text-transform:uppercase;">
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="joinRoomCodeInput" placeholder="es. TOMB-4821" style="text-transform:uppercase; flex:1;">
+                        <button type="button" class="btn" id="btnPasteRoomCode">📋 Incolla</button>
+                    </div>
                 </div>
                 <button type="button" class="btn green block" id="btnJoinRoom">🚪 Entra in Stanza</button>
             </div>
@@ -1478,7 +1547,6 @@
             if (computeCardProximity(card, next).missing === 0) {
                 showWinBanner(next, card, online.playerName);
                 playWinMelody(next.key);
-                // Mette in pausa automatica l'estrazione dell'Host (anche a 3s) senza spoilerare il nome
                 if (online.active && !online.isHost && online.roomRef && online.data?.status === 'playing' && !online.data?.activeClaim) {
                     online.roomRef.child('pendingPause').set({
                         prizeKey: next.key,
@@ -1634,10 +1702,12 @@
         const grid = document.getElementById('cardsGrid');
         const hostBoardView = document.getElementById('hostBoardView');
         const hostMyCardsBtn = document.getElementById('hostMyCardsBtn');
+        const openBoardBtn = document.getElementById('openBoardBtn');
 
         if (online.active && online.isHost) {
             grid.classList.add('hidden');
             hostBoardView.classList.remove('hidden');
+            openBoardBtn.classList.add('hidden');
             document.getElementById('tomboloneActiveHint').textContent =
                 online.data?.config?.tomboloneWins !== false ? 'Il Tombolone partecipa ai premi (6 cartelle).' : 'Solo estrazione.';
             document.getElementById('hostBoardGrid').innerHTML = TOMBOLONE_CARDS.map(tc => {
@@ -1678,6 +1748,7 @@
         } else {
             hostBoardView.classList.add('hidden');
             hostMyCardsBtn.classList.add('hidden');
+            openBoardBtn.classList.remove('hidden');
             grid.classList.remove('hidden');
             grid.classList.toggle('single-col', activeDeck.length <= 2);
             renderCardsInto(grid, activeDeck, nextP, last, drawnSet);
@@ -1687,6 +1758,22 @@
                     toggleManualNumber(parseInt(el.dataset.num, 10));
                 });
             });
+        }
+
+        // Lobby guided steps bar for players
+        const lobbySteps = document.getElementById('lobbySteps');
+        const showSteps = online.active && !online.isHost && online.data?.status === 'lobby';
+        lobbySteps.classList.toggle('show', showSteps);
+        if (showSteps) {
+            const hasCards = activeDeck.length > 0;
+            const s1 = document.getElementById('stepPick');
+            const s2 = document.getElementById('stepReady');
+            const s3 = document.getElementById('stepWait');
+            s1.className = 'step-pill ' + (hasCards ? 'done' : 'current');
+            s1.textContent = hasCards ? `① Cartelle (${activeDeck.length}) ✓` : '① Scegli cartelle';
+            s2.className = 'step-pill ' + (online.ready ? 'done' : (hasCards ? 'current' : ''));
+            s2.textContent = online.ready ? '② Pronto ✓' : '② Sono pronto';
+            s3.className = 'step-pill ' + (online.ready ? 'current' : '');
         }
 
         const activeClaim = online.active && online.data?.activeClaim ? online.data.activeClaim : null;
@@ -1725,7 +1812,9 @@
         }
 
         if (online.active && online.data) {
-            const pCount = online.data.players ? Object.keys(online.data.players).length : 1;
+            const playersArr = online.data.players ? Object.values(online.data.players) : [];
+            const pCount = playersArr.length || 1;
+            const readyCount = playersArr.filter(p => p.ready || p.isHost).length;
             document.getElementById('playersCountSpan').textContent = pCount;
             const st = online.data.status === 'playing'
                 ? (activeClaim ? 'IN PAUSA (Reclamo)' : (hostSilentHint && online.isHost ? 'IN PAUSA (Verifica)' : 'In corso (serie bloccate)'))
@@ -1733,10 +1822,19 @@
             document.getElementById('onlineStatusText').innerHTML = `Stanza <strong>${escapeHtml(online.roomCode)}</strong> · ${st}`;
             document.getElementById('hostControlsRow').classList.toggle('hidden', !online.isHost);
             const playing = online.data.status === 'playing';
+            const sumEl = document.getElementById('hostLobbySummary');
+            if (online.isHost && !playing) {
+                const pay = computePayouts();
+                sumEl.style.display = 'block';
+                sumEl.innerHTML = `Pronti: <strong>${readyCount}/${pCount}</strong> · Montepremi: <strong>€ ${pay.pot.toFixed(2)}</strong>`;
+            } else {
+                sumEl.style.display = 'none';
+            }
             document.getElementById('hostStartBtn').style.display = playing ? 'none' : 'inline-flex';
             document.getElementById('hostDrawBtn').style.display = playing ? 'inline-flex' : 'none';
             document.getElementById('hostPausePlayBtn').style.display = playing ? 'inline-flex' : 'none';
             document.getElementById('hostUndoBtn').style.display = playing ? 'inline-flex' : 'none';
+            document.getElementById('hostTimerLabel').style.display = playing ? 'block' : 'none';
             document.getElementById('hostTimerPills').style.display = playing ? 'flex' : 'none';
             document.getElementById('hostDrawBtn').disabled = !!activeClaim;
             document.getElementById('hostPausePlayBtn').textContent = hostPaused || activeClaim ? '▶' : '⏸';
@@ -1763,10 +1861,40 @@
     function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('drawerBackdrop').classList.add('open'); }
     function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerBackdrop').classList.remove('open'); }
 
+    function selectSeriesTab(tab) {
+        document.querySelectorAll('[data-stab]').forEach(x => x.classList.toggle('active', x.dataset.stab === tab));
+        document.getElementById('panelSaved').classList.toggle('hidden', tab !== 'saved');
+        document.getElementById('panelGen').classList.toggle('hidden', tab !== 'gen');
+        document.getElementById('panelScan').classList.toggle('hidden', tab !== 'scan');
+    }
+
+    function openSeriesSmart() {
+        renderSavedSeriesList();
+        selectSeriesTab(savedSeries.length === 0 ? 'gen' : 'saved');
+        openModal('seriesModal');
+    }
+
+    function updateSavedApplyLabel() {
+        const checked = Array.from(document.querySelectorAll('#savedList input[type="checkbox"]:checked')).map(c => c.dataset.sid);
+        let cardsCount = 0;
+        for (const id of checked) {
+            const s = savedSeries.find(x => x.id === id);
+            if (s) cardsCount += s.cards.length;
+        }
+        const price = online.active && online.data?.config ? (parseFloat(online.data.config.cardPrice) || 0.5) : 0;
+        const btn = document.getElementById('applyDeckBtn');
+        if (online.active) {
+            btn.textContent = `Usa Selezionate (${cardsCount} cartelle · € ${(cardsCount * price).toFixed(2)})`;
+        } else {
+            btn.textContent = `Usa Selezionate nel Mazzo (${cardsCount} cartelle)`;
+        }
+    }
+
     function renderSavedSeriesList() {
         const box = document.getElementById('savedList');
         if (!savedSeries.length) {
             box.innerHTML = `<div class="info-box">Nessuna serie salvata ancora. Usa <strong>✨ Genera</strong> oppure <strong>📷 Foto AI</strong> per creare le tue cartelle.</div>`;
+            updateSavedApplyLabel();
             return;
         }
         box.innerHTML = savedSeries.map(s => {
@@ -1783,6 +1911,7 @@
                 </div>
             `;
         }).join('');
+        box.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', updateSavedApplyLabel));
         box.querySelectorAll('button[data-del]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.dataset.del;
@@ -1796,6 +1925,18 @@
                 }
             });
         });
+        updateSavedApplyLabel();
+    }
+
+    function promptReadyAfterCards() {
+        if (!online.active || online.isHost || online.data?.status !== 'lobby' || !activeDeck.length || online.ready) return;
+        const price = parseFloat(online.data?.config?.cardPrice || 0.5);
+        if (confirm(`Hai scelto ${activeDeck.length} cartelle (€ ${(activeDeck.length * price).toFixed(2)}). Vuoi confermare «Sono pronto»?`)) {
+            online.ready = true;
+            online.roomRef.child(`players/${online.playerId}`).update({ ready: true, cardCount: activeDeck.length });
+            updateUI();
+            showToast('Perfetto! Sei pronto, attendi l\'Host.');
+        }
     }
 
     function renderBoardModal() {
@@ -1805,8 +1946,15 @@
             const isD = drawnSet.has(n);
             const isL = n === last;
             const sm = state.theme === 'napoli' && SMORFIA[n] ? `<span style="font-size:0.55rem;">${SMORFIA[n][0]}</span>` : '';
-            return `<div class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}">${n}${sm}</div>`;
+            return `<button type="button" class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}" data-bnum="${n}">${n}${sm}</button>`;
         }).join('');
+        document.querySelectorAll('#boardGrid [data-bnum]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (online.active) return;
+                toggleManualNumber(parseInt(btn.dataset.bnum, 10));
+                renderBoardModal();
+            });
+        });
     }
 
     function getHostTotalCards(p, cfg) {
@@ -1947,7 +2095,6 @@
                 hostSilentHint = null;
                 stopTimerInterval();
             }
-            // Auto-pausa istantanea se un giocatore segnala una possibile vincita (es. con timer a 3s)
             if (online.isHost && val.pendingPause && !val.activeClaim) {
                 hostPaused = true;
                 stopTimerInterval();
@@ -2020,6 +2167,21 @@
         document.getElementById('homeJoinBtn').addEventListener('click', () => {
             document.querySelector('[data-otab="join"]').click();
             openModal('onlineModal');
+            setTimeout(() => document.getElementById('joinRoomCodeInput').focus(), 120);
+        });
+
+        document.querySelectorAll('.preset-btn[data-price]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('hostCardPrice').value = btn.dataset.price;
+            });
+        });
+        document.getElementById('btnPasteRoomCode').addEventListener('click', async () => {
+            try {
+                const txt = await navigator.clipboard.readText();
+                document.getElementById('joinRoomCodeInput').value = txt.trim().toUpperCase();
+            } catch (e) {
+                showToast('Incolla il codice manualmente nel campo.');
+            }
         });
 
         document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
@@ -2104,8 +2266,7 @@
         document.getElementById('hostAddExtraBtn').addEventListener('click', () => {
             if (online.active && online.data?.status === 'playing') { showToast('Serie bloccate durante la partita!'); return; }
             closeModal('hostCardsModal');
-            renderSavedSeriesList();
-            openModal('seriesModal');
+            openSeriesSmart();
         });
         document.getElementById('hostClearExtraBtn').addEventListener('click', () => {
             if (online.active && online.data?.status === 'playing') { showToast('Non puoi rimuoverle a partita in corso!'); return; }
@@ -2121,7 +2282,7 @@
         document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
         document.getElementById('openSeriesBtn').addEventListener('click', () => {
             if (online.active && online.data?.status === 'playing') { showToast('Serie bloccate durante la partita!'); return; }
-            renderSavedSeriesList(); openModal('seriesModal');
+            openSeriesSmart();
         });
         document.getElementById('closeSeriesBtn').addEventListener('click', () => closeModal('seriesModal'));
         document.getElementById('closeOnlineBtn').addEventListener('click', () => closeModal('onlineModal'));
@@ -2155,7 +2316,7 @@
         document.getElementById('playerReadyBtn').addEventListener('click', () => {
             if (!online.active || !online.roomRef) return;
             if (!activeDeck.length) {
-                renderSavedSeriesList(); openModal('seriesModal');
+                openSeriesSmart();
                 showToast('Scegli prima almeno una cartella!'); return;
             }
             online.ready = !online.ready;
@@ -2233,14 +2394,7 @@
         });
 
         document.querySelectorAll('[data-stab]').forEach(tb => {
-            tb.addEventListener('click', () => {
-                document.querySelectorAll('[data-stab]').forEach(x => x.classList.remove('active'));
-                tb.classList.add('active');
-                const t = tb.dataset.stab;
-                document.getElementById('panelSaved').classList.toggle('hidden', t !== 'saved');
-                document.getElementById('panelGen').classList.toggle('hidden', t !== 'gen');
-                document.getElementById('panelScan').classList.toggle('hidden', t !== 'scan');
-            });
+            tb.addEventListener('click', () => selectSeriesTab(tb.dataset.stab));
         });
 
         document.getElementById('applyDeckBtn').addEventListener('click', () => {
@@ -2251,6 +2405,7 @@
                 online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
             }
             showToast(`Mazzo aggiornato (${activeDeck.length} cartelle)`);
+            promptReadyAfterCards();
         });
 
         document.getElementById('btnGenerateSeries').addEventListener('click', () => {
@@ -2273,6 +2428,11 @@
             document.getElementById('genResultText').textContent = `Generate ${labelCount}: "${ser.name}"! Chiave: ${seed}`;
             document.getElementById('genResultBox').classList.remove('hidden');
             showToast(`${labelCount} create!`);
+        });
+
+        document.getElementById('btnUseGenNow').addEventListener('click', () => {
+            closeModal('seriesModal');
+            promptReadyAfterCards();
         });
 
         document.getElementById('btnShareGen').addEventListener('click', async () => {
@@ -2338,6 +2498,7 @@
             }
             showScanStep('scanStepPick'); closeModal('seriesModal');
             showToast(`${scanParsedCards.length} cartelle salvate!`);
+            promptReadyAfterCards();
         });
 
         document.querySelectorAll('[data-otab]').forEach(tb => {
@@ -2400,8 +2561,7 @@
                 attachRoomListeners(code);
                 closeModal('onlineModal');
                 document.getElementById('homeOverlay').classList.add('hidden');
-                renderSavedSeriesList();
-                openModal('seriesModal');
+                openSeriesSmart();
                 showToast(`Entrato in ${code}! Scegli le cartelle e premi «Sono pronto».`);
             });
         });
