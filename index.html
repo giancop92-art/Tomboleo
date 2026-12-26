@@ -186,11 +186,30 @@
             background: var(--surface); border: 1.5px solid var(--border);
             border-radius: 14px; padding: 8px 10px;
         }
-        .host-board-mascot { width: 62px; height: 62px; flex-shrink: 0; border-radius: 10px; }
+        .host-board-mascot { width: 58px; height: 58px; flex-shrink: 0; border-radius: 10px; }
+        /* SCHEMATIC 2x3 TOMBOLONE GRID */
         .host-board-grid {
-            display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
-            background: var(--surface); padding: 8px; border-radius: 14px; border: 1.5px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
         }
+        .tb-card {
+            background: var(--surface);
+            border: 2px solid var(--gold-soft);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .tb-card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.68rem; font-weight: 900; color: var(--gold-soft);
+            margin-bottom: 5px; padding-bottom: 3px;
+            border-bottom: 1px solid rgba(255,210,76,0.3);
+        }
+        .tb-card-cells {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+        }
+
         .card {
             background: var(--card-bg); border: 1.5px solid var(--border);
             border-radius: 12px; padding: 6px;
@@ -538,8 +557,8 @@
             <div class="host-board-banner">
                 <img src="assets/drawing.jpg" alt="Estrazione" class="pixel-art host-board-mascot anim-pulse" onerror="this.style.display='none'">
                 <div style="font-size:0.8rem; color:var(--gold-soft);">
-                    <strong>👑 Vista Tombolone Host</strong><br>
-                    <span style="color:var(--muted);">Tocca un numero o usa Estrai sotto. <span id="tomboloneActiveHint"></span></span>
+                    <strong>👑 Vista Tombolone Host (6 Cartelle)</strong><br>
+                    <span style="color:var(--muted);">Suddivise in blocchi 3×5. <span id="tomboloneActiveHint"></span></span>
                 </div>
             </div>
             <div class="host-board-grid" id="hostBoardGrid"></div>
@@ -672,7 +691,7 @@
 <!-- WIN BANNER -->
 <div class="win-banner" id="winBanner">
     <div class="win-top">
-        <img src="assets/combo.jpg" alt="Vincita" class="pixel-art win-mascot anim-bounce" id="winMascotImg" onerror="this.style.display='none'">
+        <img src="assets/combo.jpg" alt="Vincita" class="pixel-art win-mascot anim-bounce" id="winMascotImg">
         <div>
             <div class="win-title" id="winBannerTitle">🎉 Ambo!</div>
             <div class="win-sub" id="winBannerSub">Cartella #1</div>
@@ -689,10 +708,14 @@
 <div class="modal-backdrop" id="hostCardsModal">
     <div class="modal">
         <div class="modal-head">
-            <div class="modal-title">🎴 Le tue Cartelle (Host)</div>
+            <div class="modal-title">🎴 Cartelle Extra (Host)</div>
             <button type="button" class="icon-btn" id="closeHostCardsBtn">×</button>
         </div>
         <div class="modal-body">
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <button type="button" class="btn primary" id="hostAddExtraBtn" style="flex:1;">🛒 Scegli / Aggiungi Extra</button>
+                <button type="button" class="btn" id="hostClearExtraBtn" style="color:#fca5a5;">× Svuota Extra</button>
+            </div>
             <div class="cards-grid single-col" id="hostPopupCardsGrid"></div>
         </div>
     </div>
@@ -708,7 +731,7 @@
         <div class="modal-body">
             <div class="modal-banner">
                 <img src="assets/shop.jpg" alt="Negozio Cartelle" class="pixel-art" onerror="this.style.display='none'">
-                <p><strong>Scegli la tua fortuna!</strong> Seleziona serie salvate, genera una serie da 6 o scansiona una foto con l'AI (fino a 18 cartelle).</p>
+                <p><strong>Scegli la tua fortuna!</strong> Nessuna cartella è assegnata di default: seleziona serie salvate, genera una serie da 6 o scansiona una foto con l'AI.</p>
             </div>
             <div class="tabs">
                 <button type="button" class="tab-btn active" data-stab="saved">📚 Salvate</button>
@@ -838,7 +861,7 @@
                     <div class="field">
                         <label>Il tuo Ruolo</label>
                         <select id="hostRoleSelect">
-                            <option value="both">Banco + Giocatore</option>
+                            <option value="both">Banco + Extra opzionali</option>
                             <option value="bank">Solo Tombolone</option>
                         </select>
                     </div>
@@ -866,7 +889,7 @@
                 <div class="field">
                     <label>Tombolone (6 cartelle ordinate) partecipa ai premi</label>
                     <select id="hostTomboloneWinsSelect">
-                        <option value="1" selected>Sì, attivo di default</option>
+                        <option value="1" selected>Sì, attivo di default (6 cartelle)</option>
                         <option value="0">No, solo estrazione</option>
                     </select>
                 </div>
@@ -893,7 +916,7 @@
         <div class="modal-body">
             <div class="modal-banner">
                 <img src="assets/lobby.jpg" alt="Lobby Attesa" class="pixel-art anim-pulse" onerror="this.style.display='none'">
-                <p>Il montepremi include solo chi ha premuto <strong>«✋ Sono pronto»</strong>. L'Host può passare la corona 👑 a fine partita.</p>
+                <p>Il montepremi include solo chi ha premuto <strong>«✋ Sono pronto»</strong>. Per l'Host, il <strong>Tombolone (6)</strong> e le eventuali <strong>Extra</strong> sono conteggiati separatamente.</p>
             </div>
             <div id="playersList"></div>
         </div>
@@ -946,8 +969,8 @@
         return fbDb;
     }
 
-    const STORAGE_KEY = 'tomboleo_state_v7';
-    const SERIES_KEY = 'tomboleo_series_v7';
+    const STORAGE_KEY = 'tomboleo_state_v8';
+    const SERIES_KEY = 'tomboleo_series_v8';
     const MAX_CARDS = 18;
     const PRIZE_META = [
         { key: 'ambo', label: 'Ambo', count: 2, weight: 1 },
@@ -957,6 +980,15 @@
         { key: 'tombola', label: 'Tombola', count: 15, weight: 9 },
         { key: 'tombolino', label: 'Tombolino', count: 15, weight: 2 }
     ];
+
+    const PRIZE_ASSETS = {
+        ambo: 'assets/ambo.jpg',
+        terno: 'assets/terno.jpg',
+        quaterna: 'assets/quaterna.jpg',
+        cinquina: 'assets/cinquina.jpg',
+        tombola: 'assets/tombola.jpg',
+        tombolino: 'assets/tombolino.jpg'
+    };
 
     const FUNNY_QUOTES = [
         "La sorte ti vuole bene… troppo bene! 🍀",
@@ -1020,7 +1052,7 @@
         playerId: 'p_' + Math.random().toString(36).slice(2, 9),
         playerName: 'Giocatore',
         isHost: false,
-        role: 'player',
+        role: 'both',
         ready: false,
         data: null
     };
@@ -1130,16 +1162,6 @@
         return cards;
     }
 
-    function createDefaultSeries() {
-        return {
-            id: 'default_leo',
-            name: 'Serie TomboLeo',
-            color: '#F5A623',
-            seed: 'Leone|Oro|15|L',
-            cards: generateSixCardSeries('Leone|Oro|15|L')
-        };
-    }
-
     function saveStorage() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1150,7 +1172,7 @@
     function loadStorage() {
         try {
             const s = JSON.parse(localStorage.getItem(SERIES_KEY) || 'null');
-            savedSeries = Array.isArray(s) && s.length ? s : [createDefaultSeries()];
+            savedSeries = Array.isArray(s) ? s : [];
             const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
             if (st) {
                 state.drawn = Array.isArray(st.drawn) ? st.drawn : [];
@@ -1159,14 +1181,13 @@
                 state.theme = st.theme === 'napoli' ? 'napoli' : 'classic';
                 state.sortMode = st.sortMode === 'hot' ? 'hot' : 'fixed';
                 state.soundEnabled = st.soundEnabled !== false;
-                state.selectedSeriesIds = Array.isArray(st.selectedSeriesIds) && st.selectedSeriesIds.length
-                    ? st.selectedSeriesIds : [savedSeries[0].id];
+                state.selectedSeriesIds = Array.isArray(st.selectedSeriesIds) ? st.selectedSeriesIds : [];
             } else {
-                state.selectedSeriesIds = [savedSeries[0].id];
+                state.selectedSeriesIds = [];
             }
         } catch (e) {
-            savedSeries = [createDefaultSeries()];
-            state.selectedSeriesIds = [savedSeries[0].id];
+            savedSeries = [];
+            state.selectedSeriesIds = [];
         }
         applyTheme(state.theme, true);
         applySortMode(state.sortMode, true);
@@ -1266,7 +1287,12 @@
         currentWinCtx = { prize, card, winnerName };
         const img = document.getElementById('winMascotImg');
         const isBig = ['cinquina', 'tombola', 'tombolino'].includes(prize.key);
-        img.src = isBig ? 'assets/win.jpg' : 'assets/combo.jpg';
+        const fallback = isBig ? 'assets/win.jpg' : 'assets/combo.jpg';
+        img.onerror = () => {
+            if (img.src.indexOf(fallback) === -1) img.src = fallback;
+            else img.style.display = 'none';
+        };
+        img.src = PRIZE_ASSETS[prize.key] || fallback;
         img.style.display = 'block';
         document.getElementById('winBannerTitle').textContent = `🎉 ${prize.label}!`;
         document.getElementById('winBannerSub').textContent = `${escapeHtml(winnerName)} · ${card.owner} #${card.origIdx}`;
@@ -1286,8 +1312,8 @@
             container.innerHTML = `
                 <div class="empty-state">
                     <img src="assets/retry.jpg" alt="Nessuna cartella" class="pixel-art" onerror="this.style.display='none'">
-                    <strong>Nessuna cartella attiva!</strong>
-                    <span style="font-size:0.8rem; color:var(--muted);">Apri il Negozio Cartelle per sceglierle o generarne di nuove.</span>
+                    <strong>Nessuna cartella selezionata</strong>
+                    <span style="font-size:0.8rem; color:var(--muted);">Apri il Negozio Cartelle per sceglierle, generarle o scansionarle con l'AI.</span>
                     <button type="button" class="btn primary" onclick="document.getElementById('openSeriesBtn').click()">🛒 Scegli Cartelle</button>
                 </div>
             `;
@@ -1366,12 +1392,26 @@
             grid.classList.add('hidden');
             hostBoardView.classList.remove('hidden');
             document.getElementById('tomboloneActiveHint').textContent =
-                online.data?.config?.tomboloneWins !== false ? 'Il Tombolone partecipa ai premi.' : '';
-            document.getElementById('hostBoardGrid').innerHTML = Array.from({ length: 90 }, (_, i) => i + 1).map(n => {
-                const isD = drawnSet.has(n);
-                const isL = n === last;
-                const sm = state.theme === 'napoli' && SMORFIA[n] ? `<span style="font-size:0.5rem;">${SMORFIA[n][0]}</span>` : '';
-                return `<button type="button" class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}" data-hnum="${n}">${n}${sm}</button>`;
+                online.data?.config?.tomboloneWins !== false ? 'Il Tombolone partecipa ai premi (6 cartelle).' : 'Solo estrazione.';
+            document.getElementById('hostBoardGrid').innerHTML = TOMBOLONE_CARDS.map(tc => {
+                const start = (tc.origIdx - 1) * 15 + 1;
+                const end = tc.origIdx * 15;
+                const prox = computeCardProximity(tc, nextP);
+                const cells = tc.rows.flat().map(n => {
+                    const isD = drawnSet.has(n);
+                    const isL = n === last;
+                    const sm = state.theme === 'napoli' && SMORFIA[n] ? `<span style="font-size:0.48rem;">${SMORFIA[n][0]}</span>` : '';
+                    return `<button type="button" class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}" data-hnum="${n}">${n}${sm}</button>`;
+                }).join('');
+                return `
+                    <div class="tb-card">
+                        <div class="tb-card-head">
+                            <span>Cartella #${tc.origIdx} (${start}–${end})</span>
+                            <span>${prox.marked}/15</span>
+                        </div>
+                        <div class="tb-card-cells">${cells}</div>
+                    </div>
+                `;
             }).join('');
             document.querySelectorAll('#hostBoardGrid [data-hnum]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1385,7 +1425,7 @@
             });
             hostMyCardsBtn.classList.toggle('hidden', online.role === 'bank');
             if (online.role !== 'bank') {
-                hostMyCardsBtn.textContent = `🎴 Mie (${activeDeck.length})`;
+                hostMyCardsBtn.textContent = `🎴 Extra (${activeDeck.length})`;
                 renderCardsInto(document.getElementById('hostPopupCardsGrid'), activeDeck, nextP, last, drawnSet);
             }
         } else {
@@ -1471,6 +1511,10 @@
 
     function renderSavedSeriesList() {
         const box = document.getElementById('savedList');
+        if (!savedSeries.length) {
+            box.innerHTML = `<div class="info-box">Nessuna serie salvata ancora. Usa <strong>✨ Genera</strong> oppure <strong>📷 Foto AI</strong> per creare le tue cartelle.</div>`;
+            return;
+        }
         box.innerHTML = savedSeries.map(s => {
             const checked = state.selectedSeriesIds.includes(s.id) ? 'checked' : '';
             const isDel = deleteConfirmId === s.id;
@@ -1481,7 +1525,7 @@
                         <span class="dot" style="background:${escapeHtml(s.color || '#F5A623')}"></span>
                         <span style="font-size:0.84rem; font-weight:800;">${escapeHtml(s.name)} <small style="color:var(--muted);">(${s.cards.length})</small></span>
                     </label>
-                    ${savedSeries.length > 1 ? `<button type="button" class="icon-btn" data-del="${s.id}" style="padding:5px 8px;">${isDel ? 'Elimina?' : '🗑'}</button>` : ''}
+                    <button type="button" class="icon-btn" data-del="${s.id}" style="padding:5px 8px;">${isDel ? 'Elimina?' : '🗑'}</button>
                 </div>
             `;
         }).join('');
@@ -1492,8 +1536,10 @@
                 deleteConfirmId = null;
                 savedSeries = savedSeries.filter(x => x.id !== id);
                 state.selectedSeriesIds = state.selectedSeriesIds.filter(x => x !== id);
-                if (!state.selectedSeriesIds.length && savedSeries.length) state.selectedSeriesIds = [savedSeries[0].id];
                 saveStorage(); rebuildActiveDeck(); updateUI(); renderSavedSeriesList();
+                if (online.active && online.roomRef) {
+                    online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+                }
             });
         });
     }
@@ -1509,11 +1555,20 @@
         }).join('');
     }
 
+    function getHostTotalCards(p, cfg) {
+        const tb = cfg.tomboloneWins !== false ? 6 : 0;
+        const extra = p.cardCount || 0;
+        return { tb, extra, total: tb + extra };
+    }
+
     function computePayouts() {
-        const cfg = online.data?.config || { cardPrice: 0.5, round: 0.5, tombolino: true };
-        const players = online.data?.players ? Object.values(online.data.players) : [{ cardCount: activeDeck.length, ready: true }];
+        const cfg = online.data?.config || { cardPrice: 0.5, round: 0.5, tombolino: true, tomboloneWins: true };
+        const players = online.data?.players ? Object.values(online.data.players) : [{ cardCount: activeDeck.length, ready: true, isHost: false }];
         const readyPlayers = players.filter(p => p.ready || p.isHost);
-        const totalCards = readyPlayers.reduce((s, p) => s + (p.cardCount || 0), 0);
+        const totalCards = readyPlayers.reduce((s, p) => {
+            if (p.isHost) return s + getHostTotalCards(p, cfg).total;
+            return s + (p.cardCount || 0);
+        }, 0);
         const pot = totalCards * (parseFloat(cfg.cardPrice) || 0.5);
         const step = parseFloat(cfg.round) || 0.5;
         const active = PRIZE_META.filter(p => cfg.tombolino !== false || p.key !== 'tombolino');
@@ -1532,20 +1587,30 @@
     }
 
     function renderPlayersModal() {
+        const cfg = online.data?.config || { tomboloneWins: true };
         const players = online.data?.players ? Object.entries(online.data.players) : [];
         document.getElementById('playersList').innerHTML = players.length
-            ? players.map(([id, p]) => `
-                <div class="list-row">
-                    <span>
-                        <strong>${escapeHtml(p.name)}</strong> ${p.isHost ? '👑' : ''}
-                        <small style="display:block; color:var(--muted);">${p.ready || p.isHost ? '✓ Pronto' : 'In scelta'} · ${p.cardCount || 0} cartelle</small>
-                    </span>
-                    <span style="display:flex; gap:5px;">
-                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn gold" data-makehost="${id}" style="padding:4px 8px;" title="Passa Host">👑</button>` : ''}
-                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn" data-kick="${id}" style="padding:4px 8px;">×</button>` : ''}
-                    </span>
-                </div>
-            `).join('')
+            ? players.map(([id, p]) => {
+                let countLabel = `${p.cardCount || 0} cartelle`;
+                if (p.isHost) {
+                    const hc = getHostTotalCards(p, cfg);
+                    countLabel = hc.tb > 0
+                        ? `${hc.tb} Tombolone${hc.extra > 0 ? ' + ' + hc.extra + ' Extra' : ''} (${hc.total})`
+                        : `${hc.extra} Extra`;
+                }
+                return `
+                    <div class="list-row">
+                        <span>
+                            <strong>${escapeHtml(p.name)}</strong> ${p.isHost ? '👑' : ''}
+                            <small style="display:block; color:var(--muted);">${p.ready || p.isHost ? '✓ Pronto' : 'In scelta'} · ${countLabel}</small>
+                        </span>
+                        <span style="display:flex; gap:5px;">
+                            ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn gold" data-makehost="${id}" style="padding:4px 8px;" title="Passa Host">👑</button>` : ''}
+                            ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn" data-kick="${id}" style="padding:4px 8px;">×</button>` : ''}
+                        </span>
+                    </div>
+                `;
+            }).join('')
             : '<div class="info-box">Nessuna stanza online attiva.</div>';
 
         document.querySelectorAll('button[data-kick]').forEach(b => {
@@ -1570,6 +1635,7 @@
     }
 
     function renderRankAndLedger() {
+        const cfg = online.data?.config || { cardPrice: 0.5, tomboloneWins: true };
         const pay = computePayouts();
         document.getElementById('payoutList').innerHTML =
             `<div class="info-box">Montepremi (solo pronti): <strong>€ ${pay.pot.toFixed(2)}</strong> (${pay.totalCards} cartelle)</div>` +
@@ -1590,10 +1656,20 @@
             ? sorted.map(([n, c], i) => `<div class="list-row"><span>#${i + 1} ${escapeHtml(n)}</span><strong>${c} vincite</strong></div>`).join('')
             : '<div style="font-size:0.8rem; color:var(--muted);">Nessuna vincita registrata.</div>';
 
-        const price = parseFloat(online.data?.config?.cardPrice || 0.5);
+        const price = parseFloat(cfg.cardPrice || 0.5);
         const players = online.data?.players ? Object.values(online.data.players).filter(p => p.ready || p.isHost) : [];
         document.getElementById('ledgerList').innerHTML = players.length
-            ? players.map(p => `<div class="list-row"><span>${escapeHtml(p.name)} (${p.cardCount || 0})</span><strong>€ ${((p.cardCount || 0) * price).toFixed(2)}</strong></div>`).join('')
+            ? players.map(p => {
+                if (p.isHost) {
+                    const hc = getHostTotalCards(p, cfg);
+                    const desc = hc.tb > 0
+                        ? `${hc.tb} Tombolone${hc.extra > 0 ? ' + ' + hc.extra + ' Extra' : ''}`
+                        : `${hc.extra} Extra`;
+                    return `<div class="list-row"><span>👑 ${escapeHtml(p.name)} (${desc})</span><strong>€ ${(hc.total * price).toFixed(2)}</strong></div>`;
+                }
+                const c = p.cardCount || 0;
+                return `<div class="list-row"><span>${escapeHtml(p.name)} (${c})</span><strong>€ ${(c * price).toFixed(2)}</strong></div>`;
+            }).join('')
             : '<div style="font-size:0.8rem; color:var(--muted);">Nessun giocatore pronto in cassa.</div>';
     }
 
@@ -1737,6 +1813,22 @@
 
         document.getElementById('hostMyCardsBtn').addEventListener('click', () => openModal('hostCardsModal'));
         document.getElementById('closeHostCardsBtn').addEventListener('click', () => closeModal('hostCardsModal'));
+        document.getElementById('hostAddExtraBtn').addEventListener('click', () => {
+            if (online.active && online.data?.status === 'playing') { showToast('Serie bloccate durante la partita!'); return; }
+            closeModal('hostCardsModal');
+            renderSavedSeriesList();
+            openModal('seriesModal');
+        });
+        document.getElementById('hostClearExtraBtn').addEventListener('click', () => {
+            if (online.active && online.data?.status === 'playing') { showToast('Non puoi rimuoverle a partita in corso!'); return; }
+            state.selectedSeriesIds = [];
+            rebuildActiveDeck(); saveStorage(); updateUI();
+            if (online.active && online.roomRef) {
+                online.roomRef.child('players/' + online.playerId + '/cardCount').set(0);
+            }
+            showToast('Cartelle extra svuotate');
+        });
+
         document.getElementById('openBoardBtn').addEventListener('click', () => { renderBoardModal(); openModal('boardModal'); });
         document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
         document.getElementById('openSeriesBtn').addEventListener('click', () => {
@@ -1858,7 +1950,6 @@
 
         document.getElementById('applyDeckBtn').addEventListener('click', () => {
             const ids = Array.from(document.querySelectorAll('#savedList input[type="checkbox"]:checked')).map(c => c.dataset.sid);
-            if (!ids.length) { showToast('Seleziona almeno una serie'); return; }
             state.selectedSeriesIds = ids;
             rebuildActiveDeck(); saveStorage(); updateUI(); closeModal('seriesModal');
             if (online.active && online.roomRef) {
@@ -1879,6 +1970,9 @@
             state.selectedSeriesIds = [ser.id];
             lastGenerated = ser;
             saveStorage(); rebuildActiveDeck(); updateUI();
+            if (online.active && online.roomRef) {
+                online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+            }
             document.getElementById('genResultText').textContent = `Serie "${ser.name}" generata! Chiave: ${seed}`;
             document.getElementById('genResultBox').classList.remove('hidden');
             showToast('Serie da 6 creata!');
@@ -1942,6 +2036,9 @@
             savedSeries.push(ser);
             state.selectedSeriesIds = [ser.id];
             saveStorage(); rebuildActiveDeck(); updateUI();
+            if (online.active && online.roomRef) {
+                online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+            }
             showScanStep('scanStepPick'); closeModal('seriesModal');
             showToast(`${scanParsedCards.length} cartelle salvate!`);
         });
@@ -1964,6 +2061,9 @@
             const code = 'TOMB-' + Math.floor(1000 + Math.random() * 9000);
             online.active = true; online.isHost = true; online.playerName = name; online.ready = true;
             online.role = document.getElementById('hostRoleSelect').value;
+            // Le cartelle extra dell'Host partono sempre vuote finché non le sceglie
+            state.selectedSeriesIds = [];
+            rebuildActiveDeck();
             const config = {
                 cardPrice: parseFloat(document.getElementById('hostCardPrice').value) || 0.5,
                 round: parseFloat(document.getElementById('hostRoundSelect').value) || 0.5,
@@ -1977,7 +2077,7 @@
                 wonPrizes: [],
                 config,
                 players: {
-                    [online.playerId]: { name, isHost: true, ready: true, cardCount: online.role === 'bank' ? 0 : activeDeck.length }
+                    [online.playerId]: { name, isHost: true, ready: true, cardCount: 0 }
                 }
             };
             db.ref('rooms/' + code).set(roomData).then(() => {
@@ -1998,6 +2098,7 @@
             db.ref('rooms/' + code).once('value').then(snap => {
                 if (!snap.exists()) { showToast('Stanza non trovata'); return; }
                 online.active = true; online.isHost = false; online.playerName = name; online.ready = false;
+                state.selectedSeriesIds = [];
                 activeDeck = [];
                 db.ref(`rooms/${code}/players/${online.playerId}`).set({ name, isHost: false, ready: false, cardCount: 0 });
                 attachRoomListeners(code);
