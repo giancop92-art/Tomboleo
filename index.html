@@ -9,7 +9,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="TomboLeo">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="assets/icon.jpg">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/icon.jpg">
     <title>TomboLeo - Tombola Napoletana</title>
     <style>
         :root {
@@ -1900,26 +1901,7 @@
     }
 
     function registerPwaManifest() {
-        try {
-            const manifest = {
-                name: 'TomboLeo - Tombola Napoletana',
-                short_name: 'TomboLeo',
-                start_url: './',
-                display: 'standalone',
-                background_color: '#0C1A36',
-                theme_color: '#162C5A',
-                orientation: 'portrait',
-                icons: [
-                    { src: 'assets/icon.jpg', sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
-                    { src: 'assets/icon.jpg', sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
-        } catch (e) {}
+        // Il manifest è ora caricato direttamente come file statico /manifest.json nell'<head>
     }
 
     function showScanStep(step) {
