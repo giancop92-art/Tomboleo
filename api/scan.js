@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
         ].join('\n');
 
         // 4. Chiamata REST a Gemini 2.5 Flash con output JSON forzato
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const geminiResponse = await fetch(endpoint, {
             method: 'POST',
