@@ -72,8 +72,65 @@
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.04); }
         }
+        @keyframes drawWiggle {
+            0%, 100% { transform: rotate(-4deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.06); }
+        }
+        @keyframes ballSpin {
+            0% { transform: scale(0.92) rotate(-8deg); }
+            50% { transform: scale(1.06) rotate(8deg); }
+            100% { transform: scale(0.92) rotate(-8deg); }
+        }
+        @keyframes ballReveal {
+            0% { transform: scale(0.6); }
+            65% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
         .anim-bounce { animation: arcadeBounce 1.2s ease-in-out infinite; }
         .anim-pulse { animation: arcadePulse 2s ease-in-out infinite; }
+
+        /* DRAW ANIMATION OVERLAY */
+        .draw-anim-overlay {
+            position: fixed; inset: 0; z-index: 160;
+            background: rgba(6, 13, 28, 0.82);
+            backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .draw-anim-overlay.show { display: flex; }
+        .draw-anim-box {
+            width: 100%; max-width: 300px;
+            background: linear-gradient(160deg, #162C5A, #0C1A36);
+            border: 3px solid var(--gold-soft);
+            border-radius: 22px; padding: 18px 14px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255,210,76,0.28);
+        }
+        .draw-anim-mascot {
+            width: 84px; height: 84px; margin: 0 auto 10px;
+            border-radius: 12px;
+            animation: drawWiggle 0.35s ease-in-out infinite;
+        }
+        .draw-anim-ball {
+            width: 96px; height: 96px; margin: 0 auto 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #FFE066, #F5A623 55%, #B45309 100%);
+            border: 4px solid #FFF8DC;
+            color: #0C1A36;
+            font-size: 2.5rem; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 24px rgba(245,166,35,0.45);
+        }
+        .draw-anim-ball.spinning {
+            animation: ballSpin 0.22s linear infinite;
+            background: radial-gradient(circle at 30% 30%, #FF6B8A, #E11D48 60%, #881337 100%);
+            color: #FFFFFF;
+        }
+        .draw-anim-ball.revealed {
+            animation: ballReveal 0.38s cubic-bezier(.18,.89,.32,1.28) forwards;
+        }
+        .draw-anim-label { font-size: 0.96rem; font-weight: 900; color: var(--gold-soft); }
+        .draw-anim-sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
 
         .app {
             display: flex; flex-direction: column;
@@ -117,6 +174,9 @@
             flex-shrink: 0; z-index: 18;
         }
         .claim-alert.show { display: flex; }
+        .claim-alert.hint-mode {
+            background: linear-gradient(90deg, #1E3A8A, #92400E);
+        }
         .claim-alert-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; font-weight: 800; color: #fff; }
         .claim-alert-actions { display: flex; gap: 8px; }
 
@@ -536,6 +596,18 @@
         </div>
     </div>
 
+    <!-- HOST SILENT AUTO-PAUSE HINT (NO SPOILER) -->
+    <div class="claim-alert hint-mode" id="hostHintAlert">
+        <div class="claim-alert-top">
+            <span id="hostHintText">⚠️ Possibile vincita! Estrazione in pausa</span>
+            <span style="font-size:0.72rem; color:var(--gold-soft);">⏸ AUTO-PAUSA</span>
+        </div>
+        <div class="claim-alert-actions">
+            <button type="button" class="btn gold" id="hostRevealWinnerBtn" style="flex:1; padding:7px 10px;">🔍 Rivela nome</button>
+            <button type="button" class="btn green" id="hostResumeFromHintBtn" style="flex:1; padding:7px 10px;">▶ Riprendi</button>
+        </div>
+    </div>
+
     <!-- LAST NUMBER BAR -->
     <div class="last-bar">
         <div class="last-main">
@@ -622,6 +694,16 @@
     </section>
 </div>
 
+<!-- DRAW ANIMATION OVERLAY -->
+<div class="draw-anim-overlay" id="drawAnimOverlay">
+    <div class="draw-anim-box">
+        <img src="assets/drawing.jpg" alt="Estrazione" class="pixel-art draw-anim-mascot" onerror="this.style.display='none'">
+        <div class="draw-anim-ball spinning" id="drawAnimBall">--</div>
+        <div class="draw-anim-label" id="drawAnimLabel">Estrazione in corso...</div>
+        <div class="draw-anim-sub" id="drawAnimSub">Tocca per saltare</div>
+    </div>
+</div>
+
 <!-- HOME OVERLAY -->
 <div class="home-overlay" id="homeOverlay">
     <div class="home-card">
@@ -684,6 +766,7 @@
 
     <div class="drawer-section-label">Utilità</div>
     <button type="button" class="drawer-item" id="soundToggleBtn"><span>🔊 Musichette Vincite</span><span id="soundStateLabel">ON</span></button>
+    <button type="button" class="drawer-item" id="animToggleBtn"><span>🎬 Animazione Estrazione</span><span id="animStateLabel">ON</span></button>
     <button type="button" class="drawer-item" id="resetGameBtn"><span>↺ Azzera Numeri</span><span>›</span></button>
     <button type="button" class="drawer-item" id="leaveRoomBtn" style="display:none; color:#fca5a5;"><span>🚪 Esci dalla Stanza</span><span>›</span></button>
 </aside>
@@ -969,8 +1052,8 @@
         return fbDb;
     }
 
-    const STORAGE_KEY = 'tomboleo_state_v8';
-    const SERIES_KEY = 'tomboleo_series_v8';
+    const STORAGE_KEY = 'tomboleo_state_v9';
+    const SERIES_KEY = 'tomboleo_series_v9';
     const MAX_CARDS = 18;
     const PRIZE_META = [
         { key: 'ambo', label: 'Ambo', count: 2, weight: 1 },
@@ -1029,6 +1112,7 @@
         theme: 'classic',
         sortMode: 'fixed',
         soundEnabled: true,
+        drawAnimEnabled: true,
         selectedSeriesIds: []
     };
 
@@ -1044,6 +1128,9 @@
     let hostAutoSec = 0;
     let hostPaused = false;
     let currentWinCtx = null;
+    let drawAnimSpinInterval = null;
+    let drawAnimHideTimer = null;
+    let hostSilentHint = null; // { prizeLabel, winners: [string] }
 
     const online = {
         active: false,
@@ -1086,6 +1173,45 @@
         el.classList.add('show');
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function closeDrawAnimation() {
+        clearInterval(drawAnimSpinInterval);
+        clearTimeout(drawAnimHideTimer);
+        document.getElementById('drawAnimOverlay').classList.remove('show');
+    }
+
+    function playDrawAnimation(finalNum) {
+        if (!state.drawAnimEnabled || !finalNum) return;
+        closeDrawAnimation();
+        const ov = document.getElementById('drawAnimOverlay');
+        const ball = document.getElementById('drawAnimBall');
+        const label = document.getElementById('drawAnimLabel');
+        const sub = document.getElementById('drawAnimSub');
+
+        ball.classList.remove('revealed');
+        ball.classList.add('spinning');
+        label.textContent = 'Estrazione in corso...';
+        sub.textContent = 'Tocca per saltare';
+        ov.classList.add('show');
+
+        let ticks = 0;
+        drawAnimSpinInterval = setInterval(() => {
+            ball.textContent = String(Math.floor(Math.random() * 90) + 1);
+            ticks++;
+            if (ticks >= 9) {
+                clearInterval(drawAnimSpinInterval);
+                ball.classList.remove('spinning');
+                ball.classList.add('revealed');
+                ball.textContent = String(finalNum);
+                const sm = SMORFIA[finalNum];
+                label.textContent = (state.theme === 'napoli' && sm)
+                    ? `${sm[0]} ${finalNum} – ${sm[1]}`
+                    : `È uscito il ${finalNum}!`;
+                sub.textContent = 'Tocca per chiudere';
+                drawAnimHideTimer = setTimeout(closeDrawAnimation, 1100);
+            }
+        }, 90);
     }
 
     function playWinMelody(prizeKey) {
@@ -1181,6 +1307,7 @@
                 state.theme = st.theme === 'napoli' ? 'napoli' : 'classic';
                 state.sortMode = st.sortMode === 'hot' ? 'hot' : 'fixed';
                 state.soundEnabled = st.soundEnabled !== false;
+                state.drawAnimEnabled = st.drawAnimEnabled !== false;
                 state.selectedSeriesIds = Array.isArray(st.selectedSeriesIds) ? st.selectedSeriesIds : [];
             } else {
                 state.selectedSeriesIds = [];
@@ -1283,6 +1410,33 @@
         }
     }
 
+    function checkSilentPossibleWinForHost() {
+        if (!online.active || !online.isHost || !online.data || online.data.status !== 'playing' || online.data.activeClaim) return;
+        const next = getNextPrize();
+        if (!next) return;
+        const winners = [];
+
+        if (online.data.config?.tomboloneWins !== false) {
+            for (const tc of TOMBOLONE_CARDS) {
+                if (computeCardProximity(tc, next).missing === 0) {
+                    winners.push(`Tombolone #${tc.origIdx}`);
+                }
+            }
+        }
+        for (const card of activeDeck) {
+            if (computeCardProximity(card, next).missing === 0) {
+                winners.push(`${online.playerName} (Extra #${card.origIdx})`);
+            }
+        }
+
+        if (winners.length) {
+            hostPaused = true;
+            stopTimerInterval();
+            hostSilentHint = { prizeLabel: next.label, winners: [...new Set(winners)] };
+            updateUI();
+        }
+    }
+
     function showWinBanner(prize, card, winnerName) {
         currentWinCtx = { prize, card, winnerName };
         const img = document.getElementById('winMascotImg');
@@ -1349,6 +1503,7 @@
     function updateUI() {
         document.getElementById('drawnCountPill').textContent = `${state.drawn.length}/90`;
         document.getElementById('soundStateLabel').textContent = state.soundEnabled ? 'ON' : 'OFF';
+        document.getElementById('animStateLabel').textContent = state.drawAnimEnabled ? 'ON' : 'OFF';
         document.getElementById('homeManualSub').textContent = state.drawn.length > 0
             ? `Riprendi partita · ${state.drawn.length}/90 estratti`
             : 'Tastierino integrato · Gioca subito';
@@ -1450,6 +1605,13 @@
             document.getElementById('claimAlertActions').style.display = online.isHost ? 'flex' : 'none';
         }
 
+        const hintAlert = document.getElementById('hostHintAlert');
+        const showHint = online.active && online.isHost && !!hostSilentHint && !activeClaim;
+        hintAlert.classList.toggle('show', showHint);
+        if (showHint) {
+            document.getElementById('hostHintText').textContent = `⚠️ Possibile ${hostSilentHint.prizeLabel.toUpperCase()}! Estrazione in pausa`;
+        }
+
         const locked = online.active && online.data?.status === 'playing';
         document.getElementById('manualKeypad').style.display = online.active ? 'none' : 'block';
         document.getElementById('onlineBar').classList.toggle('active', online.active);
@@ -1474,7 +1636,7 @@
             const pCount = online.data.players ? Object.keys(online.data.players).length : 1;
             document.getElementById('playersCountSpan').textContent = pCount;
             const st = online.data.status === 'playing'
-                ? (activeClaim ? 'IN PAUSA (Reclamo)' : 'In corso (serie bloccate)')
+                ? (activeClaim ? 'IN PAUSA (Reclamo)' : (hostSilentHint && online.isHost ? 'IN PAUSA (Verifica)' : 'In corso (serie bloccate)'))
                 : 'Lobby (scelta cartelle)';
             document.getElementById('onlineStatusText').innerHTML = `Stanza <strong>${escapeHtml(online.roomCode)}</strong> · ${st}`;
             document.getElementById('hostControlsRow').classList.toggle('hidden', !online.isHost);
@@ -1499,6 +1661,7 @@
         } else {
             state.drawn.push(n);
             beep(660, 0.08);
+            playDrawAnimation(n);
             checkNewWins();
         }
         saveStorage(); updateUI();
@@ -1690,11 +1853,15 @@
 
             if (val.activeClaim && !prevClaim) {
                 hostPaused = true;
+                hostSilentHint = null;
                 stopTimerInterval();
             }
             if (state.drawn.length > prevLen) {
+                const newest = state.drawn[state.drawn.length - 1];
                 beep(660, 0.08);
+                playDrawAnimation(newest);
                 checkNewWins();
+                checkSilentPossibleWinForHost();
             }
             if (state.drawn.length >= 90 && hostAutoTimer) setHostAutoTimer(0);
             updateUI();
@@ -1719,6 +1886,7 @@
         stopTimerInterval();
         hostAutoSec = sec;
         hostPaused = false;
+        hostSilentHint = null;
         document.querySelectorAll('#hostTimerPills .t-pill').forEach(p => {
             p.classList.toggle('active', parseInt(p.dataset.sec, 10) === sec);
         });
@@ -1761,6 +1929,8 @@
     }
 
     function bindEvents() {
+        document.getElementById('drawAnimOverlay').addEventListener('click', closeDrawAnimation);
+
         document.getElementById('homeThemeClassicBtn').addEventListener('click', () => applyTheme('classic'));
         document.getElementById('homeThemeNapoliBtn').addEventListener('click', () => applyTheme('napoli'));
         document.getElementById('homeManualBtn').addEventListener('click', () => document.getElementById('homeOverlay').classList.add('hidden'));
@@ -1776,13 +1946,22 @@
         document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
         document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
         document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
-        document.getElementById('drawerHomeBtn').addEventListener('click', () => { closeDrawer(); document.getElementById('homeOverlay').classList.remove('hidden'); });
+        document.getElementById('drawerHomeBtn').addEventListener('click', () => {
+            closeDrawer();
+            if (online.active && online.data?.status === 'playing' && !online.isHost) {
+                showToast('Partita in corso! Non puoi uscire mentre si gioca.');
+                return;
+            }
+            if (online.active && online.isHost && !confirm('Sei l\'Host: vuoi davvero tornare alla schermata iniziale?')) return;
+            document.getElementById('homeOverlay').classList.remove('hidden');
+        });
         document.getElementById('drawerOnlineBtn').addEventListener('click', () => { closeDrawer(); openModal('onlineModal'); });
         document.getElementById('drawerPlayersBtn').addEventListener('click', () => { closeDrawer(); renderPlayersModal(); openModal('playersModal'); });
         document.getElementById('drawerRankBtn').addEventListener('click', () => { closeDrawer(); renderRankAndLedger(); openModal('rankModal'); });
         document.getElementById('drawerThemeBtn').addEventListener('click', () => applyTheme(state.theme === 'napoli' ? 'classic' : 'napoli'));
         document.getElementById('drawerSortBtn').addEventListener('click', () => applySortMode(state.sortMode === 'hot' ? 'fixed' : 'hot'));
         document.getElementById('soundToggleBtn').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveStorage(); updateUI(); });
+        document.getElementById('animToggleBtn').addEventListener('click', () => { state.drawAnimEnabled = !state.drawAnimEnabled; saveStorage(); updateUI(); });
         document.getElementById('drawerInstallBtn').addEventListener('click', async () => {
             closeDrawer();
             if (deferredInstallPrompt) {
@@ -1795,8 +1974,14 @@
         });
         document.getElementById('resetGameBtn').addEventListener('click', () => {
             closeDrawer();
+            if (online.active && online.data?.status === 'playing' && !online.isHost) {
+                showToast('Partita in corso! Non puoi azzerare mentre si gioca.');
+                return;
+            }
             if (!confirm('Azzerare tutti i numeri estratti?')) return;
+            if (online.active && online.isHost && !confirm('Conferma Host: azzerare la partita per TUTTI i giocatori?')) return;
             state.drawn = []; state.wonPrizes = []; state.tombolaWinnerCard = null;
+            hostSilentHint = null;
             if (online.active && online.isHost && online.roomRef) {
                 online.roomRef.update({ drawn: [], wonPrizes: [], activeClaim: null });
             }
@@ -1804,10 +1989,28 @@
         });
         document.getElementById('leaveRoomBtn').addEventListener('click', () => {
             closeDrawer();
+            if (online.active && online.data?.status === 'playing' && !online.isHost) {
+                showToast('Partita in corso! Non puoi uscire mentre si gioca.');
+                return;
+            }
             if (!confirm(`Uscire dalla stanza ${online.roomCode}?`)) return;
             setHostAutoTimer(0);
+            hostSilentHint = null;
             if (online.roomRef) online.roomRef.off();
             online.active = false; online.roomCode = null; online.roomRef = null; online.isHost = false; online.data = null; online.ready = false;
+            updateUI();
+        });
+
+        document.getElementById('hostRevealWinnerBtn').addEventListener('click', () => {
+            if (!hostSilentHint) return;
+            alert(`Verifica ${hostSilentHint.prizeLabel.toUpperCase()}:\n${hostSilentHint.winners.join('\n')}`);
+        });
+        document.getElementById('hostResumeFromHintBtn').addEventListener('click', () => {
+            hostSilentHint = null;
+            hostPaused = false;
+            if (hostAutoSec > 0 && !online.data?.activeClaim) {
+                hostAutoTimer = setInterval(hostDrawRandom, hostAutoSec * 1000);
+            }
             updateUI();
         });
 
@@ -1854,12 +2057,14 @@
             online.roomRef.child('wonPrizes').set(wp);
             online.roomRef.child('wins/' + Date.now()).set({ playerName: c.playerName, prizeLabel: c.prizeLabel });
             online.roomRef.child('activeClaim').remove();
+            hostSilentHint = null;
             playWinMelody(c.prizeKey);
             showToast(`Approvato ${c.prizeLabel} a ${c.playerName}! Premi ▶ per ripartire.`);
         });
         document.getElementById('claimRejectBtn').addEventListener('click', () => {
             if (!online.isHost || !online.roomRef) return;
             online.roomRef.child('activeClaim').remove();
+            hostSilentHint = null;
             showToast('Reclamo rifiutato. Premi ▶ per ripartire.');
         });
 
@@ -1879,6 +2084,7 @@
         });
         document.getElementById('hostPausePlayBtn').addEventListener('click', () => {
             if (online.data?.activeClaim) { showToast('Approva o rifiuta prima il reclamo'); return; }
+            hostSilentHint = null;
             hostPaused = !hostPaused;
             if (hostPaused) stopTimerInterval();
             else if (hostAutoSec > 0) hostAutoTimer = setInterval(hostDrawRandom, hostAutoSec * 1000);
@@ -1928,6 +2134,7 @@
             } else {
                 if (!state.wonPrizes.includes(prize.key)) state.wonPrizes.push(prize.key);
                 if (prize.key === 'tombola') state.tombolaWinnerCard = card.uid;
+                hostSilentHint = null;
                 if (online.active && online.isHost && online.roomRef) {
                     online.roomRef.child('wonPrizes').set(state.wonPrizes);
                     online.roomRef.child('wins/' + Date.now()).set({ playerName: winnerName || online.playerName, prizeLabel: prize.label });
@@ -2061,7 +2268,6 @@
             const code = 'TOMB-' + Math.floor(1000 + Math.random() * 9000);
             online.active = true; online.isHost = true; online.playerName = name; online.ready = true;
             online.role = document.getElementById('hostRoleSelect').value;
-            // Le cartelle extra dell'Host partono sempre vuote finché non le sceglie
             state.selectedSeriesIds = [];
             rebuildActiveDeck();
             const config = {
