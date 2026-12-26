@@ -1,4 +1,3 @@
-```javascript
 /**
  * Vercel Serverless Function: /api/scan
  * Riceve la foto delle cartelle in base64 dal frontend e interroga Gemini AI
@@ -115,4 +114,3 @@ module.exports = async function handler(req, res) {
         return res.status(500).json({ error: `Errore interno del server: ${err.message}` });
     }
 };
-```
