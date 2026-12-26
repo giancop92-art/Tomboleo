@@ -66,7 +66,7 @@
         .icon-btn {
             background: var(--surface-2); color: var(--text);
             border: 1px solid var(--border); border-radius: 10px;
-            padding: 7px 10px; font-size: 0.9rem; font-weight: 700;
+            padding: 7px 10px; font-size: 0.88rem; font-weight: 700;
             cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
         }
         .icon-btn:active { transform: scale(0.96); }
@@ -78,6 +78,17 @@
             background: rgba(255,255,255,0.08); padding: 4px 8px;
             border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: var(--gold-soft);
         }
+
+        /* CLAIM ALERT BANNER (GLOBAL) */
+        .claim-alert {
+            background: linear-gradient(90deg, #b45309, #9f1239);
+            border-bottom: 2px solid var(--gold-soft);
+            padding: 8px 10px; display: none; flex-direction: column; gap: 6px;
+            flex-shrink: 0; z-index: 18;
+        }
+        .claim-alert.show { display: flex; }
+        .claim-alert-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; font-weight: 800; color: #fff; }
+        .claim-alert-actions { display: flex; gap: 8px; }
 
         /* STATUS / LAST NUMBER BAR */
         .last-bar {
@@ -98,7 +109,7 @@
         .last-info { min-width: 0; }
         .last-title { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .last-sub { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .history-strip { display: flex; gap: 4px; overflow-x: auto; max-width: 48%; scrollbar-width: none; }
+        .history-strip { display: flex; gap: 4px; overflow-x: auto; max-width: 46%; scrollbar-width: none; }
         .history-strip::-webkit-scrollbar { display: none; }
         .hist-chip {
             min-width: 24px; height: 24px; border-radius: 7px;
@@ -138,6 +149,11 @@
         }
         @media (max-width: 420px) {
             .cards-grid.single-col { grid-template-columns: 1fr; }
+        }
+        .host-board-wrap { display: flex; flex-direction: column; gap: 10px; }
+        .host-board-grid {
+            display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+            background: var(--surface); padding: 8px; border-radius: 14px; border: 1px solid var(--border);
         }
         .card {
             background: var(--card-bg); border: 1.5px solid var(--border);
@@ -235,6 +251,13 @@
         .online-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
         .online-status { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
         .online-status strong { color: var(--gold-soft); }
+        .timer-pills { display: flex; gap: 4px; overflow-x: auto; width: 100%; }
+        .t-pill {
+            padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--muted);
+            font-size: 0.72rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+        }
+        .t-pill.active { background: var(--gold); color: #111; border-color: transparent; }
 
         /* WIN BANNER */
         .win-banner {
@@ -249,6 +272,7 @@
         .win-banner.show { display: flex; }
         .win-title { font-size: 1.05rem; font-weight: 900; color: #fff; }
         .win-sub { font-size: 0.8rem; color: var(--gold-soft); }
+        .win-joke { font-size: 0.75rem; color: rgba(255,255,255,0.9); font-style: italic; }
         .win-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
         /* HOME OVERLAY */
@@ -331,7 +355,7 @@
         }
         .modal-backdrop.open { display: flex; }
         .modal {
-            width: 100%; max-width: 460px; max-height: 88dvh;
+            width: 100%; max-width: 480px; max-height: 88dvh;
             background: var(--surface); border: 1px solid var(--border);
             border-radius: 18px; display: flex; flex-direction: column;
             overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
@@ -426,10 +450,23 @@
             <span class="count-pill" id="drawnCountPill">0/90</span>
         </div>
         <div class="header-right">
+            <button type="button" class="icon-btn gold hidden" id="hostMyCardsBtn">🎴 Mie</button>
             <button type="button" class="icon-btn" id="openBoardBtn">⊞ 1-90</button>
             <button type="button" class="icon-btn accent" id="openSeriesBtn">📷 Serie</button>
         </div>
     </header>
+
+    <!-- GLOBAL CLAIM ALERT (VISIBLE TO EVERYONE) -->
+    <div class="claim-alert" id="claimAlert">
+        <div class="claim-alert-top">
+            <span id="claimAlertText">📣 Qualcuno reclama un premio!</span>
+            <span style="font-size:0.72rem; color:var(--gold-soft);">⏸ PAUSA</span>
+        </div>
+        <div class="claim-alert-actions" id="claimAlertActions">
+            <button type="button" class="btn green" id="claimApproveBtn" style="flex:1; padding:7px 10px;">✓ Approva & Riprendi</button>
+            <button type="button" class="btn" id="claimRejectBtn" style="flex:1; padding:7px 10px;">✗ Rifiuta & Riprendi</button>
+        </div>
+    </div>
 
     <!-- LAST NUMBER BAR -->
     <div class="last-bar">
@@ -446,8 +483,12 @@
     <!-- PRIZES BAR -->
     <div class="prize-bar" id="prizeBar"></div>
 
-    <!-- CARDS AREA -->
+    <!-- MAIN AREA (CARDS FOR PLAYERS / TABELLONE 1-90 FOR HOST) -->
     <main class="cards-area" id="cardsArea">
+        <div class="host-board-wrap hidden" id="hostBoardView">
+            <div class="info-box" style="margin-bottom:0;">👑 <strong>Vista Tombolone Host</strong> — Tocca un numero o usa Estrai sotto. <span id="tomboloneActiveHint"></span></div>
+            <div class="host-board-grid" id="hostBoardGrid"></div>
+        </div>
         <div class="cards-grid" id="cardsGrid"></div>
     </main>
 
@@ -484,10 +525,25 @@
                 <button type="button" class="icon-btn" id="copyRoomBtn">📋</button>
             </div>
         </div>
-        <div class="online-row" id="hostControlsRow" style="display:none;">
-            <button type="button" class="btn green" id="hostStartBtn" style="flex:1;">▶ Avvia Partita</button>
-            <button type="button" class="btn primary" id="hostDrawBtn" style="flex:1; display:none;">🎲 Estrai Numero</button>
-            <button type="button" class="btn" id="hostUndoBtn" style="display:none;">↩</button>
+        <div class="online-row hidden" id="playerReadyRow">
+            <button type="button" class="btn gold block" id="playerReadyBtn">✋ Sono pronto (0 cartelle · € 0.00)</button>
+        </div>
+        <div class="online-row hidden" id="hostControlsRow" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn green" id="hostStartBtn" style="flex:1;">▶ Avvia Partita</button>
+                <button type="button" class="btn primary" id="hostDrawBtn" style="flex:1; display:none;">🎲 Estrai</button>
+                <button type="button" class="btn gold" id="hostPausePlayBtn" style="display:none;">⏸</button>
+                <button type="button" class="btn" id="hostUndoBtn" style="display:none;">↩</button>
+            </div>
+            <div class="timer-pills" id="hostTimerPills" style="display:none;">
+                <button type="button" class="t-pill active" data-sec="0">Manuale</button>
+                <button type="button" class="t-pill" data-sec="3">3s</button>
+                <button type="button" class="t-pill" data-sec="5">5s</button>
+                <button type="button" class="t-pill" data-sec="7">7s</button>
+                <button type="button" class="t-pill" data-sec="10">10s</button>
+                <button type="button" class="t-pill" data-sec="15">15s</button>
+                <button type="button" class="t-pill" data-sec="20">20s</button>
+            </div>
         </div>
     </section>
 </div>
@@ -521,14 +577,14 @@
                 <span class="hb-ico">👑</span>
                 <span>
                     <span class="hb-t">Crea Stanza Online (Host)</span>
-                    <span class="hb-s">Configura premi, Tombolino e invita gli amici</span>
+                    <span class="hb-s">Tabellone, premi, Tombolino e timer</span>
                 </span>
             </button>
             <button type="button" class="home-btn" id="homeJoinBtn">
                 <span class="hb-ico">🚪</span>
                 <span>
                     <span class="hb-t">Entra in Stanza Online</span>
-                    <span class="hb-s">Inserisci il tuo nome e il codice stanza</span>
+                    <span class="hb-s">Scegli le cartelle e premi «Sono pronto»</span>
                 </span>
             </button>
         </div>
@@ -546,7 +602,7 @@
     <div class="drawer-section-label">Navigazione</div>
     <button type="button" class="drawer-item" id="drawerHomeBtn"><span>⌂ Schermata Iniziale</span><span>›</span></button>
     <button type="button" class="drawer-item" id="drawerOnlineBtn"><span>🌐 Modalità Online</span><span>›</span></button>
-    <button type="button" class="drawer-item" id="drawerPlayersBtn"><span>👥 Partecipanti Stanza</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="drawerPlayersBtn"><span>👥 Partecipanti & Host</span><span>›</span></button>
     <button type="button" class="drawer-item" id="drawerRankBtn"><span>🏆 Classifica & Rendiconto</span><span>›</span></button>
     <button type="button" class="drawer-item" id="drawerInstallBtn"><span>📲 Installa TomboLeo</span><span>›</span></button>
 
@@ -554,15 +610,8 @@
     <button type="button" class="drawer-item" id="drawerThemeBtn"><span>🎨 Tema</span><span id="drawerThemeLabel">Classica</span></button>
     <button type="button" class="drawer-item" id="drawerSortBtn"><span>⇅ Ordine Cartelle</span><span id="drawerSortLabel">Fisso</span></button>
 
-    <div class="drawer-section-label">Auto-Estrazione Host</div>
-    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; padding:2px 0;">
-        <button type="button" class="btn" id="autoOffBtn">Off</button>
-        <button type="button" class="btn" id="auto5Btn">5s</button>
-        <button type="button" class="btn" id="auto10Btn">10s</button>
-    </div>
-
     <div class="drawer-section-label">Utilità</div>
-    <button type="button" class="drawer-item" id="soundToggleBtn"><span>🔊 Audio & Suoni</span><span id="soundStateLabel">ON</span></button>
+    <button type="button" class="drawer-item" id="soundToggleBtn"><span>🔊 Musichette Vincite</span><span id="soundStateLabel">ON</span></button>
     <button type="button" class="drawer-item" id="resetGameBtn"><span>↺ Azzera Numeri</span><span>›</span></button>
     <button type="button" class="drawer-item" id="leaveRoomBtn" style="display:none; color:#fca5a5;"><span>🚪 Esci dalla Stanza</span><span>›</span></button>
 </aside>
@@ -571,9 +620,23 @@
 <div class="win-banner" id="winBanner">
     <div class="win-title" id="winBannerTitle">🎉 Ambo!</div>
     <div class="win-sub" id="winBannerSub">Cartella #1</div>
+    <div class="win-joke" id="winBannerJoke"></div>
     <div class="win-actions">
         <button type="button" class="btn" id="winCloseBtn">Chiudi</button>
         <button type="button" class="btn gold" id="winActionBtn">✓ Rimuovi Premio</button>
+    </div>
+</div>
+
+<!-- HOST MY CARDS POPUP -->
+<div class="modal-backdrop" id="hostCardsModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">🎴 Le tue Cartelle (Host)</div>
+            <button type="button" class="icon-btn" id="closeHostCardsBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="cards-grid single-col" id="hostPopupCardsGrid"></div>
+        </div>
     </div>
 </div>
 
@@ -581,7 +644,7 @@
 <div class="modal-backdrop" id="seriesModal">
     <div class="modal">
         <div class="modal-head">
-            <div class="modal-title">📷 Le tue Cartelle (max 18)</div>
+            <div class="modal-title">📷 Scegli le tue Cartelle (max 18)</div>
             <button type="button" class="icon-btn" id="closeSeriesBtn">×</button>
         </div>
         <div class="modal-body">
@@ -644,7 +707,7 @@
                 </div>
             </div>
 
-            <!-- SCAN TAB (STEP FLOW) -->
+            <!-- SCAN TAB -->
             <div id="panelScan" class="hidden">
                 <div id="scanStepPick">
                     <div class="info-box">Carica una foto nitida: l'AI conta e legge da sola da <strong>1 a 18 cartelle</strong>.</div>
@@ -739,6 +802,13 @@
                         </select>
                     </div>
                 </div>
+                <div class="field">
+                    <label>Tombolone (6 cartelle ordinate) partecipa ai premi</label>
+                    <select id="hostTomboloneWinsSelect">
+                        <option value="1" selected>Sì, attivo di default</option>
+                        <option value="0">No, solo estrazione</option>
+                    </select>
+                </div>
                 <button type="button" class="btn primary block" id="btnCreateRoom">🚀 Crea Stanza e Apri Lobby</button>
             </div>
             <div id="onlineJoinPanel" class="hidden">
@@ -756,15 +826,11 @@
 <div class="modal-backdrop" id="playersModal">
     <div class="modal">
         <div class="modal-head">
-            <div class="modal-title">👥 Partecipanti & Reclami</div>
+            <div class="modal-title">👥 Partecipanti & Passa Host</div>
             <button type="button" class="icon-btn" id="closePlayersBtn">×</button>
         </div>
         <div class="modal-body">
-            <div id="claimsSection" class="hidden">
-                <div class="drawer-section-label">Reclami da approvare</div>
-                <div id="claimsList"></div>
-            </div>
-            <div class="drawer-section-label">Giocatori in stanza</div>
+            <div class="info-box">Il montepremi include solo i giocatori che hanno premuto <strong>«✋ Sono pronto»</strong>. L'Host può passare il ruolo 👑 a fine partita.</div>
             <div id="playersList"></div>
         </div>
     </div>
@@ -778,11 +844,12 @@
             <button type="button" class="icon-btn" id="closeRankBtn">×</button>
         </div>
         <div class="modal-body">
+            <div id="champJokeBox" class="info-box hidden"></div>
             <div class="drawer-section-label">Ripartizione Proporzionale Premi</div>
             <div id="payoutList"></div>
             <div class="drawer-section-label">Classifica Campioni</div>
             <div id="rankList"></div>
-            <div class="drawer-section-label">Rendiconto Spese</div>
+            <div class="drawer-section-label">Rendiconto Spese (Solo Pronti)</div>
             <div id="ledgerList"></div>
         </div>
     </div>
@@ -804,15 +871,19 @@
     };
 
     let fbDb = null;
-    try {
-        if (window.firebase) {
-            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            fbDb = firebase.database();
-        }
-    } catch (e) {}
+    function ensureFirebase() {
+        if (fbDb) return fbDb;
+        try {
+            if (window.firebase) {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                fbDb = firebase.database();
+            }
+        } catch (e) {}
+        return fbDb;
+    }
 
-    const STORAGE_KEY = 'tomboleo_state_v5';
-    const SERIES_KEY = 'tomboleo_series_v5';
+    const STORAGE_KEY = 'tomboleo_state_v6';
+    const SERIES_KEY = 'tomboleo_series_v6';
     const MAX_CARDS = 18;
     const PRIZE_META = [
         { key: 'ambo', label: 'Ambo', count: 2, weight: 1 },
@@ -821,6 +892,16 @@
         { key: 'cinquina', label: 'Cinquina', count: 5, weight: 5 },
         { key: 'tombola', label: 'Tombola', count: 15, weight: 9 },
         { key: 'tombolino', label: 'Tombolino', count: 15, weight: 2 }
+    ];
+
+    const FUNNY_QUOTES = [
+        "La sorte ti vuole bene… troppo bene! 🍀",
+        "Domani ci porti tutti a cena (o almeno un caffè al bar)! ☕",
+        "Vi conviene cacciarlo di casa… ops, può giocare anche da fuori la porta! 😂",
+        "Chi vince sempre a tombola ha un patto segreto con il 90! 🤫",
+        "Fortunato al gioco, pronto a offrire il prossimo giro! 🥂",
+        "Mani bucate? No, è investimento strategico in cartelle! 💸",
+        "Chiamate il notaio: qui ci vuole un controllo antidoping sulla fortuna! 🧐"
     ];
 
     const SMORFIA = {
@@ -864,6 +945,8 @@
     let scanParsedCards = null;
     let deleteConfirmId = null;
     let hostAutoTimer = null;
+    let hostAutoSec = 0;
+    let hostPaused = false;
     let currentWinCtx = null;
 
     const online = {
@@ -874,11 +957,32 @@
         playerName: 'Giocatore',
         isHost: false,
         role: 'player',
+        ready: false,
         data: null
     };
 
+    // 6 cartelle tradizionali ordinate del Tombolone (1-15, 16-30, ..., 76-90)
+    const TOMBOLONE_CARDS = Array.from({ length: 6 }, (_, c) => {
+        const start = c * 15 + 1;
+        return {
+            uid: `tombolone_${c + 1}`,
+            origIdx: c + 1,
+            owner: 'Tombolone',
+            color: '#f59e0b',
+            rows: [
+                [start, start + 1, start + 2, start + 3, start + 4],
+                [start + 5, start + 6, start + 7, start + 8, start + 9],
+                [start + 10, start + 11, start + 12, start + 13, start + 14]
+            ]
+        };
+    });
+
     function escapeHtml(s) {
         return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function pickQuote() {
+        return FUNNY_QUOTES[Math.floor(Math.random() * FUNNY_QUOTES.length)];
     }
 
     function showToast(msg) {
@@ -886,7 +990,50 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // WEB AUDIO: MUSICHE DELLE VINCITE (SOLO HOST E VINCITORE)
+    function playWinMelody(prizeKey) {
+        if (!state.soundEnabled) return;
+        try {
+            const ctx = playWinMelody._ctx || (playWinMelody._ctx = new (window.AudioContext || window.webkitAudioContext)());
+            if (ctx.state === 'suspended') ctx.resume();
+            const melodies = {
+                ambo: [523, 659],
+                terno: [523, 659, 784],
+                quaterna: [523, 659, 784, 988],
+                cinquina: [523, 659, 784, 988, 1046],
+                tombola: [523, 659, 784, 1046, 784, 1046, 1318],
+                tombolino: [587, 740, 880, 1175]
+            };
+            const notes = melodies[prizeKey] || [523, 659, 784];
+            notes.forEach((freq, i) => {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.value = freq;
+                const t = ctx.currentTime + i * 0.13;
+                g.gain.setValueAtTime(0.11, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(t); o.stop(t + 0.24);
+            });
+        } catch (e) {}
+    }
+
+    function beep(freq = 660, dur = 0.08) {
+        if (!state.soundEnabled) return;
+        try {
+            const ctx = playWinMelody._ctx || (playWinMelody._ctx = new (window.AudioContext || window.webkitAudioContext)());
+            if (ctx.state === 'suspended') ctx.resume();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.frequency.value = freq;
+            g.gain.value = 0.05;
+            o.connect(g); g.connect(ctx.destination);
+            o.start(); o.stop(ctx.currentTime + dur);
+        } catch (e) {}
     }
 
     function seededRandom(seedStr) {
@@ -913,12 +1060,10 @@
         const cards = [];
         for (let c = 0; c < 6; c++) {
             const slice = pool.slice(c * 15, c * 15 + 15).sort((a, b) => a - b);
-            const rows = [
-                slice.slice(0, 5).sort((a, b) => a - b),
-                slice.slice(5, 10).sort((a, b) => a - b),
-                slice.slice(10, 15).sort((a, b) => a - b)
-            ];
-            cards.push({ id: c + 1, rows });
+            cards.push({
+                id: c + 1,
+                rows: [slice.slice(0, 5), slice.slice(5, 10), slice.slice(10, 15)]
+            });
         }
         return cards;
     }
@@ -953,8 +1098,7 @@
                 state.sortMode = st.sortMode === 'hot' ? 'hot' : 'fixed';
                 state.soundEnabled = st.soundEnabled !== false;
                 state.selectedSeriesIds = Array.isArray(st.selectedSeriesIds) && st.selectedSeriesIds.length
-                    ? st.selectedSeriesIds
-                    : [savedSeries[0].id];
+                    ? st.selectedSeriesIds : [savedSeries[0].id];
             } else {
                 state.selectedSeriesIds = [savedSeries[0].id];
             }
@@ -986,12 +1130,6 @@
                 idx++;
             }
         }
-        if (!activeDeck.length && savedSeries.length) {
-            state.selectedSeriesIds = [savedSeries[0].id];
-            savedSeries[0].cards.slice(0, MAX_CARDS).forEach((c, i) => {
-                activeDeck.push({ uid: `fb_${i}`, origIdx: i + 1, owner: savedSeries[0].name, color: savedSeries[0].color || '#f59e0b', rows: c.rows });
-            });
-        }
     }
 
     function applyTheme(t, skipSave) {
@@ -1007,19 +1145,6 @@
         state.sortMode = m === 'hot' ? 'hot' : 'fixed';
         document.getElementById('drawerSortLabel').textContent = state.sortMode === 'hot' ? 'Dinamico' : 'Fisso';
         if (!skipSave) { saveStorage(); updateUI(); }
-    }
-
-    function beep(freq = 660, dur = 0.08) {
-        if (!state.soundEnabled) return;
-        try {
-            const ctx = beep._ctx || (beep._ctx = new (window.AudioContext || window.webkitAudioContext)());
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.frequency.value = freq;
-            g.gain.value = 0.06;
-            o.connect(g); g.connect(ctx.destination);
-            o.start(); o.stop(ctx.currentTime + dur);
-        } catch (e) {}
     }
 
     function getActivePrizes() {
@@ -1052,31 +1177,38 @@
         return { missing: bestMissing, marked: totalMarked };
     }
 
-    function checkNewWins(justDrawn) {
+    function checkNewWins() {
         const next = getNextPrize();
         if (!next) return;
-        const drawnSet = new Set(state.drawn);
+        // 1. Controlla le cartelle personali (se non sei in lobby vuoto)
         for (const card of activeDeck) {
             if (next.key === 'tombolino' && state.tombolaWinnerCard && card.uid === state.tombolaWinnerCard) continue;
-            const p = computeCardProximity(card, next);
-            if (p.missing === 0) {
-                showWinBanner(next, card, justDrawn);
-                beep(880, 0.22);
-                break;
+            if (computeCardProximity(card, next).missing === 0) {
+                showWinBanner(next, card, online.playerName);
+                playWinMelody(next.key);
+                return;
+            }
+        }
+        // 2. Se Host e Tombolone partecipa ai premi, controlla anche le 6 cartelle ordinate del Tombolone
+        if (online.active && online.isHost && online.data?.config?.tomboloneWins !== false) {
+            for (const tc of TOMBOLONE_CARDS) {
+                if (next.key === 'tombolino' && state.tombolaWinnerCard && tc.uid === state.tombolaWinnerCard) continue;
+                if (computeCardProximity(tc, next).missing === 0) {
+                    showWinBanner(next, tc, 'Tombolone (Banco)');
+                    playWinMelody(next.key);
+                    return;
+                }
             }
         }
     }
 
-    function showWinBanner(prize, card) {
-        currentWinCtx = { prize, card };
+    function showWinBanner(prize, card, winnerName) {
+        currentWinCtx = { prize, card, winnerName };
         document.getElementById('winBannerTitle').textContent = `🎉 ${prize.label}!`;
-        document.getElementById('winBannerSub').textContent = `${card.owner} · Cartella #${card.origIdx}`;
+        document.getElementById('winBannerSub').textContent = `${escapeHtml(winnerName)} · ${card.owner} #${card.origIdx}`;
+        document.getElementById('winBannerJoke').textContent = pickQuote();
         const btn = document.getElementById('winActionBtn');
-        if (online.active && !online.isHost) {
-            btn.textContent = `📣 Reclama ${prize.label}`;
-        } else {
-            btn.textContent = `✓ Rimuovi ${prize.label}`;
-        }
+        btn.textContent = (online.active && !online.isHost) ? `📣 Reclama ${prize.label}` : `✓ Rimuovi ${prize.label}`;
         document.getElementById('winBanner').classList.add('show');
     }
 
@@ -1085,60 +1217,12 @@
         currentWinCtx = null;
     }
 
-    function updateUI() {
-        document.getElementById('drawnCountPill').textContent = `${state.drawn.length}/90`;
-        document.getElementById('soundStateLabel').textContent = state.soundEnabled ? 'ON' : 'OFF';
-        document.getElementById('homeManualSub').textContent = state.drawn.length > 0
-            ? `Riprendi partita · ${state.drawn.length}/90 estratti`
-            : 'Tastierino integrato · Gioca subito';
-
-        // Last number bar
-        const last = state.drawn[state.drawn.length - 1];
-        document.getElementById('lastNumBox').textContent = last ? String(last) : '–';
-        if (last) {
-            const sm = SMORFIA[last];
-            document.getElementById('lastNumTitle').textContent = state.theme === 'napoli' && sm ? `${sm[0]} ${sm[1]}` : `Ultimo estratto: ${last}`;
-            document.getElementById('lastNumSub').textContent = `${state.drawn.length} estratti su 90`;
-        } else {
-            document.getElementById('lastNumTitle').textContent = 'Pronto per giocare';
-            document.getElementById('lastNumSub').textContent = 'Tocca un numero o estrai';
-        }
-        const hist = document.getElementById('historyStrip');
-        hist.innerHTML = state.drawn.slice(-7, -1).reverse().map(n => `<span class="hist-chip">${n}</span>`).join('');
-
-        // Prize bar
-        const prizes = getActivePrizes();
-        const nextP = getNextPrize();
-        document.getElementById('prizeBar').innerHTML = prizes.map(p => {
-            const isWon = state.wonPrizes.includes(p.key);
-            const isNext = nextP && nextP.key === p.key;
-            return `<button type="button" class="prize-chip ${isWon ? 'won' : ''} ${isNext ? 'active' : ''}" data-pkey="${p.key}">${p.label}</button>`;
-        }).join('');
-        document.querySelectorAll('.prize-chip').forEach(b => {
-            b.addEventListener('click', () => {
-                if (online.active && !online.isHost) { showToast('Solo l\'Host può modificare i premi'); return; }
-                const k = b.dataset.pkey;
-                if (state.wonPrizes.includes(k)) state.wonPrizes = state.wonPrizes.filter(x => x !== k);
-                else state.wonPrizes.push(k);
-                if (online.active && online.roomRef) online.roomRef.child('wonPrizes').set(state.wonPrizes);
-                saveStorage(); updateUI();
-            });
-        });
-
-        // Cards Grid
-        const grid = document.getElementById('cardsGrid');
-        const drawnSet = new Set(state.drawn);
-        grid.classList.toggle('single-col', activeDeck.length <= 2);
-
-        const enriched = activeDeck.map(card => ({
-            card,
-            prox: computeCardProximity(card, nextP)
-        }));
+    function renderCardsInto(container, deck, nextP, last, drawnSet) {
+        const enriched = deck.map(card => ({ card, prox: computeCardProximity(card, nextP) }));
         if (state.sortMode === 'hot') {
             enriched.sort((a, b) => a.prox.missing - b.prox.missing || b.prox.marked - a.prox.marked || a.card.origIdx - b.card.origIdx);
         }
-
-        grid.innerHTML = enriched.map(({ card, prox }) => {
+        container.innerHTML = enriched.map(({ card, prox }) => {
             const isHot = nextP && prox.missing === 1;
             const isWon = nextP && prox.missing === 0;
             const badge = isWon ? '✓ VINCE!' : (isHot ? '-1' : `${prox.marked}/15`);
@@ -1159,14 +1243,100 @@
                 </article>
             `;
         }).join('');
+    }
 
-        grid.querySelectorAll('.cell[data-num]').forEach(el => {
-            el.addEventListener('click', () => {
-                if (online.active) return;
-                const n = parseInt(el.dataset.num, 10);
-                toggleManualNumber(n);
+    function updateUI() {
+        document.getElementById('drawnCountPill').textContent = `${state.drawn.length}/90`;
+        document.getElementById('soundStateLabel').textContent = state.soundEnabled ? 'ON' : 'OFF';
+        document.getElementById('homeManualSub').textContent = state.drawn.length > 0
+            ? `Riprendi partita · ${state.drawn.length}/90 estratti`
+            : 'Tastierino integrato · Gioca subito';
+
+        const last = state.drawn[state.drawn.length - 1];
+        document.getElementById('lastNumBox').textContent = last ? String(last) : '–';
+        if (last) {
+            const sm = SMORFIA[last];
+            document.getElementById('lastNumTitle').textContent = state.theme === 'napoli' && sm ? `${sm[0]} ${sm[1]}` : `Ultimo estratto: ${last}`;
+            document.getElementById('lastNumSub').textContent = `${state.drawn.length} estratti su 90`;
+        } else {
+            document.getElementById('lastNumTitle').textContent = 'Pronto per giocare';
+            document.getElementById('lastNumSub').textContent = 'Tocca un numero o estrai';
+        }
+        document.getElementById('historyStrip').innerHTML = state.drawn.slice(-7, -1).reverse().map(n => `<span class="hist-chip">${n}</span>`).join('');
+
+        // Prize bar
+        const prizes = getActivePrizes();
+        const nextP = getNextPrize();
+        document.getElementById('prizeBar').innerHTML = prizes.map(p => {
+            const isWon = state.wonPrizes.includes(p.key);
+            const isNext = nextP && nextP.key === p.key;
+            return `<button type="button" class="prize-chip ${isWon ? 'won' : ''} ${isNext ? 'active' : ''}" data-pkey="${p.key}">${p.label}</button>`;
+        }).join('');
+        document.querySelectorAll('.prize-chip').forEach(b => {
+            b.addEventListener('click', () => {
+                if (online.active && !online.isHost) { showToast('Solo l\'Host può modificare i premi'); return; }
+                const k = b.dataset.pkey;
+                if (state.wonPrizes.includes(k)) state.wonPrizes = state.wonPrizes.filter(x => x !== k);
+                else state.wonPrizes.push(k);
+                if (online.active && online.roomRef) online.roomRef.child('wonPrizes').set(state.wonPrizes);
+                saveStorage(); updateUI();
             });
         });
+
+        const drawnSet = new Set(state.drawn);
+        const grid = document.getElementById('cardsGrid');
+        const hostBoardView = document.getElementById('hostBoardView');
+        const hostMyCardsBtn = document.getElementById('hostMyCardsBtn');
+
+        // Vista principale: Host vede il Tabellone 1-90; giocatori vedono le proprie cartelle
+        if (online.active && online.isHost) {
+            grid.classList.add('hidden');
+            hostBoardView.classList.remove('hidden');
+            document.getElementById('tomboloneActiveHint').textContent =
+                online.data?.config?.tomboloneWins !== false ? 'Il Tombolone partecipa ai premi.' : '';
+            document.getElementById('hostBoardGrid').innerHTML = Array.from({ length: 90 }, (_, i) => i + 1).map(n => {
+                const isD = drawnSet.has(n);
+                const isL = n === last;
+                const sm = state.theme === 'napoli' && SMORFIA[n] ? `<span style="font-size:0.5rem;">${SMORFIA[n][0]}</span>` : '';
+                return `<button type="button" class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}" data-hnum="${n}">${n}${sm}</button>`;
+            }).join('');
+            document.querySelectorAll('#hostBoardGrid [data-hnum]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!online.roomRef || online.data?.status !== 'playing' || online.data?.activeClaim) return;
+                    const n = parseInt(btn.dataset.hnum, 10);
+                    const arr = [...state.drawn];
+                    const idx = arr.indexOf(n);
+                    if (idx >= 0) arr.splice(idx, 1); else arr.push(n);
+                    online.roomRef.child('drawn').set(arr);
+                });
+            });
+            hostMyCardsBtn.classList.toggle('hidden', online.role === 'bank');
+            if (online.role !== 'bank') {
+                hostMyCardsBtn.textContent = `🎴 Mie (${activeDeck.length})`;
+                renderCardsInto(document.getElementById('hostPopupCardsGrid'), activeDeck, nextP, last, drawnSet);
+            }
+        } else {
+            hostBoardView.classList.add('hidden');
+            hostMyCardsBtn.classList.add('hidden');
+            grid.classList.remove('hidden');
+            grid.classList.toggle('single-col', activeDeck.length <= 2);
+            renderCardsInto(grid, activeDeck, nextP, last, drawnSet);
+            grid.querySelectorAll('.cell[data-num]').forEach(el => {
+                el.addEventListener('click', () => {
+                    if (online.active) return;
+                    toggleManualNumber(parseInt(el.dataset.num, 10));
+                });
+            });
+        }
+
+        // Global claim alert banner
+        const activeClaim = online.active && online.data?.activeClaim ? online.data.activeClaim : null;
+        const claimAlert = document.getElementById('claimAlert');
+        claimAlert.classList.toggle('show', !!activeClaim);
+        if (activeClaim) {
+            document.getElementById('claimAlertText').textContent = `📣 ${activeClaim.playerName} reclama ${activeClaim.prizeLabel.toUpperCase()}!`;
+            document.getElementById('claimAlertActions').style.display = online.isHost ? 'flex' : 'none';
+        }
 
         // Online vs Manual UI
         const locked = online.active && online.data?.status === 'playing';
@@ -1174,15 +1344,37 @@
         document.getElementById('onlineBar').classList.toggle('active', online.active);
         document.getElementById('openSeriesBtn').disabled = locked;
         document.getElementById('leaveRoomBtn').style.display = online.active ? 'flex' : 'none';
+
+        const readyRow = document.getElementById('playerReadyRow');
+        if (online.active && !online.isHost && online.data?.status === 'lobby') {
+            readyRow.classList.remove('hidden');
+            const price = parseFloat(online.data?.config?.cardPrice || 0.5);
+            const btn = document.getElementById('playerReadyBtn');
+            btn.textContent = online.ready
+                ? `✓ Pronto! (${activeDeck.length} cartelle · € ${(activeDeck.length * price).toFixed(2)})`
+                : `✋ Sono pronto (${activeDeck.length} cartelle · € ${(activeDeck.length * price).toFixed(2)})`;
+            btn.classList.toggle('green', online.ready);
+            btn.classList.toggle('gold', !online.ready);
+        } else {
+            readyRow.classList.add('hidden');
+        }
+
         if (online.active && online.data) {
             const pCount = online.data.players ? Object.keys(online.data.players).length : 1;
             document.getElementById('playersCountSpan').textContent = pCount;
-            const st = online.data.status === 'playing' ? 'In corso (serie bloccate)' : 'Lobby (in attesa)';
+            const st = online.data.status === 'playing'
+                ? (activeClaim ? 'IN PAUSA (Reclamo)' : 'In corso (serie bloccate)')
+                : 'Lobby (scelta cartelle)';
             document.getElementById('onlineStatusText').innerHTML = `Stanza <strong>${escapeHtml(online.roomCode)}</strong> · ${st}`;
-            document.getElementById('hostControlsRow').style.display = online.isHost ? 'flex' : 'none';
-            document.getElementById('hostStartBtn').style.display = online.data.status === 'playing' ? 'none' : 'inline-flex';
-            document.getElementById('hostDrawBtn').style.display = online.data.status === 'playing' ? 'inline-flex' : 'none';
-            document.getElementById('hostUndoBtn').style.display = online.data.status === 'playing' ? 'inline-flex' : 'none';
+            document.getElementById('hostControlsRow').classList.toggle('hidden', !online.isHost);
+            const playing = online.data.status === 'playing';
+            document.getElementById('hostStartBtn').style.display = playing ? 'none' : 'inline-flex';
+            document.getElementById('hostDrawBtn').style.display = playing ? 'inline-flex' : 'none';
+            document.getElementById('hostPausePlayBtn').style.display = playing ? 'inline-flex' : 'none';
+            document.getElementById('hostUndoBtn').style.display = playing ? 'inline-flex' : 'none';
+            document.getElementById('hostTimerPills').style.display = playing ? 'flex' : 'none';
+            document.getElementById('hostDrawBtn').disabled = !!activeClaim;
+            document.getElementById('hostPausePlayBtn').textContent = hostPaused || activeClaim ? '▶' : '⏸';
         }
         document.getElementById('numDisplay').textContent = state.inputBuf || '_ _';
     }
@@ -1196,10 +1388,9 @@
         } else {
             state.drawn.push(n);
             beep(660, 0.08);
-            checkNewWins(n);
+            checkNewWins();
         }
-        saveStorage();
-        updateUI();
+        saveStorage(); updateUI();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -1226,11 +1417,7 @@
         box.querySelectorAll('button[data-del]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.dataset.del;
-                if (deleteConfirmId !== id) {
-                    deleteConfirmId = id;
-                    renderSavedSeriesList();
-                    return;
-                }
+                if (deleteConfirmId !== id) { deleteConfirmId = id; renderSavedSeriesList(); return; }
                 deleteConfirmId = null;
                 savedSeries = savedSeries.filter(x => x.id !== id);
                 state.selectedSeriesIds = state.selectedSeriesIds.filter(x => x !== id);
@@ -1253,8 +1440,9 @@
 
     function computePayouts() {
         const cfg = online.data?.config || { cardPrice: 0.5, round: 0.5, tombolino: true };
-        const players = online.data?.players ? Object.values(online.data.players) : [{ cardCount: activeDeck.length }];
-        const totalCards = players.reduce((s, p) => s + (p.cardCount || 0), 0);
+        const players = online.data?.players ? Object.values(online.data.players) : [{ cardCount: activeDeck.length, ready: true }];
+        const readyPlayers = players.filter(p => p.ready || p.isHost);
+        const totalCards = readyPlayers.reduce((s, p) => s + (p.cardCount || 0), 0);
         const pot = totalCards * (parseFloat(cfg.cardPrice) || 0.5);
         const step = parseFloat(cfg.round) || 0.5;
         const active = PRIZE_META.filter(p => cfg.tombolino !== false || p.key !== 'tombolino');
@@ -1272,91 +1460,94 @@
         return { pot, totalCards, list: out };
     }
 
-    function renderPlayersAndClaims() {
+    function renderPlayersModal() {
         const players = online.data?.players ? Object.entries(online.data.players) : [];
         document.getElementById('playersList').innerHTML = players.length
             ? players.map(([id, p]) => `
                 <div class="list-row">
-                    <span><strong>${escapeHtml(p.name)}</strong> ${p.isHost ? '👑' : ''}</span>
-                    <span style="color:var(--muted);">${p.cardCount || 0} cartelle
-                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn" data-kick="${id}" style="padding:3px 6px; margin-left:6px;">×</button>` : ''}
+                    <span>
+                        <strong>${escapeHtml(p.name)}</strong> ${p.isHost ? '👑' : ''}
+                        <small style="display:block; color:var(--muted);">${p.ready || p.isHost ? '✓ Pronto' : 'In scelta'} · ${p.cardCount || 0} cartelle</small>
+                    </span>
+                    <span style="display:flex; gap:5px;">
+                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn gold" data-makehost="${id}" style="padding:4px 8px;" title="Passa Host">👑</button>` : ''}
+                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn" data-kick="${id}" style="padding:4px 8px;">×</button>` : ''}
                     </span>
                 </div>
             `).join('')
             : '<div class="info-box">Nessuna stanza online attiva.</div>';
+
         document.querySelectorAll('button[data-kick]').forEach(b => {
             b.addEventListener('click', () => {
                 if (online.roomRef) online.roomRef.child('players/' + b.dataset.kick).remove();
             });
         });
-
-        const claims = online.data?.claims ? Object.entries(online.data.claims) : [];
-        const cSec = document.getElementById('claimsSection');
-        if (online.isHost && claims.length) {
-            cSec.classList.remove('hidden');
-            document.getElementById('claimsList').innerHTML = claims.map(([cid, c]) => `
-                <div class="list-row">
-                    <span><strong>${escapeHtml(c.playerName)}</strong> · ${escapeHtml(c.prizeLabel)}</span>
-                    <span style="display:flex; gap:4px;">
-                        <button type="button" class="btn green" data-approve="${cid}" style="padding:4px 8px;">✓</button>
-                        <button type="button" class="btn" data-reject="${cid}" style="padding:4px 8px;">×</button>
-                    </span>
-                </div>
-            `).join('');
-            document.querySelectorAll('button[data-approve]').forEach(b => {
-                b.addEventListener('click', () => {
-                    const c = online.data.claims[b.dataset.approve];
-                    if (!c) return;
-                    const wp = Array.isArray(online.data.wonPrizes) ? [...online.data.wonPrizes] : [];
-                    if (!wp.includes(c.prizeKey)) wp.push(c.prizeKey);
-                    online.roomRef.child('wonPrizes').set(wp);
-                    online.roomRef.child('wins/' + Date.now()).set({ playerName: c.playerName, prizeLabel: c.prizeLabel });
-                    online.roomRef.child('claims/' + b.dataset.approve).remove();
-                });
+        document.querySelectorAll('button[data-makehost]').forEach(b => {
+            b.addEventListener('click', () => {
+                const targetId = b.dataset.makehost;
+                const target = online.data?.players?.[targetId];
+                if (!target || !online.roomRef) return;
+                if (!confirm(`Vuoi passare il ruolo di Host/Tombolone a ${target.name}?`)) return;
+                setHostAutoTimer(0);
+                online.roomRef.child('players/' + online.playerId + '/isHost').set(false);
+                online.roomRef.child('players/' + targetId + '/isHost').set(true);
+                online.roomRef.child('hostId').set(targetId);
+                showToast(`Hai passato il testimone a ${target.name}!`);
+                closeModal('playersModal');
             });
-            document.querySelectorAll('button[data-reject]').forEach(b => {
-                b.addEventListener('click', () => online.roomRef.child('claims/' + b.dataset.reject).remove());
-            });
-        } else {
-            cSec.classList.add('hidden');
-        }
+        });
     }
 
     function renderRankAndLedger() {
         const pay = computePayouts();
         document.getElementById('payoutList').innerHTML =
-            `<div class="info-box">Montepremi: <strong>€ ${pay.pot.toFixed(2)}</strong> (${pay.totalCards} cartelle)</div>` +
+            `<div class="info-box">Montepremi (solo pronti): <strong>€ ${pay.pot.toFixed(2)}</strong> (${pay.totalCards} cartelle)</div>` +
             pay.list.map(x => `<div class="list-row"><span>${x.label}</span><strong>€ ${x.value.toFixed(2)}</strong></div>`).join('');
 
         const wins = online.data?.wins ? Object.values(online.data.wins) : [];
         const score = {};
         wins.forEach(w => { score[w.playerName] = (score[w.playerName] || 0) + 1; });
         const sorted = Object.entries(score).sort((a, b) => b[1] - a[1]);
+        const jokeBox = document.getElementById('champJokeBox');
+        if (sorted.length) {
+            jokeBox.classList.remove('hidden');
+            jokeBox.innerHTML = `👑 Campione in testa: <strong>${escapeHtml(sorted[0][0])}</strong> — <em>"${pickQuote()}"</em>`;
+        } else {
+            jokeBox.classList.add('hidden');
+        }
         document.getElementById('rankList').innerHTML = sorted.length
             ? sorted.map(([n, c], i) => `<div class="list-row"><span>#${i + 1} ${escapeHtml(n)}</span><strong>${c} vincite</strong></div>`).join('')
             : '<div style="font-size:0.8rem; color:var(--muted);">Nessuna vincita registrata.</div>';
 
         const price = parseFloat(online.data?.config?.cardPrice || 0.5);
-        const players = online.data?.players ? Object.values(online.data.players) : [];
+        const players = online.data?.players ? Object.values(online.data.players).filter(p => p.ready || p.isHost) : [];
         document.getElementById('ledgerList').innerHTML = players.length
             ? players.map(p => `<div class="list-row"><span>${escapeHtml(p.name)} (${p.cardCount || 0})</span><strong>€ ${((p.cardCount || 0) * price).toFixed(2)}</strong></div>`).join('')
-            : '<div style="font-size:0.8rem; color:var(--muted);">Entra in una stanza online per il rendiconto.</div>';
+            : '<div style="font-size:0.8rem; color:var(--muted);">Nessun giocatore pronto in cassa.</div>';
     }
 
     function attachRoomListeners(code) {
         if (online.roomRef) online.roomRef.off();
         online.roomCode = code;
-        online.roomRef = fbDb.ref('rooms/' + code);
+        online.roomRef = ensureFirebase().ref('rooms/' + code);
         online.roomRef.on('value', snap => {
             const val = snap.val();
             if (!val) return;
+            const prevClaim = online.data?.activeClaim;
             online.data = val;
+            online.isHost = val.hostId === online.playerId;
+
             const prevLen = state.drawn.length;
             state.drawn = Array.isArray(val.drawn) ? val.drawn : [];
             state.wonPrizes = Array.isArray(val.wonPrizes) ? val.wonPrizes : [];
+
+            if (val.activeClaim && !prevClaim) {
+                hostPaused = true;
+                stopTimerInterval();
+            }
             if (state.drawn.length > prevLen) {
                 beep(660, 0.08);
-                checkNewWins(state.drawn[state.drawn.length - 1]);
+                checkNewWins();
             }
             if (state.drawn.length >= 90 && hostAutoTimer) setHostAutoTimer(0);
             updateUI();
@@ -1364,7 +1555,7 @@
     }
 
     function hostDrawRandom() {
-        if (!online.active || !online.isHost || !online.roomRef) return;
+        if (!online.active || !online.isHost || !online.roomRef || online.data?.activeClaim) return;
         const drawnSet = new Set(state.drawn);
         const avail = [];
         for (let i = 1; i <= 90; i++) if (!drawnSet.has(i)) avail.push(i);
@@ -1373,14 +1564,24 @@
         online.roomRef.child('drawn').set([...state.drawn, n]);
     }
 
-    function setHostAutoTimer(sec) {
+    function stopTimerInterval() {
         if (hostAutoTimer) { clearInterval(hostAutoTimer); hostAutoTimer = null; }
-        if (sec > 0 && online.active && online.isHost) {
+    }
+
+    function setHostAutoTimer(sec) {
+        stopTimerInterval();
+        hostAutoSec = sec;
+        hostPaused = false;
+        document.querySelectorAll('#hostTimerPills .t-pill').forEach(p => {
+            p.classList.toggle('active', parseInt(p.dataset.sec, 10) === sec);
+        });
+        if (sec > 0 && online.active && online.isHost && !online.data?.activeClaim) {
             hostAutoTimer = setInterval(hostDrawRandom, sec * 1000);
             showToast(`Auto-estrazione attiva ogni ${sec}s`);
         } else if (sec === 0) {
-            showToast('Auto-estrazione disattivata');
+            showToast('Estrazione manuale');
         }
+        updateUI();
     }
 
     function registerPwaManifest() {
@@ -1417,9 +1618,7 @@
         // Home
         document.getElementById('homeThemeClassicBtn').addEventListener('click', () => applyTheme('classic'));
         document.getElementById('homeThemeNapoliBtn').addEventListener('click', () => applyTheme('napoli'));
-        document.getElementById('homeManualBtn').addEventListener('click', () => {
-            document.getElementById('homeOverlay').classList.add('hidden');
-        });
+        document.getElementById('homeManualBtn').addEventListener('click', () => document.getElementById('homeOverlay').classList.add('hidden'));
         document.getElementById('homeHostBtn').addEventListener('click', () => {
             document.querySelector('[data-otab="host"]').click();
             openModal('onlineModal');
@@ -1435,14 +1634,11 @@
         document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
         document.getElementById('drawerHomeBtn').addEventListener('click', () => { closeDrawer(); document.getElementById('homeOverlay').classList.remove('hidden'); });
         document.getElementById('drawerOnlineBtn').addEventListener('click', () => { closeDrawer(); openModal('onlineModal'); });
-        document.getElementById('drawerPlayersBtn').addEventListener('click', () => { closeDrawer(); renderPlayersAndClaims(); openModal('playersModal'); });
+        document.getElementById('drawerPlayersBtn').addEventListener('click', () => { closeDrawer(); renderPlayersModal(); openModal('playersModal'); });
         document.getElementById('drawerRankBtn').addEventListener('click', () => { closeDrawer(); renderRankAndLedger(); openModal('rankModal'); });
         document.getElementById('drawerThemeBtn').addEventListener('click', () => applyTheme(state.theme === 'napoli' ? 'classic' : 'napoli'));
         document.getElementById('drawerSortBtn').addEventListener('click', () => applySortMode(state.sortMode === 'hot' ? 'fixed' : 'hot'));
         document.getElementById('soundToggleBtn').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveStorage(); updateUI(); });
-        document.getElementById('autoOffBtn').addEventListener('click', () => setHostAutoTimer(0));
-        document.getElementById('auto5Btn').addEventListener('click', () => setHostAutoTimer(5));
-        document.getElementById('auto10Btn').addEventListener('click', () => setHostAutoTimer(10));
         document.getElementById('drawerInstallBtn').addEventListener('click', async () => {
             closeDrawer();
             if (deferredInstallPrompt) {
@@ -1450,7 +1646,7 @@
                 await deferredInstallPrompt.userChoice;
                 deferredInstallPrompt = null;
             } else {
-                showToast('Safari iOS: Condividi → Aggiungi a Home. Chrome: Menu ⋮ → Installa app.');
+                showToast('Safari iOS: Condividi → Aggiungi a Home. Chrome: Menu ⋮ → Installa.');
             }
         });
         document.getElementById('resetGameBtn').addEventListener('click', () => {
@@ -1458,7 +1654,7 @@
             if (!confirm('Azzerare tutti i numeri estratti?')) return;
             state.drawn = []; state.wonPrizes = []; state.tombolaWinnerCard = null;
             if (online.active && online.isHost && online.roomRef) {
-                online.roomRef.update({ drawn: [], wonPrizes: [], claims: null });
+                online.roomRef.update({ drawn: [], wonPrizes: [], activeClaim: null });
             }
             saveStorage(); updateUI();
         });
@@ -1467,11 +1663,13 @@
             if (!confirm(`Uscire dalla stanza ${online.roomCode}?`)) return;
             setHostAutoTimer(0);
             if (online.roomRef) online.roomRef.off();
-            online.active = false; online.roomCode = null; online.roomRef = null; online.isHost = false; online.data = null;
+            online.active = false; online.roomCode = null; online.roomRef = null; online.isHost = false; online.data = null; online.ready = false;
             updateUI();
         });
 
-        // Header modals
+        // Header buttons
+        document.getElementById('hostMyCardsBtn').addEventListener('click', () => openModal('hostCardsModal'));
+        document.getElementById('closeHostCardsBtn').addEventListener('click', () => closeModal('hostCardsModal'));
         document.getElementById('openBoardBtn').addEventListener('click', () => { renderBoardModal(); openModal('boardModal'); });
         document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
         document.getElementById('openSeriesBtn').addEventListener('click', () => {
@@ -1480,14 +1678,55 @@
         });
         document.getElementById('closeSeriesBtn').addEventListener('click', () => closeModal('seriesModal'));
         document.getElementById('closeOnlineBtn').addEventListener('click', () => closeModal('onlineModal'));
-        document.getElementById('openPlayersBtn').addEventListener('click', () => { renderPlayersAndClaims(); openModal('playersModal'); });
+        document.getElementById('openPlayersBtn').addEventListener('click', () => { renderPlayersModal(); openModal('playersModal'); });
         document.getElementById('closePlayersBtn').addEventListener('click', () => closeModal('playersModal'));
         document.getElementById('openRankBtn').addEventListener('click', () => { renderRankAndLedger(); openModal('rankModal'); });
         document.getElementById('closeRankBtn').addEventListener('click', () => closeModal('rankModal'));
 
-        // Close modals on backdrop click
         document.querySelectorAll('.modal-backdrop').forEach(bd => {
             bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        });
+
+        // Claim Approve / Reject (Host)
+        document.getElementById('claimApproveBtn').addEventListener('click', () => {
+            const c = online.data?.activeClaim;
+            if (!c || !online.isHost || !online.roomRef) return;
+            const wp = Array.isArray(online.data.wonPrizes) ? [...online.data.wonPrizes] : [];
+            if (!wp.includes(c.prizeKey)) wp.push(c.prizeKey);
+            online.roomRef.child('wonPrizes').set(wp);
+            online.roomRef.child('wins/' + Date.now()).set({ playerName: c.playerName, prizeLabel: c.prizeLabel });
+            online.roomRef.child('activeClaim').remove();
+            playWinMelody(c.prizeKey);
+            showToast(`Approvato ${c.prizeLabel} a ${c.playerName}! Premi ▶ per ripartire.`);
+        });
+        document.getElementById('claimRejectBtn').addEventListener('click', () => {
+            if (!online.isHost || !online.roomRef) return;
+            online.roomRef.child('activeClaim').remove();
+            showToast('Reclamo rifiutato. Premi ▶ per ripartire.');
+        });
+
+        // Player Ready button
+        document.getElementById('playerReadyBtn').addEventListener('click', () => {
+            if (!online.active || !online.roomRef) return;
+            if (!activeDeck.length) {
+                renderSavedSeriesList(); openModal('seriesModal');
+                showToast('Scegli prima almeno una cartella!'); return;
+            }
+            online.ready = !online.ready;
+            online.roomRef.child(`players/${online.playerId}`).update({ ready: online.ready, cardCount: activeDeck.length });
+            updateUI();
+        });
+
+        // Host timer pills & Play/Pause
+        document.querySelectorAll('#hostTimerPills .t-pill').forEach(p => {
+            p.addEventListener('click', () => setHostAutoTimer(parseInt(p.dataset.sec, 10)));
+        });
+        document.getElementById('hostPausePlayBtn').addEventListener('click', () => {
+            if (online.data?.activeClaim) { showToast('Approva o rifiuta prima il reclamo'); return; }
+            hostPaused = !hostPaused;
+            if (hostPaused) stopTimerInterval();
+            else if (hostAutoSec > 0) hostAutoTimer = setInterval(hostDrawRandom, hostAutoSec * 1000);
+            updateUI();
         });
 
         // Keypad
@@ -1523,16 +1762,21 @@
         document.getElementById('winCloseBtn').addEventListener('click', hideWinBanner);
         document.getElementById('winActionBtn').addEventListener('click', () => {
             if (!currentWinCtx) return;
-            const { prize, card } = currentWinCtx;
+            const { prize, card, winnerName } = currentWinCtx;
             if (online.active && !online.isHost && online.roomRef) {
-                online.roomRef.child('claims').push({ playerName: online.playerName, prizeKey: prize.key, prizeLabel: prize.label });
-                showToast(`Reclamo inviato per ${prize.label}!`);
+                online.roomRef.child('activeClaim').set({
+                    playerId: online.playerId,
+                    playerName: online.playerName,
+                    prizeKey: prize.key,
+                    prizeLabel: prize.label
+                });
+                showToast(`📣 Hai reclamato ${prize.label}! Estrazione in pausa.`);
             } else {
                 if (!state.wonPrizes.includes(prize.key)) state.wonPrizes.push(prize.key);
                 if (prize.key === 'tombola') state.tombolaWinnerCard = card.uid;
                 if (online.active && online.isHost && online.roomRef) {
                     online.roomRef.child('wonPrizes').set(state.wonPrizes);
-                    online.roomRef.child('wins/' + Date.now()).set({ playerName: online.playerName, prizeLabel: prize.label });
+                    online.roomRef.child('wins/' + Date.now()).set({ playerName: winnerName || online.playerName, prizeLabel: prize.label });
                 }
                 saveStorage(); updateUI();
             }
@@ -1556,7 +1800,9 @@
             if (!ids.length) { showToast('Seleziona almeno una serie'); return; }
             state.selectedSeriesIds = ids;
             rebuildActiveDeck(); saveStorage(); updateUI(); closeModal('seriesModal');
-            if (online.active && online.roomRef) online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+            if (online.active && online.roomRef) {
+                online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+            }
             showToast(`Mazzo aggiornato (${activeDeck.length} cartelle)`);
         });
 
@@ -1572,7 +1818,7 @@
             state.selectedSeriesIds = [ser.id];
             lastGenerated = ser;
             saveStorage(); rebuildActiveDeck(); updateUI();
-            document.getElementById('genResultText').textContent = `Serie "${ser.name}" generata e attivata! Chiave: ${seed}`;
+            document.getElementById('genResultText').textContent = `Serie "${ser.name}" generata! Chiave: ${seed}`;
             document.getElementById('genResultBox').classList.remove('hidden');
             showToast('Serie da 6 creata!');
         });
@@ -1618,7 +1864,7 @@
                 const flat = scanParsedCards.flatMap(c => c.rows.flat()).filter(n => n > 0);
                 const dups = flat.filter((v, i) => flat.indexOf(v) !== i);
                 if (scanParsedCards.length === 6 && dups.length) {
-                    dupEl.textContent = `Attenzione: possibili numeri duplicati rilevati (${[...new Set(dups)].slice(0, 6).join(', ')}).`;
+                    dupEl.textContent = `Attenzione: possibili duplicati (${[...new Set(dups)].slice(0, 6).join(', ')}).`;
                     dupEl.classList.remove('hidden');
                 } else {
                     dupEl.classList.add('hidden');
@@ -1640,7 +1886,7 @@
             showToast(`${scanParsedCards.length} cartelle salvate!`);
         });
 
-        // Online modal tabs & actions
+        // Online tabs & Create / Join
         document.querySelectorAll('[data-otab]').forEach(tb => {
             tb.addEventListener('click', () => {
                 document.querySelectorAll('[data-otab]').forEach(x => x.classList.remove('active'));
@@ -1652,27 +1898,30 @@
         });
 
         document.getElementById('btnCreateRoom').addEventListener('click', () => {
-            if (!fbDb) { showToast('Firebase non disponibile offline'); return; }
+            const db = ensureFirebase();
+            if (!db) { showToast('Firebase non ancora pronto, riprova tra 2 secondi'); return; }
             const name = document.getElementById('onlinePlayerName').value.trim() || 'Host';
             try { localStorage.setItem('tomboleo_player_name', name); } catch (e) {}
             const code = 'TOMB-' + Math.floor(1000 + Math.random() * 9000);
-            online.active = true; online.isHost = true; online.playerName = name;
+            online.active = true; online.isHost = true; online.playerName = name; online.ready = true;
             online.role = document.getElementById('hostRoleSelect').value;
             const config = {
                 cardPrice: parseFloat(document.getElementById('hostCardPrice').value) || 0.5,
                 round: parseFloat(document.getElementById('hostRoundSelect').value) || 0.5,
-                tombolino: document.getElementById('hostTombolinoSelect').value === '1'
+                tombolino: document.getElementById('hostTombolinoSelect').value === '1',
+                tomboloneWins: document.getElementById('hostTomboloneWinsSelect').value === '1'
             };
             const roomData = {
                 status: 'lobby',
+                hostId: online.playerId,
                 drawn: [],
                 wonPrizes: [],
                 config,
                 players: {
-                    [online.playerId]: { name, isHost: true, cardCount: online.role === 'bank' ? 0 : activeDeck.length }
+                    [online.playerId]: { name, isHost: true, ready: true, cardCount: online.role === 'bank' ? 0 : activeDeck.length }
                 }
             };
-            fbDb.ref('rooms/' + code).set(roomData).then(() => {
+            db.ref('rooms/' + code).set(roomData).then(() => {
                 attachRoomListeners(code);
                 closeModal('onlineModal');
                 document.getElementById('homeOverlay').classList.add('hidden');
@@ -1681,19 +1930,23 @@
         });
 
         document.getElementById('btnJoinRoom').addEventListener('click', () => {
-            if (!fbDb) { showToast('Firebase non disponibile offline'); return; }
+            const db = ensureFirebase();
+            if (!db) { showToast('Firebase non ancora pronto, riprova tra 2 secondi'); return; }
             const name = document.getElementById('onlinePlayerName').value.trim() || 'Giocatore';
             try { localStorage.setItem('tomboleo_player_name', name); } catch (e) {}
             const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
             if (!code) { showToast('Inserisci il codice stanza'); return; }
-            fbDb.ref('rooms/' + code).once('value').then(snap => {
+            db.ref('rooms/' + code).once('value').then(snap => {
                 if (!snap.exists()) { showToast('Stanza non trovata'); return; }
-                online.active = true; online.isHost = false; online.playerName = name;
-                fbDb.ref(`rooms/${code}/players/${online.playerId}`).set({ name, isHost: false, cardCount: activeDeck.length });
+                online.active = true; online.isHost = false; online.playerName = name; online.ready = false;
+                activeDeck = [];
+                db.ref(`rooms/${code}/players/${online.playerId}`).set({ name, isHost: false, ready: false, cardCount: 0 });
                 attachRoomListeners(code);
                 closeModal('onlineModal');
                 document.getElementById('homeOverlay').classList.add('hidden');
-                showToast(`Entrato in ${code}!`);
+                renderSavedSeriesList();
+                openModal('seriesModal');
+                showToast(`Entrato in ${code}! Scegli le cartelle e premi «Sono pronto».`);
             });
         });
 
@@ -1721,6 +1974,7 @@
         if (bootApp._done) return;
         bootApp._done = true;
         registerPwaManifest();
+        ensureFirebase();
         try {
             const savedName = localStorage.getItem('tomboleo_player_name');
             if (savedName) document.getElementById('onlinePlayerName').value = savedName;
