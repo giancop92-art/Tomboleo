@@ -1,0 +1,25 @@
+{
+"name": "TomboLeo - Tombola Napoletana",
+"short_name": "TomboLeo",
+"description": "Tombola Napoletana 8-Bit Arcade con Smorfia, Scanner AI e stanza Online.",
+"start_url": "/",
+"scope": "/",
+"display": "standalone",
+"background_color": "#0C1A36",
+"theme_color": "#162C5A",
+"orientation": "portrait",
+"icons": [
+{
+"src": "/assets/icon.jpg",
+"sizes": "192x192",
+"type": "image/jpeg",
+"purpose": "any"
+},
+{
+"src": "/assets/icon.jpg",
+"sizes": "512x512",
+"type": "image/jpeg",
+"purpose": "any"
+}
+]
+}
