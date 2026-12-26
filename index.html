@@ -1027,6 +1027,57 @@
             color: #991b1b;
         }
 
+        .draft-num-input.selected {
+            outline: 2px solid var(--gold-bright);
+            border-color: var(--crimson);
+            background: #fef3c7;
+        }
+
+        .paste-box {
+            background: #fff;
+            border: 1px solid rgba(124, 29, 29, 0.3);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .paste-textarea {
+            width: 100%;
+            min-height: 92px;
+            padding: 8px;
+            border: 1px solid #cbb89d;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-dark);
+            background: var(--parchment);
+            resize: vertical;
+        }
+
+        .missing-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .missing-chip {
+            background: #fff;
+            border: 1px solid #ea580c;
+            color: #9a3412;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 3px 7px;
+            border-radius: 999px;
+        }
+
+        .missing-chip:active {
+            background: #ea580c;
+            color: #fff;
+        }
+
         /* Selettore modalità scansione (senza chiavi API) */
         .scan-mode-row {
             display: grid;
@@ -1317,9 +1368,18 @@
                         <button id="btnPickGallery" type="button" class="btn-gold">🖼️ Galleria</button>
                     </div>
 
-                    <button id="btnManualSeries" type="button" class="btn-secondary" style="width:100%;">
-                        ✍️ Oppure inserisci i numeri a mano
-                    </button>
+                    <div class="photo-actions-row">
+                        <button id="btnPasteSeries" type="button" class="btn-secondary">📋 Incolla Numeri</button>
+                        <button id="btnManualSeries" type="button" class="btn-secondary">✍️ Inserisci a Mano</button>
+                    </div>
+
+                    <div id="pasteWrap" class="paste-box hidden">
+                        <div style="font-size:12px; color:#4b3629; line-height:1.35;">
+                            <strong>Trucco infallibile (100% preciso):</strong> manda la foto delle cartelle a Gemini o ChatGPT chiedendo <em>"scrivimi i numeri delle 6 cartelle"</em>, poi copia e incolla tutto qui sotto:
+                        </div>
+                        <textarea id="pasteNumbersInput" class="paste-textarea" placeholder="Incolla qui i numeri (es. 11, 30, 54, 72, 83...)"></textarea>
+                        <button id="btnParsePasted" type="button" class="btn-emerald">✨ Estrai e Carica Cartelle</button>
+                    </div>
 
                     <div id="photoPreviewWrap" class="preview-box hidden">
                         <img id="photoPreviewImg" alt="Anteprima cartelle">
@@ -1400,6 +1460,7 @@
         let preprocessedOCRCanvas = null;
         let scanCardMode = '6';
         let draftScannedCards = [];
+        let selectedDraftCell = null;
         let tesseractLoadPromise = null;
 
         /* =========================================================
@@ -1477,6 +1538,10 @@
         const ocrStatusSub = document.getElementById('ocrStatusSub');
         const ocrProgressFill = document.getElementById('ocrProgressFill');
         const btnManualSeries = document.getElementById('btnManualSeries');
+        const btnPasteSeries = document.getElementById('btnPasteSeries');
+        const pasteWrap = document.getElementById('pasteWrap');
+        const pasteNumbersInput = document.getElementById('pasteNumbersInput');
+        const btnParsePasted = document.getElementById('btnParsePasted');
 
         /* =========================================================
            MOTORE AUDIO PROGRESSIVO (WEB AUDIO API - ZERO FILE ESTERNI)
@@ -2468,6 +2533,7 @@
 
         btnManualSeries.addEventListener('click', () => {
             aiErrorBox.classList.add('hidden');
+            pasteWrap.classList.add('hidden');
             const count = scanCardMode === '1' ? 1 : 6;
             draftScannedCards = Array.from({ length: count }, (_, idx) => ({
                 id: idx + 1,
@@ -2477,6 +2543,7 @@
                     [0, 0, 0, 0, 0]
                 ]
             }));
+            selectedDraftCell = { cIdx: 0, rIdx: 0, nIdx: 0 };
             const now = new Date();
             const dd = String(now.getDate()).padStart(2, '0');
             const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -2486,16 +2553,68 @@
             verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
+        btnPasteSeries.addEventListener('click', () => {
+            aiErrorBox.classList.add('hidden');
+            pasteWrap.classList.toggle('hidden');
+            if (!pasteWrap.classList.contains('hidden')) {
+                pasteNumbersInput.focus();
+            }
+        });
+
+        btnParsePasted.addEventListener('click', () => {
+            aiErrorBox.classList.add('hidden');
+            const raw = pasteNumbersInput.value || '';
+            // Rimuove eventuali prefissi tipo "Cartella 1:" o "Riga 2:" prima di estrarre i numeri
+            const cleaned = raw.replace(/(?:cartella|scheda|riga)\s*\d+\s*[:.)-]*/gi, ' ');
+            const matches = cleaned.match(/\d+/g) || [];
+            const nums = matches
+                .map(s => parseInt(s, 10))
+                .filter(n => Number.isInteger(n) && n >= 1 && n <= 90);
+
+            if (nums.length < 15) {
+                aiErrorBox.textContent = `Trovati solo ${nums.length} numeri validi (1–90). Servono almeno 15 numeri per 1 cartella o 90 per 6 cartelle.`;
+                aiErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            const cardCount = Math.min(6, Math.max(1, Math.ceil(nums.length / 15)));
+            const cards = [];
+            let ptr = 0;
+            for (let c = 0; c < cardCount; c++) {
+                const rows = [];
+                for (let r = 0; r < 3; r++) {
+                    const row = [];
+                    for (let k = 0; k < 5; k++) {
+                        row.push(ptr < nums.length ? nums[ptr++] : 0);
+                    }
+                    rows.push(row);
+                }
+                cards.push({ id: c + 1, rows });
+            }
+
+            draftScannedCards = cards;
+            selectedDraftCell = null;
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            newSeriesNameInput.value = `Serie Importata ${dd}/${mm}`;
+            pasteWrap.classList.add('hidden');
+            renderEditableDraft();
+            verifyWrap.classList.remove('hidden');
+            verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
         function handleImageFile(file) {
             if (!file) return;
             aiErrorBox.classList.add('hidden');
             verifyWrap.classList.add('hidden');
+            pasteWrap.classList.add('hidden');
 
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    const MAX_DIM = 1800;
+                    const MAX_DIM = 2000;
                     let w = img.width;
                     let h = img.height;
                     if (w > MAX_DIM || h > MAX_DIM) {
@@ -2517,7 +2636,8 @@
                     photoPreviewImg.src = previewCanvas.toDataURL('image/jpeg', 0.85);
                     photoPreviewWrap.classList.remove('hidden');
 
-                    // Immagine pre-elaborata in scala di grigi ad alto contrasto per OCR
+                    // Pre-elaborazione OCR con soglia adattiva locale (Bradley-Roth via integral image)
+                    // Elimina ombre del tavolo e mette in risalto i numeri stampati
                     const ocrCanvas = document.createElement('canvas');
                     ocrCanvas.width = w;
                     ocrCanvas.height = h;
@@ -2525,12 +2645,39 @@
                     oCtx.drawImage(img, 0, 0, w, h);
                     const imgData = oCtx.getImageData(0, 0, w, h);
                     const d = imgData.data;
-                    const contrast = 1.45;
-                    const intercept = 128 * (1 - contrast);
-                    for (let i = 0; i < d.length; i += 4) {
-                        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                        const boosted = Math.max(0, Math.min(255, gray * contrast + intercept));
-                        d[i] = d[i + 1] = d[i + 2] = boosted;
+
+                    const gray = new Uint8Array(w * h);
+                    const integral = new Uint32Array(w * h);
+                    for (let y = 0; y < h; y++) {
+                        let rowSum = 0;
+                        for (let x = 0; x < w; x++) {
+                            const idx = y * w + x;
+                            const p = idx * 4;
+                            const g = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) | 0;
+                            gray[idx] = g;
+                            rowSum += g;
+                            integral[idx] = y > 0 ? integral[(y - 1) * w + x] + rowSum : rowSum;
+                        }
+                    }
+
+                    const halfWin = Math.max(12, Math.round(Math.min(w, h) / 48));
+                    const thresholdFactor = 0.86;
+                    for (let y = 0; y < h; y++) {
+                        const y1 = Math.max(0, y - halfWin);
+                        const y2 = Math.min(h - 1, y + halfWin);
+                        for (let x = 0; x < w; x++) {
+                            const x1 = Math.max(0, x - halfWin);
+                            const x2 = Math.min(w - 1, x + halfWin);
+                            const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+                            const A = (y1 > 0 && x1 > 0) ? integral[(y1 - 1) * w + (x1 - 1)] : 0;
+                            const B = (y1 > 0) ? integral[(y1 - 1) * w + x2] : 0;
+                            const C = (x1 > 0) ? integral[y2 * w + (x1 - 1)] : 0;
+                            const D = integral[y2 * w + x2];
+                            const localMean = (D - B - C + A) / count;
+                            const val = gray[y * w + x] < localMean * thresholdFactor ? 0 : 255;
+                            const p = (y * w + x) * 4;
+                            d[p] = d[p + 1] = d[p + 2] = val;
+                        }
                     }
                     oCtx.putImageData(imgData, 0, 0);
                     preprocessedOCRCanvas = ocrCanvas;
@@ -2595,24 +2742,64 @@
             });
         }
 
+        // Separa numeri adiacenti letti attaccati dall'OCR (es. "5668" -> [56, 68], "7481" -> [74, 81])
+        // sfruttando la regola della Tombola: in ogni riga le decine sono strettamente crescenti
+        function splitMergedDigits(str) {
+            if (!str || str.length > 10) return [];
+            if (str.length <= 2) {
+                const n = parseInt(str, 10);
+                return (n >= 1 && n <= 90 && !(str.length === 2 && str[0] === '0')) ? [n] : [];
+            }
+            const memo = new Map();
+            function solve(pos, minCol) {
+                if (pos === str.length) return [];
+                const key = `${pos}:${minCol}`;
+                if (memo.has(key)) return memo.get(key);
+                let best = null;
+                // Preferisce prima i numeri a 2 cifre, poi 1 cifra
+                for (const len of [2, 1]) {
+                    if (pos + len > str.length) continue;
+                    const sub = str.slice(pos, pos + len);
+                    if (len === 2 && sub[0] === '0') continue;
+                    const num = parseInt(sub, 10);
+                    if (num < 1 || num > 90) continue;
+                    const col = getDecadeCol(num);
+                    if (col <= minCol) continue;
+                    const rest = solve(pos + len, col);
+                    if (rest !== null) {
+                        const cand = [num, ...rest];
+                        if (!best || cand.length < best.length) best = cand;
+                    }
+                }
+                memo.set(key, best);
+                return best;
+            }
+            return solve(0, -1) || [];
+        }
+
         function parseOCRWordsToCards(words, imgW, imgH, mode) {
-            // 1. Estrai solo numeri validi 1-90 con le loro coordinate
+            // 1. Estrai numeri validi 1-90 (anche quando attaccati tipo "5668")
             const rawCandidates = [];
             (words || []).forEach(w => {
                 const clean = String(w.text || '').replace(/\D/g, '');
-                if (!clean || clean.length > 2) return;
-                const num = parseInt(clean, 10);
-                if (!Number.isInteger(num) || num < 1 || num > 90) return;
+                if (!clean || clean.length > 10) return;
                 const b = w.bbox;
                 if (!b) return;
                 const bw = b.x1 - b.x0;
                 const bh = b.y1 - b.y0;
-                if (bh < 8 || bw < 4) return;
-                rawCandidates.push({
-                    num,
-                    cx: (b.x0 + b.x1) / 2,
-                    cy: (b.y0 + b.y1) / 2,
-                    h: bh
+                if (bh < 10 || bw < 4) return;
+
+                const parts = splitMergedDigits(clean);
+                if (parts.length === 0) return;
+
+                parts.forEach((num, idx) => {
+                    const segW = bw / parts.length;
+                    rawCandidates.push({
+                        num,
+                        cx: b.x0 + segW * (idx + 0.5),
+                        cy: (b.y0 + b.y1) / 2,
+                        h: bh
+                    });
                 });
             });
 
@@ -2620,8 +2807,8 @@
 
             // 2. Filtra il rumore piccolo (didascalie/illustrazioni) usando l'altezza tipica dei numeri
             const sortedH = rawCandidates.map(c => c.h).sort((a, b) => a - b);
-            const refH = sortedH[Math.floor(sortedH.length * 0.65)] || sortedH[0];
-            const points = rawCandidates.filter(c => c.h >= refH * 0.48 && c.h <= refH * 2.2);
+            const refH = sortedH[Math.floor(sortedH.length * 0.72)] || sortedH[0];
+            const points = rawCandidates.filter(c => c.h >= refH * 0.52 && c.h <= refH * 2.1);
 
             if (points.length === 0) return [];
 
@@ -2632,13 +2819,13 @@
                 }];
             }
 
-            // 3. Modalità 6 cartelle: suddividi il rettangolo occupato dai numeri in 2x3 (o 3x2 se molto largo)
-            const xs = points.map(p => p.cx);
-            const ys = points.map(p => p.cy);
-            const minX = Math.min(...xs);
-            const maxX = Math.max(...xs);
-            const minY = Math.min(...ys);
-            const maxY = Math.max(...ys);
+            // 3. Modalità 6 cartelle: usa percentili 2%-98% per ignorare eventuali outlier sullo sfondo
+            const xs = points.map(p => p.cx).sort((a, b) => a - b);
+            const ys = points.map(p => p.cy).sort((a, b) => a - b);
+            const minX = xs[Math.floor(xs.length * 0.02)] ?? xs[0];
+            const maxX = xs[Math.min(xs.length - 1, Math.ceil(xs.length * 0.98))] ?? xs[xs.length - 1];
+            const minY = ys[Math.floor(ys.length * 0.02)] ?? ys[0];
+            const maxY = ys[Math.min(ys.length - 1, Math.ceil(ys.length * 0.98))] ?? ys[ys.length - 1];
             const spanX = Math.max(1, maxX - minX);
             const spanY = Math.max(1, maxY - minY);
 
@@ -2650,10 +2837,10 @@
             let cardId = 1;
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
-                    const x0 = minX + (c / cols) * spanX - 2;
-                    const x1 = minX + ((c + 1) / cols) * spanX + 2;
-                    const y0 = minY + (r / rows) * spanY - 2;
-                    const y1 = minY + ((r + 1) / rows) * spanY + 2;
+                    const x0 = minX + (c / cols) * spanX - 8;
+                    const x1 = minX + ((c + 1) / cols) * spanX + 8;
+                    const y0 = minY + (r / rows) * spanY - 8;
+                    const y1 = minY + ((r + 1) / rows) * spanY + 8;
 
                     const cellPoints = points.filter(p => p.cx >= x0 && p.cx <= x1 && p.cy >= y0 && p.cy <= y1);
                     cards.push({
@@ -2736,6 +2923,38 @@
             }
         });
 
+        function fillNextDraftSlot(num) {
+            const counts = {};
+            draftScannedCards.forEach(c => c.rows.forEach(r => r.forEach(n => {
+                if (Number.isInteger(n) && n >= 1 && n <= 90) counts[n] = (counts[n] || 0) + 1;
+            })));
+
+            // Se l'utente ha selezionato una casella, usa quella
+            if (selectedDraftCell) {
+                const { cIdx, rIdx, nIdx } = selectedDraftCell;
+                if (draftScannedCards[cIdx] && draftScannedCards[cIdx].rows[rIdx]) {
+                    draftScannedCards[cIdx].rows[rIdx][nIdx] = num;
+                    selectedDraftCell = null;
+                    renderEditableDraft();
+                    return;
+                }
+            }
+
+            // Altrimenti riempi la prima casella vuota o duplicata
+            for (let c = 0; c < draftScannedCards.length; c++) {
+                for (let r = 0; r < 3; r++) {
+                    for (let k = 0; k < 5; k++) {
+                        const v = draftScannedCards[c].rows[r][k];
+                        if (!Number.isInteger(v) || v < 1 || v > 90 || counts[v] > 1) {
+                            draftScannedCards[c].rows[r][k] = num;
+                            renderEditableDraft();
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
         function renderEditableDraft() {
             const counts = {};
             draftScannedCards.forEach(card => {
@@ -2763,10 +2982,31 @@
                     : `✅ Perfetto! ${draftScannedCards.length} cartelle valide senza duplicati.`;
             } else {
                 integrityReport.className = 'integrity-box warn';
-                let html = '';
-                if (duplicates.length > 0) html += `<div style="color:#b91c1c;">⚠️ Duplicati: ${duplicates.join(', ')}</div>`;
-                if (missing.length > 0) html += `<div style="color:#c2410c;">🔸 Mancanti (1–90): ${missing.join(', ')}</div>`;
-                integrityReport.innerHTML = html;
+                integrityReport.innerHTML = '';
+                if (duplicates.length > 0) {
+                    const dupDiv = document.createElement('div');
+                    dupDiv.style.color = '#b91c1c';
+                    dupDiv.textContent = `⚠️ Duplicati: ${duplicates.join(', ')}`;
+                    integrityReport.appendChild(dupDiv);
+                }
+                if (missing.length > 0) {
+                    const missTitle = document.createElement('div');
+                    missTitle.style.color = '#c2410c';
+                    missTitle.textContent = `🔸 Mancanti (${missing.length}) — tocca un numero per inserirlo subito:`;
+                    integrityReport.appendChild(missTitle);
+
+                    const chipsWrap = document.createElement('div');
+                    chipsWrap.className = 'missing-chips';
+                    missing.forEach(mNum => {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.className = 'missing-chip';
+                        chip.textContent = mNum;
+                        chip.addEventListener('click', () => fillNextDraftSlot(mNum));
+                        chipsWrap.appendChild(chip);
+                    });
+                    integrityReport.appendChild(chipsWrap);
+                }
             }
 
             editableCardsList.innerHTML = '';
@@ -2784,12 +3024,21 @@
                     rDiv.className = 'edit-row-grid';
                     row.forEach((num, nIdx) => {
                         const isInvalid = !Number.isInteger(num) || num < 1 || num > 90 || counts[num] > 1;
+                        const isSelected = selectedDraftCell &&
+                            selectedDraftCell.cIdx === cIdx &&
+                            selectedDraftCell.rIdx === rIdx &&
+                            selectedDraftCell.nIdx === nIdx;
                         const inp = document.createElement('input');
                         inp.type = 'number';
                         inp.min = '1';
                         inp.max = '90';
                         inp.value = (Number.isInteger(num) && num >= 1 && num <= 90) ? num : '';
-                        inp.className = `draft-num-input${isInvalid ? ' invalid' : ''}`;
+                        inp.className = `draft-num-input${isInvalid ? ' invalid' : ''}${isSelected ? ' selected' : ''}`;
+                        inp.addEventListener('focus', () => {
+                            selectedDraftCell = { cIdx, rIdx, nIdx };
+                            editableCardsList.querySelectorAll('.draft-num-input.selected').forEach(el => el.classList.remove('selected'));
+                            inp.classList.add('selected');
+                        });
                         inp.addEventListener('change', (e) => {
                             const v = parseInt(e.target.value, 10);
                             draftScannedCards[cIdx].rows[rIdx][nIdx] = Number.isInteger(v) ? v : 0;
