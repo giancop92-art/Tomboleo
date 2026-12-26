@@ -1352,7 +1352,7 @@
                 <!-- TAB 1: SCANSIONA FOTO -->
                 <div id="panelScan" style="display:flex; flex-direction:column; gap:10px;">
                     <p style="margin:0; font-size:12px; color:#4b3629; line-height:1.4;">
-                        Fotografa le tue cartelle ben illuminate e dall'alto. La lettura avviene <strong>direttamente sul telefono</strong> (zero chiavi o account) e poi puoi ritoccare subito eventuali numeri.
+                        Fotografa le tue cartelle (anche tutte e 6 insieme). <strong>Gemini AI</strong> leggerà i numeri in pochi secondi e potrai verificarli subito prima di salvare.
                     </p>
 
                     <div class="scan-mode-row">
@@ -1383,7 +1383,13 @@
 
                     <div id="photoPreviewWrap" class="preview-box hidden">
                         <img id="photoPreviewImg" alt="Anteprima cartelle">
-                        <button id="btnAnalyzeAI" type="button" class="btn-emerald">✨ Leggi Numeri dalla Foto</button>
+                        <button id="btnAnalyzeAI" type="button" class="btn-emerald">✨ Analizza Cartelle con AI</button>
+                    </div>
+
+                    <div id="aiLoadingWrap" class="loading-box hidden">
+                        <div class="spinner"></div>
+                        <div id="ocrStatusTitle" style="font-size:13px; font-weight:800; color:#7c1d1d;">Analisi con Gemini AI in corso...</div>
+                        <div id="ocrStatusSub" style="font-size:11px; color:#6b4e3d;">Riconoscimento cartelle e numeri</div>
                     </div>
 
                     <div id="aiLoadingWrap" class="loading-box hidden">
@@ -1457,11 +1463,10 @@
         let activeWinPrizeKey = null;
         let toastTimer = null;
 
-        let preprocessedOCRCanvas = null;
+        let selectedPhotoBase64 = null;
         let scanCardMode = '6';
         let draftScannedCards = [];
         let selectedDraftCell = null;
-        let tesseractLoadPromise = null;
 
         /* =========================================================
            ELEMENTI DOM
@@ -1536,7 +1541,6 @@
         const mode1Btn = document.getElementById('mode1Btn');
         const ocrStatusTitle = document.getElementById('ocrStatusTitle');
         const ocrStatusSub = document.getElementById('ocrStatusSub');
-        const ocrProgressFill = document.getElementById('ocrProgressFill');
         const btnManualSeries = document.getElementById('btnManualSeries');
         const btnPasteSeries = document.getElementById('btnPasteSeries');
         const pasteWrap = document.getElementById('pasteWrap');
@@ -2614,7 +2618,8 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    const MAX_DIM = 2000;
+                    // Comprime e ridimensiona a max 1600px per invio rapido su Vercel (< 400KB)
+                    const MAX_DIM = 1600;
                     let w = img.width;
                     let h = img.height;
                     if (w > MAX_DIM || h > MAX_DIM) {
@@ -2627,279 +2632,60 @@
                         }
                     }
 
-                    // Anteprima originale pulita
-                    const previewCanvas = document.createElement('canvas');
-                    previewCanvas.width = w;
-                    previewCanvas.height = h;
-                    const pCtx = previewCanvas.getContext('2d');
-                    pCtx.drawImage(img, 0, 0, w, h);
-                    photoPreviewImg.src = previewCanvas.toDataURL('image/jpeg', 0.85);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    selectedPhotoBase64 = dataUrl.split(',')[1];
+                    photoPreviewImg.src = dataUrl;
                     photoPreviewWrap.classList.remove('hidden');
-
-                    // Pre-elaborazione OCR con soglia adattiva locale (Bradley-Roth via integral image)
-                    // Elimina ombre del tavolo e mette in risalto i numeri stampati
-                    const ocrCanvas = document.createElement('canvas');
-                    ocrCanvas.width = w;
-                    ocrCanvas.height = h;
-                    const oCtx = ocrCanvas.getContext('2d');
-                    oCtx.drawImage(img, 0, 0, w, h);
-                    const imgData = oCtx.getImageData(0, 0, w, h);
-                    const d = imgData.data;
-
-                    const gray = new Uint8Array(w * h);
-                    const integral = new Uint32Array(w * h);
-                    for (let y = 0; y < h; y++) {
-                        let rowSum = 0;
-                        for (let x = 0; x < w; x++) {
-                            const idx = y * w + x;
-                            const p = idx * 4;
-                            const g = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) | 0;
-                            gray[idx] = g;
-                            rowSum += g;
-                            integral[idx] = y > 0 ? integral[(y - 1) * w + x] + rowSum : rowSum;
-                        }
-                    }
-
-                    const halfWin = Math.max(12, Math.round(Math.min(w, h) / 48));
-                    const thresholdFactor = 0.86;
-                    for (let y = 0; y < h; y++) {
-                        const y1 = Math.max(0, y - halfWin);
-                        const y2 = Math.min(h - 1, y + halfWin);
-                        for (let x = 0; x < w; x++) {
-                            const x1 = Math.max(0, x - halfWin);
-                            const x2 = Math.min(w - 1, x + halfWin);
-                            const count = (x2 - x1 + 1) * (y2 - y1 + 1);
-                            const A = (y1 > 0 && x1 > 0) ? integral[(y1 - 1) * w + (x1 - 1)] : 0;
-                            const B = (y1 > 0) ? integral[(y1 - 1) * w + x2] : 0;
-                            const C = (x1 > 0) ? integral[y2 * w + (x1 - 1)] : 0;
-                            const D = integral[y2 * w + x2];
-                            const localMean = (D - B - C + A) / count;
-                            const val = gray[y * w + x] < localMean * thresholdFactor ? 0 : 255;
-                            const p = (y * w + x) * 4;
-                            d[p] = d[p + 1] = d[p + 2] = val;
-                        }
-                    }
-                    oCtx.putImageData(imgData, 0, 0);
-                    preprocessedOCRCanvas = ocrCanvas;
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function loadTesseractScript() {
-            if (window.Tesseract) return Promise.resolve(window.Tesseract);
-            if (tesseractLoadPromise) return tesseractLoadPromise;
-
-            const urls = [
-                'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-                'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
-            ];
-
-            tesseractLoadPromise = new Promise((resolve, reject) => {
-                let idx = 0;
-                function tryNext() {
-                    if (idx >= urls.length) {
-                        tesseractLoadPromise = null;
-                        reject(new Error('Impossibile caricare il lettore OCR. Controlla la connessione internet.'));
-                        return;
-                    }
-                    const s = document.createElement('script');
-                    s.src = urls[idx++];
-                    s.onload = () => window.Tesseract ? resolve(window.Tesseract) : tryNext();
-                    s.onerror = () => tryNext();
-                    document.head.appendChild(s);
-                }
-                tryNext();
-            });
-            return tesseractLoadPromise;
-        }
-
-        function buildCardRowsFromPoints(points, fallbackMinY, fallbackMaxY) {
-            if (points.length === 0) {
-                return [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
-            }
-            const ys = points.map(p => p.cy);
-            const minY = points.length >= 6 ? Math.min(...ys) : fallbackMinY;
-            const maxY = points.length >= 6 ? Math.max(...ys) : fallbackMaxY;
-            const spanY = Math.max(1, maxY - minY);
-
-            const rowBuckets = [[], [], []];
-            points.forEach(p => {
-                const rel = (p.cy - minY) / spanY;
-                const rIdx = rel < 0.34 ? 0 : (rel < 0.67 ? 1 : 2);
-                rowBuckets[rIdx].push(p);
-            });
-
-            return rowBuckets.map(bucket => {
-                bucket.sort((a, b) => a.cx - b.cx);
-                const nums = [];
-                bucket.forEach(p => {
-                    if (!nums.includes(p.num) && nums.length < 5) nums.push(p.num);
-                });
-                while (nums.length < 5) nums.push(0);
-                return nums;
-            });
-        }
-
-        // Separa numeri adiacenti letti attaccati dall'OCR (es. "5668" -> [56, 68], "7481" -> [74, 81])
-        // sfruttando la regola della Tombola: in ogni riga le decine sono strettamente crescenti
-        function splitMergedDigits(str) {
-            if (!str || str.length > 10) return [];
-            if (str.length <= 2) {
-                const n = parseInt(str, 10);
-                return (n >= 1 && n <= 90 && !(str.length === 2 && str[0] === '0')) ? [n] : [];
-            }
-            const memo = new Map();
-            function solve(pos, minCol) {
-                if (pos === str.length) return [];
-                const key = `${pos}:${minCol}`;
-                if (memo.has(key)) return memo.get(key);
-                let best = null;
-                // Preferisce prima i numeri a 2 cifre, poi 1 cifra
-                for (const len of [2, 1]) {
-                    if (pos + len > str.length) continue;
-                    const sub = str.slice(pos, pos + len);
-                    if (len === 2 && sub[0] === '0') continue;
-                    const num = parseInt(sub, 10);
-                    if (num < 1 || num > 90) continue;
-                    const col = getDecadeCol(num);
-                    if (col <= minCol) continue;
-                    const rest = solve(pos + len, col);
-                    if (rest !== null) {
-                        const cand = [num, ...rest];
-                        if (!best || cand.length < best.length) best = cand;
-                    }
-                }
-                memo.set(key, best);
-                return best;
-            }
-            return solve(0, -1) || [];
-        }
-
-        function parseOCRWordsToCards(words, imgW, imgH, mode) {
-            // 1. Estrai numeri validi 1-90 (anche quando attaccati tipo "5668")
-            const rawCandidates = [];
-            (words || []).forEach(w => {
-                const clean = String(w.text || '').replace(/\D/g, '');
-                if (!clean || clean.length > 10) return;
-                const b = w.bbox;
-                if (!b) return;
-                const bw = b.x1 - b.x0;
-                const bh = b.y1 - b.y0;
-                if (bh < 10 || bw < 4) return;
-
-                const parts = splitMergedDigits(clean);
-                if (parts.length === 0) return;
-
-                parts.forEach((num, idx) => {
-                    const segW = bw / parts.length;
-                    rawCandidates.push({
-                        num,
-                        cx: b.x0 + segW * (idx + 0.5),
-                        cy: (b.y0 + b.y1) / 2,
-                        h: bh
-                    });
-                });
-            });
-
-            if (rawCandidates.length === 0) return [];
-
-            // 2. Filtra il rumore piccolo (didascalie/illustrazioni) usando l'altezza tipica dei numeri
-            const sortedH = rawCandidates.map(c => c.h).sort((a, b) => a - b);
-            const refH = sortedH[Math.floor(sortedH.length * 0.72)] || sortedH[0];
-            const points = rawCandidates.filter(c => c.h >= refH * 0.52 && c.h <= refH * 2.1);
-
-            if (points.length === 0) return [];
-
-            if (mode === '1') {
-                return [{
-                    id: 1,
-                    rows: buildCardRowsFromPoints(points, 0, imgH)
-                }];
-            }
-
-            // 3. Modalità 6 cartelle: usa percentili 2%-98% per ignorare eventuali outlier sullo sfondo
-            const xs = points.map(p => p.cx).sort((a, b) => a - b);
-            const ys = points.map(p => p.cy).sort((a, b) => a - b);
-            const minX = xs[Math.floor(xs.length * 0.02)] ?? xs[0];
-            const maxX = xs[Math.min(xs.length - 1, Math.ceil(xs.length * 0.98))] ?? xs[xs.length - 1];
-            const minY = ys[Math.floor(ys.length * 0.02)] ?? ys[0];
-            const maxY = ys[Math.min(ys.length - 1, Math.ceil(ys.length * 0.98))] ?? ys[ys.length - 1];
-            const spanX = Math.max(1, maxX - minX);
-            const spanY = Math.max(1, maxY - minY);
-
-            const is3x2 = (spanX / spanY) > 1.85;
-            const cols = is3x2 ? 3 : 2;
-            const rows = is3x2 ? 2 : 3;
-
-            const cards = [];
-            let cardId = 1;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const x0 = minX + (c / cols) * spanX - 8;
-                    const x1 = minX + ((c + 1) / cols) * spanX + 8;
-                    const y0 = minY + (r / rows) * spanY - 8;
-                    const y1 = minY + ((r + 1) / rows) * spanY + 8;
-
-                    const cellPoints = points.filter(p => p.cx >= x0 && p.cx <= x1 && p.cy >= y0 && p.cy <= y1);
-                    cards.push({
-                        id: cardId++,
-                        rows: buildCardRowsFromPoints(cellPoints, y0, y1)
-                    });
-                }
-            }
-            return cards;
-        }
-
         btnAnalyzeAI.addEventListener('click', async () => {
-            if (!preprocessedOCRCanvas) return;
+            if (!selectedPhotoBase64) return;
             aiErrorBox.classList.add('hidden');
             verifyWrap.classList.add('hidden');
             aiLoadingWrap.classList.remove('hidden');
-            ocrProgressFill.style.width = '5%';
-            ocrStatusTitle.textContent = 'Avvio lettore foto...';
-            ocrStatusSub.textContent = 'Nessuna chiave API richiesta';
+            ocrStatusTitle.textContent = 'Analisi con Gemini AI in corso...';
+            ocrStatusSub.textContent = 'Lettura precisa delle cartelle';
             btnAnalyzeAI.disabled = true;
 
-            let worker = null;
             try {
-                const Tesseract = await loadTesseractScript();
-                ocrStatusTitle.textContent = 'Preparazione riconoscimento...';
-                ocrProgressFill.style.width = '20%';
-
-                worker = await Tesseract.createWorker('eng', 1, {
-                    logger: (m) => {
-                        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-                            const pct = Math.round(25 + m.progress * 75);
-                            ocrProgressFill.style.width = `${pct}%`;
-                            ocrStatusTitle.textContent = `Lettura numeri: ${Math.round(m.progress * 100)}%`;
-                            ocrStatusSub.textContent = 'Analisi cartelle direttamente sul dispositivo';
-                        }
-                    }
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        imageBase64: selectedPhotoBase64,
+                        mimeType: 'image/jpeg',
+                        cardCount: scanCardMode
+                    })
                 });
 
-                await worker.setParameters({
-                    tessedit_char_whitelist: '0123456789 ',
-                    tessedit_pageseg_mode: '11'
-                });
-
-                const { data } = await worker.recognize(preprocessedOCRCanvas);
-                await worker.terminate();
-                worker = null;
-
-                const parsedCards = parseOCRWordsToCards(
-                    data.words,
-                    preprocessedOCRCanvas.width,
-                    preprocessedOCRCanvas.height,
-                    scanCardMode
-                );
-
-                if (parsedCards.length === 0) {
-                    throw new Error('Nessun numero riconosciuto. Prova con una foto più nitida e ben illuminata, oppure usa "1 Cartella sola".');
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (e) {
+                    throw new Error('Endpoint /api/scan non trovato. Pubblica l\'app su Vercel (con api/scan.js) oppure usa "📋 Incolla Numeri".');
                 }
 
-                draftScannedCards = parsedCards;
+                if (!response.ok) {
+                    throw new Error(data.error || `Errore server (${response.status})`);
+                }
+
+                if (!Array.isArray(data.cards) || data.cards.length === 0) {
+                    throw new Error('Nessuna cartella riconosciuta. Riprova con una foto più nitida.');
+                }
+
+                draftScannedCards = data.cards;
+                selectedDraftCell = null;
 
                 const now = new Date();
                 const dd = String(now.getDate()).padStart(2, '0');
@@ -2912,10 +2698,7 @@
                 verifyWrap.classList.remove('hidden');
                 verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (err) {
-                if (worker) {
-                    try { await worker.terminate(); } catch (e) {}
-                }
-                aiErrorBox.textContent = `Lettura non riuscita: ${err.message}`;
+                aiErrorBox.textContent = `Scansione non riuscita: ${err.message}`;
                 aiErrorBox.classList.remove('hidden');
             } finally {
                 aiLoadingWrap.classList.add('hidden');
