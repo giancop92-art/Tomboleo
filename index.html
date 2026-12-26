@@ -4,2422 +4,1733 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Tombola Napoletana - Segna Numeri</title>
+    <meta name="theme-color" content="#be123c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TomboLeo">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23be123c'/%3E%3Ccircle cx='50' cy='50' r='39' fill='%23181216' stroke='%23fde68a' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%23fffaf0'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-size='20' font-weight='900' fill='%23be123c' font-family='sans-serif'%3E90%3C/text%3E%3C/svg%3E">
+    <title>TomboLeo - Tombola Napoletana</title>
     <style>
-        /* =========================================================
-           DESIGN TOKENS — MODERN MOBILE APP UI
-           ========================================================= */
         :root {
-            --bg-app: #0c0c0f;
-            --bg-surface: #16161b;
-            --bg-elevated: #222229;
-            --bg-elevated-active: #2e2e38;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.14);
-
-            --card-bg: #faf8f5;
-            --card-header-bg: #f1ede6;
-            --card-empty: #f0ece4;
-            --card-grid-line: rgba(24, 24, 27, 0.08);
-
+            --bg: #0f0f14;
+            --surface: #181822;
+            --surface-2: #222230;
+            --border: rgba(255,255,255,0.1);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #e11d48;
+            --accent-dark: #9f1239;
+            --gold: #f59e0b;
+            --gold-soft: #fde68a;
+            --green: #10b981;
+            --card-bg: #1c1c28;
+            --cell-bg: #12121a;
+            --radius: 14px;
+        }
+        body.theme-napoli {
+            --bg: #1a0d10;
+            --surface: #261217;
+            --surface-2: #341920;
+            --border: rgba(253,230,138,0.18);
             --accent: #be123c;
-            --accent-hover: #9f1239;
-            --accent-soft: rgba(190, 18, 60, 0.14);
-            --amber: #f59e0b;
-            --amber-light: #fbbf24;
-            --amber-soft: rgba(245, 158, 11, 0.16);
-            --success: #10b981;
-
-            --text-primary: #f4f4f5;
-            --text-secondary: #a1a1aa;
-            --text-dark: #18181b;
-            --text-dark-muted: #71717a;
-
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
+            --accent-dark: #881337;
+            --card-bg: #2d1419;
+            --cell-bg: #1d0c10;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body {
-            height: 100%;
-            width: 100%;
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: var(--bg); color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             overflow: hidden;
-            background: radial-gradient(120% 60% at 50% 0%, #1c1924 0%, var(--bg-app) 65%);
-            color: var(--text-primary);
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
-            -webkit-font-smoothing: antialiased;
-            touch-action: manipulation;
         }
-
-        button {
-            font-family: inherit;
-            cursor: pointer;
-            border: none;
-            background: none;
-            color: inherit;
-        }
-
-        .app-shell {
-            display: flex;
-            flex-direction: column;
-            height: 100dvh;
-            width: 100%;
-            max-width: 100%;
-            overflow: hidden;
+        button, input, select, textarea { font-family: inherit; }
+        .app {
+            display: flex; flex-direction: column;
+            width: 100%; height: 100dvh;
+            max-width: 720px; margin: 0 auto;
             position: relative;
         }
 
-        .hidden {
-            display: none !important;
+        /* HEADER */
+        .app-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 8px 10px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0; z-index: 20;
         }
-
-        /* =========================================================
-           TOP HEADER & PRIZE STRIP
-           ========================================================= */
-        .top-header {
-            flex-shrink: 0;
-            background: rgba(18, 18, 23, 0.82);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--border-subtle);
-            padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            z-index: 10;
-        }
-
-        .header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .count-pill {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-strong);
-            color: var(--text-primary);
-            font-size: 11px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.01em;
-            padding: 4px 8px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        .last-strip {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            overflow: hidden;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            white-space: nowrap;
-        }
-
-        .last-ball {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 22px;
-            height: 22px;
-            padding: 0 4px;
-            border-radius: 7px;
-            font-size: 11px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .last-ball.latest {
-            background: var(--amber);
-            color: #18181b;
-            border-color: transparent;
-            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
+        .header-left, .header-right { display: flex; align-items: center; gap: 6px; }
         .icon-btn {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            border-radius: var(--radius-sm);
-            height: 28px;
-            padding: 0 8px;
-            font-size: 11px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            white-space: nowrap;
-            transition: background 0.12s ease, transform 0.1s ease;
+            background: var(--surface-2); color: var(--text);
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 7px 10px; font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .icon-btn:active { transform: scale(0.96); }
+        .icon-btn.accent { background: var(--accent); border-color: transparent; color: #fff; }
+        .icon-btn.gold { background: rgba(245,158,11,0.18); border-color: rgba(253,230,138,0.4); color: var(--gold-soft); }
+        .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mini-brand { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 0.95rem; letter-spacing: 0.2px; }
+        .count-pill {
+            background: rgba(255,255,255,0.08); padding: 4px 8px;
+            border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: var(--gold-soft);
         }
 
-        .icon-btn:active {
-            background: var(--bg-elevated-active);
-            transform: scale(0.95);
+        /* STATUS / LAST NUMBER BAR */
+        .last-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 6px 10px;
+            background: linear-gradient(90deg, rgba(190,18,60,0.22), rgba(24,24,34,0.9));
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .last-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .last-num {
+            min-width: 36px; height: 36px; border-radius: 10px;
+            background: var(--accent); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1.15rem; flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(225,29,72,0.4);
+        }
+        .last-info { min-width: 0; }
+        .last-title { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .last-sub { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-strip { display: flex; gap: 4px; overflow-x: auto; max-width: 48%; scrollbar-width: none; }
+        .history-strip::-webkit-scrollbar { display: none; }
+        .hist-chip {
+            min-width: 24px; height: 24px; border-radius: 7px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800; color: var(--text); flex-shrink: 0;
         }
 
-        .icon-btn.danger {
-            background: rgba(190, 18, 60, 0.18);
-            border-color: rgba(190, 18, 60, 0.35);
-            color: #fda4af;
+        /* PRIZE BAR */
+        .prize-bar {
+            display: flex; gap: 5px; padding: 5px 10px;
+            overflow-x: auto; background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0; scrollbar-width: none;
         }
-
-        .prize-strip {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-
-        .prize-strip::-webkit-scrollbar {
-            display: none;
-        }
-
+        .prize-bar::-webkit-scrollbar { display: none; }
         .prize-chip {
-            flex: 1;
-            min-width: 54px;
-            text-align: center;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.01em;
-            padding: 4px 6px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            white-space: nowrap;
-            transition: all 0.15s ease;
+            font-size: 0.7rem; font-weight: 800; padding: 4px 9px;
+            border-radius: 999px; border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--muted);
+            white-space: nowrap; cursor: pointer;
         }
-
-        .prize-chip.claimed {
-            background: transparent;
-            border-color: rgba(255, 255, 255, 0.05);
-            color: rgba(255, 255, 255, 0.28);
-            text-decoration: line-through;
+        .prize-chip.active {
+            background: rgba(245,158,11,0.18); border-color: rgba(253,230,138,0.5);
+            color: var(--gold-soft);
         }
+        .prize-chip.won { text-decoration: line-through; opacity: 0.45; }
 
-        /* =========================================================
-           GRIGLIA DELLE CARTELLE (Adattiva: 1-6 fissa, 7-18 scrollabile)
-           ========================================================= */
-        .cards-stage {
-            flex: 1;
-            min-height: 0;
-            padding: 7px 8px;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-template-rows: repeat(3, minmax(0, 1fr));
-            gap: 7px;
-            overflow: hidden;
-        }
-
-        .cards-stage.scrollable {
-            grid-template-rows: none;
-            grid-auto-rows: minmax(112px, 1fr);
-            overflow-y: auto;
+        /* MAIN CARDS AREA */
+        .cards-area {
+            flex: 1; overflow-y: auto; padding: 8px;
             -webkit-overflow-scrolling: touch;
-            padding-bottom: 14px;
         }
-
-        @media (orientation: landscape) and (min-width: 640px) {
-            .cards-stage {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                grid-template-rows: repeat(2, minmax(0, 1fr));
-            }
-            .cards-stage.scrollable {
-                grid-template-rows: none;
-                grid-auto-rows: minmax(120px, 1fr);
-            }
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 8px; align-content: start;
         }
-
-        .tombola-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: var(--radius-md);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-            min-height: 0;
-            min-width: 0;
-            transition: box-shadow 0.2s ease, border-color 0.2s ease, order 0.25s ease;
+        @media (max-width: 420px) {
+            .cards-grid.single-col { grid-template-columns: 1fr; }
         }
-
-        .tombola-card.has-latest {
-            border-color: var(--amber);
-            box-shadow: 0 0 0 1.5px var(--amber), 0 6px 18px rgba(245, 158, 11, 0.22);
-        }
-
-        .card-header {
-            background: var(--card-header-bg);
-            color: var(--text-dark);
-            border-bottom: 1px solid var(--card-grid-line);
-            padding: 3px 7px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-            flex-shrink: 0;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-        }
-
-        .card-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .card-owner-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .card-badge {
-            font-size: 9px;
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 999px;
-            background: rgba(24, 24, 27, 0.08);
-            color: var(--text-dark-muted);
-            white-space: nowrap;
-        }
-
-        .card-badge:empty {
-            display: none;
-        }
-
-        .card-badge.near {
-            background: var(--amber);
-            color: #18181b;
-        }
-
-        .zoom-btn {
-            font-size: 11px;
-            padding: 0 2px;
-            opacity: 0.55;
-            transition: opacity 0.15s ease;
-        }
-
-        .zoom-btn:active {
-            opacity: 1;
-        }
-
-        .card-grid {
-            flex: 1;
-            min-height: 0;
-            display: grid;
-            grid-template-columns: repeat(9, minmax(0, 1fr));
-            grid-template-rows: repeat(3, minmax(0, 1fr));
-            gap: 1px;
-            background: var(--card-grid-line);
-        }
-
-        .cell {
-            background: var(--card-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.03em;
-            font-size: clamp(11px, 2.9vw, 15px);
-            color: var(--text-dark);
+        .card {
+            background: var(--card-bg); border: 1.5px solid var(--border);
+            border-radius: 12px; padding: 6px;
+            transition: border-color 0.2s, box-shadow 0.2s;
             position: relative;
-            overflow: hidden;
-            transition: background 0.15s ease, color 0.15s ease;
         }
-
-        .cell.empty {
-            background: var(--card-empty);
+        .card.hot {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px rgba(245,158,11,0.45), 0 4px 14px rgba(245,158,11,0.2);
         }
-
-        .cell.num {
-            cursor: pointer;
+        .card.won-card {
+            border-color: var(--green);
+            box-shadow: 0 0 0 1px rgba(16,185,129,0.5);
         }
-
-        .cell.hot-row {
-            background: #fef3c7;
+        .card-head {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 4px; gap: 4px;
         }
-
-        .cell.num.marked {
-            background: var(--card-bg);
-            color: #ffffff;
-            z-index: 1;
+        .card-label {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 0.68rem; font-weight: 800; color: var(--muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-
-        .cell.num.marked.hot-row {
-            background: #fef3c7;
-        }
-
-        .cell.num.marked::before {
-            content: '';
-            position: absolute;
-            inset: 2px;
-            border-radius: 6px;
-            background: var(--accent);
-            box-shadow: 0 1px 3px rgba(190, 18, 60, 0.3);
-            z-index: -1;
-        }
-
-        .cell.num.marked.latest,
-        .cell.num.latest {
-            color: #18181b;
-            font-weight: 800;
-            z-index: 3;
-        }
-
-        .cell.num.marked.latest::before,
-        .cell.num.latest::before {
-            content: '';
-            position: absolute;
-            inset: 1.5px;
-            border-radius: 6px;
-            background: linear-gradient(180deg, var(--amber-light) 0%, var(--amber) 100%);
-            box-shadow: 0 0 0 1.5px #ffffff, 0 2px 8px rgba(245, 158, 11, 0.55);
-            z-index: -1;
-        }
-
-        /* =========================================================
-           BOTTOM INTEGRATED KEYPAD (Native App Style)
-           ========================================================= */
-        .keypad-dock {
+        .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .card-badge {
+            font-size: 0.62rem; font-weight: 900; padding: 2px 5px;
+            border-radius: 6px; background: var(--surface-2); color: var(--muted);
             flex-shrink: 0;
-            background: rgba(20, 20, 25, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid var(--border-subtle);
-            padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            z-index: 15;
         }
-
-        .keypad-bar {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .card-badge.hot { background: var(--gold); color: #111; }
+        .card-badge.won { background: var(--green); color: #052e16; }
+        .card-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
         }
+        .cell {
+            aspect-ratio: 1.05 / 1; background: var(--cell-bg);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 6px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.92rem; color: var(--text);
+            position: relative; cursor: pointer; user-select: none;
+        }
+        .cell.empty { opacity: 0.25; cursor: default; }
+        .cell.marked {
+            background: var(--accent); border-color: var(--gold-soft);
+            color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+        .cell.last {
+            background: var(--gold); color: #111; border-color: #fff;
+            animation: pulseCell 0.7s ease-in-out 2;
+        }
+        @keyframes pulseCell {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .cell .smorfia-ico { font-size: 0.56rem; line-height: 1; opacity: 0.85; margin-top: 1px; display: none; }
+        body.theme-napoli .cell .smorfia-ico { display: block; }
+        body.theme-napoli .cell { font-size: 0.82rem; }
 
+        /* MANUAL KEYPAD */
+        .keypad {
+            background: var(--surface); border-top: 1px solid var(--border);
+            padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        .keypad-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
         .num-display {
-            flex: 1;
-            height: 36px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            padding: 0 12px;
-            font-size: 13px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: var(--text-secondary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            transition: border-color 0.15s ease, color 0.15s ease;
+            flex: 1; height: 38px; border-radius: 10px;
+            background: var(--bg); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; font-weight: 900; letter-spacing: 2px;
+            color: var(--gold-soft);
         }
-
-        .num-display.active {
-            color: var(--text-primary);
-            border-color: var(--amber);
+        .kp-grid {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
         }
-
-        .num-display.hit {
-            color: #6ee7b7;
-            border-color: rgba(16, 185, 129, 0.55);
+        .kp-btn {
+            height: 38px; border-radius: 10px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            color: var(--text); font-size: 1rem; font-weight: 800; cursor: pointer;
         }
+        .kp-btn:active { transform: scale(0.95); }
+        .kp-btn.enter { background: var(--accent); color: #fff; border-color: transparent; }
+        .kp-btn.undo { background: rgba(245,158,11,0.18); color: var(--gold-soft); }
 
-        .kp-action {
-            height: 36px;
-            min-width: 40px;
-            padding: 0 10px;
-            border-radius: 10px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.1s ease, transform 0.08s ease;
+        /* ONLINE BAR */
+        .online-bar {
+            background: var(--surface); border-top: 1px solid var(--border);
+            padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+            display: none; flex-direction: column; gap: 6px; flex-shrink: 0;
         }
+        .online-bar.active { display: flex; }
+        .online-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+        .online-status { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+        .online-status strong { color: var(--gold-soft); }
 
-        .kp-action:active {
-            background: var(--bg-elevated-active);
-            transform: scale(0.95);
-        }
-
-        .kp-action.ok {
-            background: var(--success);
-            border-color: transparent;
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-        .keypad-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 6px;
-        }
-
-        .keypad-grid.collapsed {
-            display: none;
-        }
-
-        .btn-digit {
-            height: 40px;
-            border-radius: 10px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            font-size: 18px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-            transition: background 0.08s ease, transform 0.08s ease;
-        }
-
-        .btn-digit:active {
-            background: var(--accent);
-            border-color: transparent;
-            color: #ffffff;
-            transform: scale(0.95);
-        }
-
-        /* =========================================================
-           MODALI
-           ========================================================= */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.68);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 14px;
-            z-index: 100;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 460px;
-            max-height: 90dvh;
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
-        }
-
-        .modal-header {
-            background: #faf8f5;
-            color: var(--text-dark);
-            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            font-weight: 700;
-            font-size: 15px;
-            flex-shrink: 0;
-        }
-
-        .modal-close {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: rgba(24, 24, 27, 0.07);
-            color: var(--text-dark);
-            font-size: 18px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-body {
-            padding: 12px 14px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .board-grid {
-            display: grid;
-            grid-template-columns: repeat(10, minmax(0, 1fr));
-            gap: 4px;
-        }
-
-        .board-num {
-            aspect-ratio: 1;
-            border-radius: 8px;
-            background: #f4f4f5;
-            color: var(--text-dark);
-            border: 1px solid rgba(24, 24, 27, 0.06);
-            font-size: 12px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .board-num.marked {
-            background: var(--accent);
-            color: #ffffff;
-            border-color: transparent;
-        }
-
-        .board-num.latest {
-            background: var(--amber);
-            color: #18181b;
-            border-color: transparent;
-            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
-        }
-
-        .zoom-grid {
-            display: grid;
-            grid-template-columns: repeat(9, minmax(0, 1fr));
-            grid-template-rows: repeat(3, 56px);
-            gap: 1px;
-            background: var(--card-grid-line);
-            border: 1px solid var(--card-grid-line);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .zoom-grid .cell {
-            font-size: 19px;
-        }
-
-        .sound-test-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .sound-test-btn {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 12px;
-            border-radius: 10px;
-            background: #f4f4f5;
-            border: 1px solid rgba(24, 24, 27, 0.06);
-            color: var(--text-dark);
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .sound-test-btn:active {
-            background: #e4e4e7;
-        }
-
-        .sound-test-desc {
-            font-weight: 400;
-            font-size: 11px;
-            color: var(--text-dark-muted);
-        }
-
-        .tabs-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            background: #f4f4f5;
-            padding: 4px;
-            gap: 4px;
-            border-bottom: 1px solid rgba(24, 24, 27, 0.06);
-            flex-shrink: 0;
-        }
-
-        .tab-btn {
-            padding: 8px 4px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-dark-muted);
-        }
-
-        .tab-btn.active {
-            background: #ffffff;
-            color: var(--text-dark);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
-
-        .scan-step-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .step-back-btn {
-            background: #f4f4f5;
-            color: var(--text-dark);
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid rgba(24, 24, 27, 0.08);
-        }
-
-        .scan-dropzone {
-            border: 2px dashed rgba(24, 24, 27, 0.16);
-            border-radius: 14px;
-            background: #faf8f5;
-            padding: 20px 14px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .scan-dropzone-icon {
-            font-size: 30px;
-            line-height: 1;
-        }
-
-        .scan-dropzone-text {
-            font-size: 12px;
-            color: var(--text-dark-muted);
-            line-height: 1.4;
-        }
-
-        .spinner {
-            width: 32px;
-            height: 32px;
-            border: 3px solid rgba(190, 18, 60, 0.15);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            text-align: center;
-        }
-
-        .btn-secondary {
-            background: #f4f4f5;
-            color: var(--text-dark);
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 12px;
-            border: 1px solid rgba(24, 24, 27, 0.08);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .field label {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 4px;
-            color: var(--text-dark-muted);
-        }
-
-        .field input, .field select, textarea {
-            width: 100%;
-            padding: 8px 10px;
-            border-radius: 10px;
-            border: 1px solid rgba(24, 24, 27, 0.14);
-            background: #ffffff;
-            color: var(--text-dark);
-            font-size: 13px;
-            font-family: inherit;
-        }
-
-        .preview-img {
-            width: 100%;
-            max-height: 220px;
-            object-fit: contain;
-            border-radius: 12px;
-            border: 1px solid rgba(24, 24, 27, 0.1);
-            background: #18181b;
-        }
-
-        .status-box {
-            padding: 9px 11px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 1.35;
-        }
-
-        .status-box.info { background: #fef3c7; color: #92400e; }
-        .status-box.error { background: #fee2e2; color: #991b1b; }
-        .status-box.ok { background: #dcfce7; color: #166534; }
-
-        .mini-cards-preview {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .mini-card {
-            border: 1px solid rgba(24, 24, 27, 0.12);
-            border-radius: 8px;
-            overflow: hidden;
-            background: #ffffff;
-        }
-
-        .mini-card-title {
-            background: #f4f4f5;
-            color: var(--text-dark);
-            font-size: 9px;
-            font-weight: 700;
-            padding: 3px 6px;
-            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
-        }
-
-        .mini-card-grid {
-            display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            gap: 1px;
-            background: rgba(24, 24, 27, 0.08);
-        }
-
-        .mini-cell {
-            background: #ffffff;
-            text-align: center;
-            font-size: 8px;
-            font-weight: 700;
-            padding: 2px 0;
-            color: var(--text-dark);
-        }
-
-        .mini-cell.empty {
-            background: #f4f4f5;
-        }
-
-        .mini-cell.dup {
-            background: #fef08a;
-            color: #991b1b;
-        }
-
-        .saved-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 10px 10px;
-            border-radius: 10px;
-            background: #fafafa;
-            border: 1px solid rgba(24, 24, 27, 0.08);
-        }
-
-        .saved-item.active {
-            border: 1.5px solid var(--accent);
-            background: #fff1f2;
-        }
-
-        .saved-check {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent);
-            flex-shrink: 0;
-        }
-
-        .deck-summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 8px 10px;
-            background: #faf8f5;
-            border: 1px solid rgba(24, 24, 27, 0.08);
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .row-btns {
-            display: flex;
-            gap: 8px;
-        }
-
-        .row-btns > * {
-            flex: 1;
-        }
-
-        /* Toast & Banner Vincita con azione rapida */
-        .toast {
-            position: fixed;
-            top: 58px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(24, 24, 27, 0.94);
-            color: #ffffff;
-            border: 1px solid var(--border-strong);
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            z-index: 200;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-            white-space: nowrap;
-        }
-
+        /* WIN BANNER */
         .win-banner {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(24, 24, 27, 0.97);
-            border: 1.5px solid var(--amber);
-            color: var(--amber-light);
-            padding: 20px 24px 16px;
-            border-radius: 18px;
-            text-align: center;
-            font-size: 22px;
-            font-weight: 800;
-            z-index: 220;
-            min-width: 260px;
-            max-width: 90vw;
-            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
+            position: fixed; left: 50%; transform: translateX(-50%);
+            bottom: 16px; width: calc(100% - 24px); max-width: 480px;
+            background: linear-gradient(135deg, #be123c, #7c2d12);
+            border: 2px solid var(--gold-soft); border-radius: 16px;
+            padding: 12px 14px; z-index: 140;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+            display: none; flex-direction: column; gap: 8px;
         }
+        .win-banner.show { display: flex; }
+        .win-title { font-size: 1.05rem; font-weight: 900; color: #fff; }
+        .win-sub { font-size: 0.8rem; color: var(--gold-soft); }
+        .win-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
-        .win-banner small {
-            display: block;
-            font-size: 13px;
-            color: #e4e4e7;
-            font-weight: 500;
+        /* HOME OVERLAY */
+        .home-overlay {
+            position: fixed; inset: 0; z-index: 90;
+            background: radial-gradient(circle at top, #2d1419 0%, #0f0f14 60%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; overflow-y: auto;
         }
+        .home-overlay.hidden { display: none; }
+        .home-card {
+            width: 100%; max-width: 420px;
+            background: rgba(24,24,34,0.9); border: 1px solid var(--border);
+            border-radius: 22px; padding: 22px 18px;
+            text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+        }
+        .home-logo { width: 84px; height: 84px; margin: 0 auto 8px; display: block; }
+        .home-title { margin: 0; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.5px; }
+        .home-motto { margin: 4px 0 16px; font-size: 0.84rem; color: var(--gold-soft); font-style: italic; }
+        .seg-switch {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+            background: var(--bg); padding: 4px; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 16px;
+        }
+        .seg-btn {
+            border: none; border-radius: 9px; padding: 9px 10px;
+            background: transparent; color: var(--muted);
+            font-weight: 800; font-size: 0.84rem; cursor: pointer;
+        }
+        .seg-btn.active { background: var(--accent); color: #fff; }
+        .home-actions { display: flex; flex-direction: column; gap: 10px; }
+        .home-btn {
+            width: 100%; text-align: left; padding: 13px 14px;
+            border-radius: 14px; border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--text);
+            cursor: pointer; display: flex; align-items: center; gap: 12px;
+        }
+        .home-btn:active { transform: scale(0.98); }
+        .home-btn.primary { background: linear-gradient(135deg, #be123c, #9f1239); border-color: rgba(253,230,138,0.35); }
+        .home-btn .hb-ico { font-size: 1.5rem; flex-shrink: 0; }
+        .home-btn .hb-t { font-size: 0.96rem; font-weight: 900; display: block; }
+        .home-btn .hb-s { font-size: 0.75rem; color: rgba(255,255,255,0.75); display: block; margin-top: 2px; }
 
-        .win-banner-actions {
-            display: flex;
-            gap: 8px;
-            width: 100%;
-            margin-top: 8px;
+        /* DRAWER */
+        .drawer-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 95; display: none;
         }
+        .drawer-backdrop.open { display: block; }
+        .drawer {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: 280px; max-width: 85vw;
+            background: var(--surface); border-right: 1px solid var(--border);
+            z-index: 96; padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+            transform: translateX(-105%); transition: transform 0.22s ease;
+            overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+        }
+        .drawer.open { transform: translateX(0); }
+        .drawer-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+        }
+        .drawer-section-label {
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px;
+            color: var(--muted); font-weight: 800; margin: 10px 4px 2px;
+        }
+        .drawer-item {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 10px; border-radius: 10px; border: 1px solid transparent;
+            background: var(--surface-2); color: var(--text);
+            font-size: 0.86rem; font-weight: 700; cursor: pointer;
+        }
+        .drawer-item:active { transform: scale(0.98); }
 
-        .win-action-btn {
-            flex: 1;
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.08);
-            color: #f4f4f5;
-            white-space: nowrap;
+        /* MODALS */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+            z-index: 100; display: none; align-items: center; justify-content: center;
+            padding: 14px;
         }
-
-        .win-action-btn.remove {
-            background: var(--accent);
-            border-color: transparent;
-            color: #ffffff;
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: 100%; max-width: 460px; max-height: 88dvh;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 18px; display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
         }
-
-        #confettiCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 210;
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
         }
+        .modal-title { font-size: 1rem; font-weight: 900; }
+        .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 10px; }
+        .tab-btn {
+            flex: 1; padding: 8px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--surface-2);
+            color: var(--muted); font-size: 0.78rem; font-weight: 800; cursor: pointer;
+        }
+        .tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+        .field { margin-bottom: 10px; }
+        .field label { display: block; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 9px 10px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--bg);
+            color: var(--text); font-size: 0.9rem;
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--text);
+            font-weight: 800; font-size: 0.85rem; cursor: pointer;
+        }
+        .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+        .btn.gold { background: var(--gold); color: #111; border-color: transparent; }
+        .btn.green { background: var(--green); color: #052e16; border-color: transparent; }
+        .btn.block { width: 100%; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .saved-item {
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 12px; padding: 9px 10px; margin-bottom: 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .board-grid {
+            display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+        }
+        .b-cell {
+            aspect-ratio: 1; border-radius: 6px; background: var(--bg);
+            border: 1px solid var(--border); display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800; color: var(--muted);
+        }
+        .b-cell.drawn { background: var(--accent); color: #fff; border-color: var(--gold-soft); }
+        .b-cell.last { background: var(--gold); color: #111; }
+        .info-box {
+            background: rgba(245,158,11,0.12); border: 1px solid rgba(253,230,138,0.35);
+            border-radius: 10px; padding: 8px 10px; font-size: 0.78rem; color: var(--gold-soft);
+            margin-bottom: 10px;
+        }
+        .list-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 8px 10px; background: var(--surface-2);
+            border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+        .toast {
+            position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+            background: #111827; color: #fff; border: 1px solid var(--gold-soft);
+            padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+            z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+            max-width: 90vw; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+        .hidden { display: none !important; }
+        .dup-warn { background: rgba(245,158,11,0.18); border: 1px solid var(--gold); color: var(--gold-soft); padding: 7px 10px; border-radius: 8px; font-size: 0.75rem; margin-bottom: 8px; }
+        .preview-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: #000; margin-bottom: 8px; }
     </style>
 </head>
 <body>
-    <div class="app-shell">
-        <!-- HEADER SUPERIORE -->
-        <header class="top-header">
-            <div class="header-row">
-                <div class="brand-wrap">
-                    <span class="count-pill" id="countPill">0/90</span>
-                    <div class="last-strip" id="lastStrip">Pronto...</div>
-                </div>
-                <div class="header-actions">
-                    <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="Audio">🔊</button>
-                    <button type="button" class="icon-btn" id="openSoundTestBtn" aria-label="Prova suoni">🎵</button>
-                    <button type="button" class="icon-btn" id="openBoardBtn">⊞ 1-90</button>
-                    <button type="button" class="icon-btn" id="openSeriesBtn">📷 Serie</button>
-                    <button type="button" class="icon-btn danger" id="openResetBtn" aria-label="Nuova partita">↺</button>
-                </div>
+<div class="app">
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-left">
+            <button type="button" class="icon-btn" id="openDrawerBtn" aria-label="Menu">☰</button>
+            <div class="mini-brand">
+                <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="46" fill="#be123c" stroke="#fde68a" stroke-width="5"/>
+                    <polygon points="50,6 58,20 74,14 72,30 88,34 78,48 88,62 72,66 74,82 58,76 50,90 42,76 26,82 28,66 12,62 22,48 12,34 28,30 26,14 42,20" fill="#f59e0b"/>
+                    <circle cx="50" cy="50" r="24" fill="#fffaf0"/>
+                    <text x="50" y="57" text-anchor="middle" font-size="22" font-weight="900" fill="#be123c">90</text>
+                </svg>
+                <span>TomboLeo</span>
             </div>
-            <div class="prize-strip" id="prizeStrip"></div>
-        </header>
+            <span class="count-pill" id="drawnCountPill">0/90</span>
+        </div>
+        <div class="header-right">
+            <button type="button" class="icon-btn" id="openBoardBtn">⊞ 1-90</button>
+            <button type="button" class="icon-btn accent" id="openSeriesBtn">📷 Serie</button>
+        </div>
+    </header>
 
-        <!-- GRIGLIA CARTELLE (ADATTIVA, FINO A 18 CARTELLE, ORDINAMENTO DINAMICO) -->
-        <main class="cards-stage" id="cardsStage"></main>
-
-        <!-- TASTIERINO INTEGRATO IN BASSO -->
-        <footer class="keypad-dock">
-            <div class="keypad-bar">
-                <div class="num-display" id="numDisplay">Digita numero (1–90)</div>
-                <button type="button" class="kp-action ok" id="kpConfirmBtn" aria-label="Conferma">✓</button>
-                <button type="button" class="kp-action" id="kpBackspaceBtn" aria-label="Cancella">⌫</button>
-                <button type="button" class="kp-action" id="kpUndoBtn" aria-label="Annulla ultimo">↩</button>
-                <button type="button" class="kp-action" id="kpToggleBtn" aria-label="Comprimi tastierino">▾</button>
+    <!-- LAST NUMBER BAR -->
+    <div class="last-bar">
+        <div class="last-main">
+            <div class="last-num" id="lastNumBox">–</div>
+            <div class="last-info">
+                <div class="last-title" id="lastNumTitle">Pronto per giocare</div>
+                <div class="last-sub" id="lastNumSub">Tocca un numero o estrai</div>
             </div>
-            <div class="keypad-grid" id="keypadGrid">
-                <button type="button" class="btn-digit" data-digit="1">1</button>
-                <button type="button" class="btn-digit" data-digit="2">2</button>
-                <button type="button" class="btn-digit" data-digit="3">3</button>
-                <button type="button" class="btn-digit" data-digit="4">4</button>
-                <button type="button" class="btn-digit" data-digit="5">5</button>
-                <button type="button" class="btn-digit" data-digit="6">6</button>
-                <button type="button" class="btn-digit" data-digit="7">7</button>
-                <button type="button" class="btn-digit" data-digit="8">8</button>
-                <button type="button" class="btn-digit" data-digit="9">9</button>
-                <button type="button" class="btn-digit" data-digit="0">0</button>
-            </div>
-        </footer>
+        </div>
+        <div class="history-strip" id="historyStrip"></div>
     </div>
 
-    <!-- MODALE: TABELLONE 1-90 -->
-    <div class="modal-backdrop" id="boardModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <span>⊞ Tabellone 1–90</span>
-                <button type="button" class="modal-close" id="closeBoardBtn">×</button>
+    <!-- PRIZES BAR -->
+    <div class="prize-bar" id="prizeBar"></div>
+
+    <!-- CARDS AREA -->
+    <main class="cards-area" id="cardsArea">
+        <div class="cards-grid" id="cardsGrid"></div>
+    </main>
+
+    <!-- MANUAL KEYPAD -->
+    <section class="keypad" id="manualKeypad">
+        <div class="keypad-row">
+            <div class="num-display" id="numDisplay">_ _</div>
+            <button type="button" class="kp-btn undo" id="undoBtn" style="padding:0 12px;">↩</button>
+            <button type="button" class="kp-btn enter" id="enterBtn" style="padding:0 14px;">OK</button>
+        </div>
+        <div class="kp-grid" id="kpGrid">
+            <button type="button" class="kp-btn" data-d="1">1</button>
+            <button type="button" class="kp-btn" data-d="2">2</button>
+            <button type="button" class="kp-btn" data-d="3">3</button>
+            <button type="button" class="kp-btn" data-d="4">4</button>
+            <button type="button" class="kp-btn" data-d="5">5</button>
+            <button type="button" class="kp-btn" data-d="C">C</button>
+            <button type="button" class="kp-btn" data-d="6">6</button>
+            <button type="button" class="kp-btn" data-d="7">7</button>
+            <button type="button" class="kp-btn" data-d="8">8</button>
+            <button type="button" class="kp-btn" data-d="9">9</button>
+            <button type="button" class="kp-btn" data-d="0">0</button>
+            <button type="button" class="kp-btn" id="randomDrawBtn" title="Estrai casuale">🎲</button>
+        </div>
+    </section>
+
+    <!-- ONLINE BAR -->
+    <section class="online-bar" id="onlineBar">
+        <div class="online-row">
+            <div class="online-status" id="onlineStatusText">Stanza: <strong>–</strong></div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="icon-btn" id="openPlayersBtn">👥 <span id="playersCountSpan">1</span></button>
+                <button type="button" class="icon-btn gold" id="openRankBtn">🏆</button>
+                <button type="button" class="icon-btn" id="copyRoomBtn">📋</button>
             </div>
-            <div class="modal-body">
-                <div class="board-grid" id="boardGrid"></div>
+        </div>
+        <div class="online-row" id="hostControlsRow" style="display:none;">
+            <button type="button" class="btn green" id="hostStartBtn" style="flex:1;">▶ Avvia Partita</button>
+            <button type="button" class="btn primary" id="hostDrawBtn" style="flex:1; display:none;">🎲 Estrai Numero</button>
+            <button type="button" class="btn" id="hostUndoBtn" style="display:none;">↩</button>
+        </div>
+    </section>
+</div>
+
+<!-- HOME OVERLAY -->
+<div class="home-overlay" id="homeOverlay">
+    <div class="home-card">
+        <svg class="home-logo" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" fill="#be123c" stroke="#fde68a" stroke-width="5"/>
+            <polygon points="60,8 69,26 88,18 85,38 105,43 92,60 105,77 85,82 88,102 69,94 60,112 51,94 32,102 35,82 15,77 28,60 15,43 35,38 32,18 51,26" fill="#f59e0b"/>
+            <circle cx="60" cy="60" r="29" fill="#fffaf0" stroke="#9f1239" stroke-width="3"/>
+            <text x="60" y="69" text-anchor="middle" font-size="27" font-weight="900" fill="#be123c">90</text>
+        </svg>
+        <h1 class="home-title">TomboLeo</h1>
+        <p class="home-motto">Io tomboleo, tu tombolei… scegli come giocare</p>
+
+        <div class="seg-switch">
+            <button type="button" class="seg-btn active" id="homeThemeClassicBtn">🏛️ Classica</button>
+            <button type="button" class="seg-btn" id="homeThemeNapoliBtn">🌋 Napoli (Smorfia)</button>
+        </div>
+
+        <div class="home-actions">
+            <button type="button" class="home-btn primary" id="homeManualBtn">
+                <span class="hb-ico">🎲</span>
+                <span>
+                    <span class="hb-t">Partita Manuale (Offline)</span>
+                    <span class="hb-s" id="homeManualSub">Tastierino integrato · Gioca subito</span>
+                </span>
+            </button>
+            <button type="button" class="home-btn" id="homeHostBtn">
+                <span class="hb-ico">👑</span>
+                <span>
+                    <span class="hb-t">Crea Stanza Online (Host)</span>
+                    <span class="hb-s">Configura premi, Tombolino e invita gli amici</span>
+                </span>
+            </button>
+            <button type="button" class="home-btn" id="homeJoinBtn">
+                <span class="hb-ico">🚪</span>
+                <span>
+                    <span class="hb-t">Entra in Stanza Online</span>
+                    <span class="hb-s">Inserisci il tuo nome e il codice stanza</span>
+                </span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+    <div class="drawer-head">
+        <strong>☰ Menu TomboLeo</strong>
+        <button type="button" class="icon-btn" id="closeDrawerBtn">×</button>
+    </div>
+
+    <div class="drawer-section-label">Navigazione</div>
+    <button type="button" class="drawer-item" id="drawerHomeBtn"><span>⌂ Schermata Iniziale</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="drawerOnlineBtn"><span>🌐 Modalità Online</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="drawerPlayersBtn"><span>👥 Partecipanti Stanza</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="drawerRankBtn"><span>🏆 Classifica & Rendiconto</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="drawerInstallBtn"><span>📲 Installa TomboLeo</span><span>›</span></button>
+
+    <div class="drawer-section-label">Stile & Ordine Cartelle</div>
+    <button type="button" class="drawer-item" id="drawerThemeBtn"><span>🎨 Tema</span><span id="drawerThemeLabel">Classica</span></button>
+    <button type="button" class="drawer-item" id="drawerSortBtn"><span>⇅ Ordine Cartelle</span><span id="drawerSortLabel">Fisso</span></button>
+
+    <div class="drawer-section-label">Auto-Estrazione Host</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; padding:2px 0;">
+        <button type="button" class="btn" id="autoOffBtn">Off</button>
+        <button type="button" class="btn" id="auto5Btn">5s</button>
+        <button type="button" class="btn" id="auto10Btn">10s</button>
+    </div>
+
+    <div class="drawer-section-label">Utilità</div>
+    <button type="button" class="drawer-item" id="soundToggleBtn"><span>🔊 Audio & Suoni</span><span id="soundStateLabel">ON</span></button>
+    <button type="button" class="drawer-item" id="resetGameBtn"><span>↺ Azzera Numeri</span><span>›</span></button>
+    <button type="button" class="drawer-item" id="leaveRoomBtn" style="display:none; color:#fca5a5;"><span>🚪 Esci dalla Stanza</span><span>›</span></button>
+</aside>
+
+<!-- WIN BANNER -->
+<div class="win-banner" id="winBanner">
+    <div class="win-title" id="winBannerTitle">🎉 Ambo!</div>
+    <div class="win-sub" id="winBannerSub">Cartella #1</div>
+    <div class="win-actions">
+        <button type="button" class="btn" id="winCloseBtn">Chiudi</button>
+        <button type="button" class="btn gold" id="winActionBtn">✓ Rimuovi Premio</button>
+    </div>
+</div>
+
+<!-- SERIES MODAL -->
+<div class="modal-backdrop" id="seriesModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">📷 Le tue Cartelle (max 18)</div>
+            <button type="button" class="icon-btn" id="closeSeriesBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-stab="saved">📚 Salvate</button>
+                <button type="button" class="tab-btn" data-stab="gen">✨ Genera</button>
+                <button type="button" class="tab-btn" data-stab="scan">📷 Foto AI</button>
+            </div>
+
+            <!-- SAVED TAB -->
+            <div id="panelSaved">
+                <div class="info-box">Spunta una o più serie (o cartelle) per creare il tuo mazzo attivo fino a <strong>18 cartelle</strong>.</div>
+                <div id="savedList"></div>
+                <button type="button" class="btn primary block" id="applyDeckBtn">Usa Selezionate nel Mazzo</button>
+            </div>
+
+            <!-- GENERATE TAB -->
+            <div id="panelGen" class="hidden">
+                <div class="row-2">
+                    <div class="field">
+                        <label>Segno Zodiacale</label>
+                        <select id="genSign">
+                            <option>Ariete</option><option>Toro</option><option>Gemelli</option><option>Cancro</option>
+                            <option>Leone</option><option>Vergine</option><option>Bilancia</option><option>Scorpione</option>
+                            <option>Sagittario</option><option>Capricorno</option><option>Acquario</option><option>Pesci</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Colore</label>
+                        <select id="genColor">
+                            <option value="Rosso|#ef4444">🔴 Rosso</option>
+                            <option value="Blu|#3b82f6">🔵 Blu</option>
+                            <option value="Verde|#10b981">🟢 Verde</option>
+                            <option value="Giallo|#eab308">🟡 Giallo</option>
+                            <option value="Viola|#a855f7">🟣 Viola</option>
+                            <option value="Arancione|#f97316">🟠 Arancione</option>
+                            <option value="Rosa|#ec4899">🩷 Rosa</option>
+                            <option value="Azzurro|#06b6d4">🩵 Azzurro</option>
+                            <option value="Oro|#f59e0b">🥇 Oro</option>
+                            <option value="Argento|#94a3b8">🥈 Argento</option>
+                            <option value="Nero|#475569">⚫ Nero</option>
+                            <option value="Bianco|#e2e8f0">⚪ Bianco</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Giorno (1-31)</label>
+                        <input type="number" id="genDay" min="1" max="31" value="15">
+                    </div>
+                    <div class="field">
+                        <label>Iniziale / Nome</label>
+                        <input type="text" id="genInit" maxlength="12" value="L" placeholder="es. Leo">
+                    </div>
+                </div>
+                <button type="button" class="btn primary block" id="btnGenerateSeries">✨ Genera & Salva Serie da 6</button>
+                <div id="genResultBox" class="hidden" style="margin-top:10px;">
+                    <div class="info-box" id="genResultText"></div>
+                    <button type="button" class="btn green block" id="btnShareGen">🔗 Copia / Condividi Serie</button>
+                </div>
+            </div>
+
+            <!-- SCAN TAB (STEP FLOW) -->
+            <div id="panelScan" class="hidden">
+                <div id="scanStepPick">
+                    <div class="info-box">Carica una foto nitida: l'AI conta e legge da sola da <strong>1 a 18 cartelle</strong>.</div>
+                    <input type="file" id="scanFileInput" accept="image/*" style="display:none;">
+                    <button type="button" class="btn primary block" id="scanPickBtn">📷 Scegli Foto o Scatta</button>
+                </div>
+                <div id="scanStepPreview" class="hidden">
+                    <img id="scanPreviewImg" class="preview-img" alt="Anteprima foto">
+                    <div class="field">
+                        <label>Etichetta / Proprietario</label>
+                        <input type="text" id="scanOwnerInput" placeholder="es. Cartelle Mamma" maxlength="20">
+                    </div>
+                    <div class="row-2">
+                        <button type="button" class="btn" id="scanBackBtn">← Cambia</button>
+                        <button type="button" class="btn primary" id="scanAnalyzeBtn">✨ Analizza con AI</button>
+                    </div>
+                </div>
+                <div id="scanStepLoading" class="hidden" style="text-align:center; padding:24px 10px;">
+                    <div style="font-size:2rem; margin-bottom:8px;">⏳</div>
+                    <strong>Analisi AI in corso…</strong>
+                    <p style="font-size:0.78rem; color:var(--muted);">Riconoscimento automatico delle cartelle…</p>
+                </div>
+                <div id="scanStepResult" class="hidden">
+                    <div id="scanDupWarn" class="dup-warn hidden"></div>
+                    <div class="info-box" id="scanResultSummary"></div>
+                    <div class="row-2">
+                        <button type="button" class="btn" id="scanResetBtn">Nuova Foto</button>
+                        <button type="button" class="btn green" id="scanSaveBtn">✓ Salva & Aggiungi</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- MODALE: ZOOM CARTELLA -->
-    <div class="modal-backdrop" id="zoomModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <span id="zoomTitle">Cartella</span>
-                <button type="button" class="modal-close" id="closeZoomBtn">×</button>
+<!-- BOARD 1-90 MODAL -->
+<div class="modal-backdrop" id="boardModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">⊞ Tabellone 1–90</div>
+            <button type="button" class="icon-btn" id="closeBoardBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="board-grid" id="boardGrid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ONLINE MODAL -->
+<div class="modal-backdrop" id="onlineModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">🌐 Tombola Online (Firebase)</div>
+            <button type="button" class="icon-btn" id="closeOnlineBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="field">
+                <label>Il tuo Nome (salvato automaticamente)</label>
+                <input type="text" id="onlinePlayerName" placeholder="es. Marco" maxlength="18">
             </div>
-            <div class="modal-body">
-                <div class="zoom-grid" id="zoomGrid"></div>
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-otab="host">👑 Crea Stanza</button>
+                <button type="button" class="tab-btn" data-otab="join">🚪 Entra</button>
+            </div>
+            <div id="onlineHostPanel">
+                <div class="row-2">
+                    <div class="field">
+                        <label>Il tuo Ruolo</label>
+                        <select id="hostRoleSelect">
+                            <option value="both">Banco + Giocatore</option>
+                            <option value="bank">Solo Tombolone</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>€ per Cartella</label>
+                        <input type="number" id="hostCardPrice" step="0.10" min="0" value="0.50">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="field">
+                        <label>Arrotondamento</label>
+                        <select id="hostRoundSelect">
+                            <option value="0.5">€ 0,50</option>
+                            <option value="0.1">€ 0,10</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Tombolino</label>
+                        <select id="hostTombolinoSelect">
+                            <option value="1">Attivo</option>
+                            <option value="0">Disattivo</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="btn primary block" id="btnCreateRoom">🚀 Crea Stanza e Apri Lobby</button>
+            </div>
+            <div id="onlineJoinPanel" class="hidden">
+                <div class="field">
+                    <label>Codice Stanza</label>
+                    <input type="text" id="joinRoomCodeInput" placeholder="es. TOMB-4821" style="text-transform:uppercase;">
+                </div>
+                <button type="button" class="btn green block" id="btnJoinRoom">🚪 Entra in Stanza</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- MODALE: PROVA SUONI -->
-    <div class="modal-backdrop" id="soundTestModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <span>🎵 Prova Canzoncine</span>
-                <button type="button" class="modal-close" id="closeSoundTestBtn">×</button>
+<!-- PLAYERS MODAL -->
+<div class="modal-backdrop" id="playersModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">👥 Partecipanti & Reclami</div>
+            <button type="button" class="icon-btn" id="closePlayersBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="claimsSection" class="hidden">
+                <div class="drawer-section-label">Reclami da approvare</div>
+                <div id="claimsList"></div>
             </div>
-            <div class="modal-body">
-                <div class="sound-test-list">
-                    <button type="button" class="sound-test-btn" data-test-sound="suspense">
-                        <span>🥁 Suspense (-1) <span class="sound-test-desc">· Rullo di tamburi thriller</span></span>
-                        <span>▶</span>
-                    </button>
-                    <button type="button" class="sound-test-btn" data-test-sound="ambo">
-                        <span>🔔 Ambo <span class="sound-test-desc">· Motivetto leggero</span></span>
-                        <span>▶</span>
-                    </button>
-                    <button type="button" class="sound-test-btn" data-test-sound="terno">
-                        <span>🎶 Terno <span class="sound-test-desc">· Carillon allegro</span></span>
-                        <span>▶</span>
-                    </button>
-                    <button type="button" class="sound-test-btn" data-test-sound="quaterna">
-                        <span>🥳 Quaterna <span class="sound-test-desc">· Ritmo festoso</span></span>
-                        <span>▶</span>
-                    </button>
-                    <button type="button" class="sound-test-btn" data-test-sound="cinquina">
-                        <span>🎺 Cinquina <span class="sound-test-desc">· Fanfara trionfale</span></span>
-                        <span>▶</span>
-                    </button>
-                    <button type="button" class="sound-test-btn" data-test-sound="tombola">
-                        <span>🎉 Tombola! <span class="sound-test-desc">· Tarantella + Coriandoli</span></span>
-                        <span>▶</span>
-                    </button>
-                </div>
-            </div>
+            <div class="drawer-section-label">Giocatori in stanza</div>
+            <div id="playersList"></div>
         </div>
     </div>
+</div>
 
-    <!-- MODALE: CONFERMA RESET -->
-    <div class="modal-backdrop" id="resetModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <span>Nuova Partita?</span>
-                <button type="button" class="modal-close" id="closeResetBtn">×</button>
-            </div>
-            <div class="modal-body">
-                <p style="font-size:13px;line-height:1.4;">Tutti i numeri segnati e i premi spuntati verranno azzerati.</p>
-                <div class="row-btns">
-                    <button type="button" class="btn-secondary" id="cancelResetBtn">Annulla</button>
-                    <button type="button" class="btn-primary" id="confirmResetBtn">Sì, Azzera</button>
-                </div>
-            </div>
+<!-- RANK & LEDGER MODAL -->
+<div class="modal-backdrop" id="rankModal">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title">🏆 Classifica, Premi & Cassa</div>
+            <button type="button" class="icon-btn" id="closeRankBtn">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="drawer-section-label">Ripartizione Proporzionale Premi</div>
+            <div id="payoutList"></div>
+            <div class="drawer-section-label">Classifica Campioni</div>
+            <div id="rankList"></div>
+            <div class="drawer-section-label">Rendiconto Spese</div>
+            <div id="ledgerList"></div>
         </div>
     </div>
+</div>
 
-    <!-- MODALE: GESTIONE SERIE -->
-    <div class="modal-backdrop" id="seriesModal">
-        <div class="modal-card">
-            <div class="modal-header">
-                <span>📷 Le tue Cartelle</span>
-                <button type="button" class="modal-close" id="closeSeriesBtn">×</button>
-            </div>
-            <div class="tabs-row">
-                <button type="button" class="tab-btn active" id="tabScan">📷 Foto</button>
-                <button type="button" class="tab-btn" id="tabGenerate">✨ Genera</button>
-                <button type="button" class="tab-btn" id="tabSaved">📚 Salvate (<span id="savedCount">1</span>)</button>
-            </div>
-            <div class="modal-body">
-                <!-- PANNELLO 1: SCANSIONE FOTO AI LIBERA (1..18 CARTELLE) -->
-                <div id="panelScan" style="display:flex;flex-direction:column;gap:10px;">
-                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
-                    <input type="file" id="galleryInput" accept="image/*" class="hidden">
+<div class="toast" id="toast"></div>
 
-                    <!-- STEP 1: SCELTA SORGENTE -->
-                    <div id="scanStepPick" style="display:flex;flex-direction:column;gap:10px;">
-                        <div class="scan-dropzone">
-                            <div class="scan-dropzone-icon">📸</div>
-                            <div class="scan-dropzone-text">
-                                Fotografa <strong>qualsiasi numero di cartelle</strong> (fino a 18): l'AI le conta e le legge da sola.
-                            </div>
-                            <div class="row-btns" style="width:100%;">
-                                <button type="button" class="btn-primary" id="btnTakePhoto">📷 Scatta Foto</button>
-                                <button type="button" class="btn-secondary" id="btnGallery">🖼️ Galleria</button>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-secondary" id="btnPasteToggle" style="width:100%;">📋 Incolla Numeri Manualmente</button>
-                    </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCTpS1FiaB_NDLxf087RzdKUucBX6xp0vc",
+        authDomain: "tomboleo-30c12.firebaseapp.com",
+        databaseURL: "https://tomboleo-30c12-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "tomboleo-30c12",
+        storageBucket: "tomboleo-30c12.firebasestorage.app",
+        messagingSenderId: "710320608818",
+        appId: "1:710320608818:web:5c9f6558f6065e8ad70e2b"
+    };
 
-                    <!-- STEP 1B: INCOLLA NUMERI -->
-                    <div id="scanStepPaste" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="scan-step-bar">
-                            <span>📋 Incolla Numeri</span>
-                            <button type="button" class="step-back-btn" id="btnBackFromPaste">← Indietro</button>
-                        </div>
-                        <textarea id="pasteInput" rows="5" placeholder="Incolla gruppi di 15 numeri per cartella (fino a 18 cartelle) oppure una risposta JSON..."></textarea>
-                        <button type="button" class="btn-success" id="btnParsePaste">Importa Numeri</button>
-                    </div>
+    let fbDb = null;
+    try {
+        if (window.firebase) {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            fbDb = firebase.database();
+        }
+    } catch (e) {}
 
-                    <!-- STEP 2: ANTEPRIMA FOTO -->
-                    <div id="scanStepPreview" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="scan-step-bar">
-                            <span>Anteprima Foto</span>
-                            <button type="button" class="step-back-btn" id="btnRetakePhoto">← Cambia Foto</button>
-                        </div>
-                        <img id="scanPreviewImg" class="preview-img" alt="Anteprima cartelle">
-                        <button type="button" class="btn-success" id="btnAnalyzeAI">✨ Analizza con Gemini AI</button>
-                    </div>
+    const STORAGE_KEY = 'tomboleo_state_v5';
+    const SERIES_KEY = 'tomboleo_series_v5';
+    const MAX_CARDS = 18;
+    const PRIZE_META = [
+        { key: 'ambo', label: 'Ambo', count: 2, weight: 1 },
+        { key: 'terno', label: 'Terno', count: 3, weight: 2 },
+        { key: 'quaterna', label: 'Quaterna', count: 4, weight: 3 },
+        { key: 'cinquina', label: 'Cinquina', count: 5, weight: 5 },
+        { key: 'tombola', label: 'Tombola', count: 15, weight: 9 },
+        { key: 'tombolino', label: 'Tombolino', count: 15, weight: 2 }
+    ];
 
-                    <!-- STEP 3: ANALISI IN CORSO -->
-                    <div id="scanStepLoading" class="hidden" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 12px;">
-                        <div class="spinner"></div>
-                        <div style="font-size:13px;font-weight:700;">Analisi cartelle in corso...</div>
-                        <div style="font-size:11px;color:var(--text-dark-muted);text-align:center;">Gemini sta contando e leggendo automaticamente le cartelle nella foto.</div>
-                    </div>
+    const SMORFIA = {
+        1:['🇮🇹',"L'Italia"],2:['👧',"'A piccerella"],3:['🐱',"'A jatta"],4:['🐷',"'O puorco"],5:['✋',"'A mano"],
+        6:['🌸',"Chella ca guarda"],7:['🏺',"'O vaso"],8:['🙏',"'A Maronna"],9:['👶',"'A figliata"],10:['🫘',"'E fasule"],
+        11:['🐭',"'E suricille"],12:['🪖',"'O surdato"],13:['✝️',"Sant'Antonio"],14:['🍷',"'O 'mbriaco"],15:['👦',"'O guaglione"],
+        16:['🍑',"'O culo"],17:['😱',"'A disgrazia"],18:['🩸',"'O sango"],19:['😂',"'A resata"],20:['🎉',"'A festa"],
+        21:['👩',"'A femmena annura"],22:['🤪',"'O pazzo"],23:['🤡',"'O scemo"],24:['👮',"'E gguardie"],25:['🎄',"Natale"],
+        26:['👸',"Nanninella"],27:['🚽',"'O cantero"],28:['🍒',"'E zzizze"],29:['👨',"'O pate d''e criature"],30:['⚽',"'E palle d''o tenente"],
+        31:['🏠',"'O padrone 'e casa"],32:['🪱',"'O capitone"],33:['🎂',"L'anne 'e Cristo"],34:['🗣️',"'A capa"],35:['🐦',"L'auciello"],
+        36:['🪇',"'E castagnelle"],37:['🧔',"'O monaco"],38:['🪵',"'E mazzate"],39:['🪢',"'A funa 'nganna"],40:['😫',"'A paposcia"],
+        41:['🔪',"'O curtiello"],42:['☕',"'O ccafè"],43:['🪟',"Onna pereta fore ô barcone"],44:['⛓️',"'E ccancelle"],45:['🍾',"'O vino buono"],
+        46:['💵',"'E denare"],47:['⚰️',"'O muorto"],48:['💀',"'O muorto che pparla"],49:['🥩',"'O piezz' 'e carne"],50:['🍞',"'O ppane"],
+        51:['🌿',"'O ciardino"],52:['🤱',"'A mamma"],53:['👴',"'O viecchio"],54:['🎩',"'O cappiello"],55:['🎶',"'A museca"],
+        56:['🤕',"'A caruta"],57:['🐫',"'O scartellato"],58:['🎁',"'O paccotto"],59:['💈',"'E pile"],60:['😭',"'O lamiento"],
+        61:['🔫',"'O cacciatore"],62:['👻',"'O muorto acciso"],63:['👰',"'A sposa"],64:['🧥',"'A sciammerìa"],65:['😢',"'O chianto"],
+        66:['👯',"'E ddoie zetelle"],67:['🐙',"'O totano int''a chitarra"],68:['🥣',"'A zuppa cotta"],69:['🔄',"Sott'e 'ncoppa"],70:['🏛️',"'O palazzo"],
+        71:['💩',"L'ommo 'e merda"],72:['😲',"'A maraviglia"],73:['🏥',"'O spitale"],74:['🕳️',"'A rotta"],75:['🎭',"Pulecenella"],
+        76:['⛲',"'A funtana"],77:['😈',"'E riavulille"],78:['💃',"'A bella figliola"],79:['🦹',"'O mariuolo"],80:['👄',"'A vocca"],
+        81:['💐',"'E sciure"],82:['🍽️',"'A tavula 'mbandita"],83:['⛈️',"'O maletiempo"],84:['⛪',"'A cchiesa"],85:['🔥',"L'aneme d''o priatorio"],
+        86:['🏪',"'A puteca"],87:['🦟',"'E perucchie"],88:['🧀',"'E casecavalle"],89:['👵',"'A vecchia"],90:['😨',"'A paura"]
+    };
 
-                    <!-- STEP 4: RISULTATO E CONTROLLO -->
-                    <div id="scanStepResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="scan-step-bar">
-                            <span id="scanResultTitle">Cartelle Riconosciute</span>
-                            <button type="button" class="step-back-btn" id="btnBackFromResult">← Nuova Foto</button>
-                        </div>
-                        <div id="scanWarningBox" class="status-box info hidden"></div>
-                        <div class="mini-cards-preview" id="scanMiniPreview"></div>
-                        <div class="field">
-                            <label for="scanSeriesName">Etichetta proprietario / nome</label>
-                            <input type="text" id="scanSeriesName" placeholder="es. Serie Mamma o Spaiata Marco">
-                        </div>
-                        <div class="row-btns">
-                            <button type="button" class="btn-secondary" id="btnAddScanToDeck">➕ Aggiungi al Mazzo</button>
-                            <button type="button" class="btn-success" id="btnSaveScanSeries">✅ Usa solo questa</button>
-                        </div>
-                    </div>
+    const state = {
+        drawn: [],
+        wonPrizes: [],
+        tombolaWinnerCard: null,
+        inputBuf: '',
+        theme: 'classic',
+        sortMode: 'fixed',
+        soundEnabled: true,
+        selectedSeriesIds: []
+    };
 
-                    <!-- BOX ERRORE COMPATTO -->
-                    <div id="scanStatus" class="status-box error hidden"></div>
-                </div>
+    let savedSeries = [];
+    let activeDeck = [];
+    let deferredInstallPrompt = null;
+    let lastGenerated = null;
+    let scanTempBase64 = null;
+    let scanTempMime = 'image/jpeg';
+    let scanParsedCards = null;
+    let deleteConfirmId = null;
+    let hostAutoTimer = null;
+    let currentWinCtx = null;
 
-                <!-- PANNELLO 2: GENERATORE DETERMINISTICO -->
-                <div id="panelGenerate" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                    <div class="form-grid">
-                        <div class="field">
-                            <label for="genSegno">Segno Zodiacale</label>
-                            <select id="genSegno">
-                                <option>Ariete</option><option>Toro</option><option>Gemelli</option>
-                                <option>Cancro</option><option>Leone</option><option>Vergine</option>
-                                <option selected>Bilancia</option><option>Scorpione</option><option>Sagittario</option>
-                                <option>Capricorno</option><option>Acquario</option><option>Pesci</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="genColore">Colore</label>
-                            <select id="genColore">
-                                <option value="Rosso">🔴 Rosso</option>
-                                <option value="Blu" selected>🔵 Blu</option>
-                                <option value="Verde">🟢 Verde</option>
-                                <option value="Giallo">🟡 Giallo</option>
-                                <option value="Viola">🟣 Viola</option>
-                                <option value="Arancione">🟠 Arancione</option>
-                                <option value="Rosa">🩷 Rosa</option>
-                                <option value="Azzurro">🩵 Azzurro</option>
-                                <option value="Nero">⚫ Nero</option>
-                                <option value="Bianco">⚪ Bianco</option>
-                                <option value="Oro">🥇 Oro</option>
-                                <option value="Argento">🥈 Argento</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label for="genGiorno">Giorno (1–31)</label>
-                            <input type="number" id="genGiorno" min="1" max="31" value="14">
-                        </div>
-                        <div class="field">
-                            <label for="genIniziale">Iniziale Nome</label>
-                            <input type="text" id="genIniziale" maxlength="1" value="G" placeholder="es. M">
-                        </div>
-                    </div>
-                    <button type="button" class="btn-primary" id="btnRunGenerator">✨ Genera le 6 Cartelle</button>
-                    <div id="genResultBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                        <div class="status-box info" id="genMeta"></div>
-                        <div class="mini-cards-preview" id="genMiniPreview"></div>
-                        <div class="row-btns">
-                            <button type="button" class="btn-secondary" id="btnShareGen">🔗 Condividi</button>
-                            <button type="button" class="btn-secondary" id="btnAddGenToDeck">➕ Al Mazzo</button>
-                        </div>
-                        <button type="button" class="btn-success" id="btnSaveGenSeries">✅ Usa solo questa Serie</button>
-                    </div>
-                </div>
+    const online = {
+        active: false,
+        roomCode: null,
+        roomRef: null,
+        playerId: 'p_' + Math.random().toString(36).slice(2, 9),
+        playerName: 'Giocatore',
+        isHost: false,
+        role: 'player',
+        data: null
+    };
 
-                <!-- PANNELLO 3: SERIE SALVATE & MAZZO ATTIVO (MAX 18 CARTELLE) -->
-                <div id="panelSaved" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-                    <div class="deck-summary">
-                        <span id="deckSummaryText">1 gruppo attivo · 6/18 cartelle</span>
-                        <span style="font-size:10px;color:var(--text-dark-muted);">Spunta per combinare</span>
-                    </div>
-                    <div id="savedList" style="display:flex;flex-direction:column;gap:6px;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+    function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
 
-    <!-- FEEDBACK VISIVO -->
-    <div id="toast" class="toast hidden"></div>
-    <div id="winBanner" class="win-banner hidden"></div>
-    <canvas id="confettiCanvas"></canvas>
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
 
-    <script>
-        /* =========================================================
-           COSTANTI E LIMITE TECNICO (18 CARTELLE)
-           ========================================================= */
-        const MAX_CARDS_LIMIT = 18;
-
-        const DEFAULT_CARDS = [
-            { id: 1, rows: [[11, 30, 54, 72, 83], [2, 28, 46, 63, 76], [13, 34, 56, 68, 87]] },
-            { id: 2, rows: [[4, 20, 45, 53, 70], [12, 39, 57, 74, 81], [9, 27, 49, 61, 88]] },
-            { id: 3, rows: [[6, 22, 43, 60, 71], [15, 31, 52, 77, 84], [18, 29, 47, 65, 86]] },
-            { id: 4, rows: [[16, 35, 42, 66, 89], [1, 19, 38, 50, 73], [3, 24, 44, 59, 75]] },
-            { id: 5, rows: [[10, 21, 41, 62, 85], [7, 25, 33, 55, 79], [14, 36, 58, 67, 90]] },
-            { id: 6, rows: [[5, 23, 32, 51, 78], [8, 26, 40, 64, 80], [17, 37, 48, 69, 82]] }
-        ];
-
-        const OWNER_PALETTE = ['#be123c', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2'];
-
-        const PRIZES = [
-            { key: 'ambo', label: 'Ambo', needRow: 2 },
-            { key: 'terno', label: 'Terno', needRow: 3 },
-            { key: 'quaterna', label: 'Quaterna', needRow: 4 },
-            { key: 'cinquina', label: 'Cinquina', needRow: 5 },
-            { key: 'tombola', label: 'Tombola', needTotal: 15 }
-        ];
-
-        const STORAGE_KEY = 'tombola_napoletana_v4_state';
-        const SERIES_KEY = 'tombola_napoletana_v4_series';
-
-        let savedSeries = [];
-        let activeSeriesIds = ['default'];
-        let activeCards = [];
-        let NUMBER_MAP = {};
-
-        let state = {
-            markedOrder: [],
-            claimedPrizes: {},
-            soundEnabled: true
+    function seededRandom(seedStr) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedStr.length; i++) {
+            h ^= seedStr.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return function() {
+            h += 0x6D2B79F5;
+            let t = Math.imul(h ^ (h >>> 15), 1 | h);
+            t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
+    }
 
-        let digitBuffer = '';
-        let keypadCollapsed = false;
-        let currentScanBase64 = '';
-        let currentScanMime = 'image/jpeg';
-        let pendingScanCards = null;
-        let pendingGenResult = null;
-        let toastTimer = null;
-        let winTimer = null;
-
-        /* =========================================================
-           UTILITY BASE
-           ========================================================= */
-        function getDecadeCol(num) {
-            if (num === 90) return 8;
-            return Math.floor(num / 10);
+    function generateSixCardSeries(seedStr) {
+        const rng = seededRandom(seedStr);
+        const pool = Array.from({ length: 90 }, (_, i) => i + 1);
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
         }
-
-        function rebuildActiveDeck() {
-            activeCards = [];
-            NUMBER_MAP = {};
-            const selected = savedSeries.filter(s => activeSeriesIds.includes(s.id));
-            const groups = selected.length ? selected : [savedSeries[0]];
-            activeSeriesIds = groups.map(g => g.id);
-
-            let globalIdx = 0;
-            groups.forEach((group, gIdx) => {
-                const color = group.color || OWNER_PALETTE[gIdx % OWNER_PALETTE.length];
-                const shortOwner = group.name.length > 14 ? group.name.slice(0, 13) + '…' : group.name;
-                group.cards.forEach((card, cIdx) => {
-                    if (activeCards.length >= MAX_CARDS_LIMIT) return;
-                    const uid = `${group.id}__${cIdx}`;
-                    const originalNumber = card.id || (cIdx + 1);
-                    const label = groups.length > 1
-                        ? `${shortOwner} #${originalNumber}`
-                        : `Cartella ${originalNumber}`;
-                    const entry = {
-                        uid,
-                        originalIndex: globalIdx++,
-                        originalNumber,
-                        label,
-                        ownerColor: color,
-                        rows: card.rows
-                    };
-                    activeCards.push(entry);
-                    entry.rows.forEach((row, rIdx) => {
-                        row.forEach(n => {
-                            if (n >= 1 && n <= 90) {
-                                if (!NUMBER_MAP[n]) NUMBER_MAP[n] = [];
-                                NUMBER_MAP[n].push({ uid, label, rowIndex: rIdx });
-                            }
-                        });
-                    });
-                });
-            });
+        const cards = [];
+        for (let c = 0; c < 6; c++) {
+            const slice = pool.slice(c * 15, c * 15 + 15).sort((a, b) => a - b);
+            const rows = [
+                slice.slice(0, 5).sort((a, b) => a - b),
+                slice.slice(5, 10).sort((a, b) => a - b),
+                slice.slice(10, 15).sort((a, b) => a - b)
+            ];
+            cards.push({ id: c + 1, rows });
         }
+        return cards;
+    }
 
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
-        }
+    function createDefaultSeries() {
+        return {
+            id: 'default_leo',
+            name: 'Serie TomboLeo',
+            color: '#f59e0b',
+            seed: 'Leone|Oro|15|L',
+            cards: generateSixCardSeries('Leone|Oro|15|L')
+        };
+    }
 
-        function setDisplay(text, isHit = false, isActive = false) {
-            const el = document.getElementById('numDisplay');
-            if (!el) return;
-            el.textContent = text;
-            el.classList.toggle('hit', isHit);
-            el.classList.toggle('active', isActive);
-        }
+    function saveStorage() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(SERIES_KEY, JSON.stringify(savedSeries));
+        } catch (e) {}
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    ...state,
-                    activeSeriesIds
-                }));
-            } catch (e) {}
-        }
-
-        function saveSeriesList() {
-            try {
-                localStorage.setItem(SERIES_KEY, JSON.stringify(savedSeries));
-            } catch (e) {}
-        }
-
-        function loadAllData() {
-            try {
-                const rawSeries = localStorage.getItem(SERIES_KEY);
-                savedSeries = rawSeries ? JSON.parse(rawSeries) : [];
-            } catch (e) {
-                savedSeries = [];
-            }
-            if (!savedSeries.some(s => s.id === 'default')) {
-                savedSeries.unshift({ id: 'default', name: 'Originale', color: '#be123c', cards: DEFAULT_CARDS });
-            }
-
-            try {
-                const rawState = localStorage.getItem(STORAGE_KEY);
-                if (rawState) {
-                    const parsed = JSON.parse(rawState);
-                    state.markedOrder = Array.isArray(parsed.markedOrder) ? parsed.markedOrder : [];
-                    state.claimedPrizes = parsed.claimedPrizes || {};
-                    state.soundEnabled = parsed.soundEnabled !== false;
-                    if (Array.isArray(parsed.activeSeriesIds) && parsed.activeSeriesIds.length) {
-                        activeSeriesIds = parsed.activeSeriesIds;
-                    } else if (parsed.activeSeriesId) {
-                        activeSeriesIds = [parsed.activeSeriesId];
-                    }
-                }
-            } catch (e) {}
-
-            rebuildActiveDeck();
-        }
-
-        /* =========================================================
-           CONTROLLO DUPLICATI
-           ========================================================= */
-        function findDuplicateNumbers(cards) {
-            const counts = {};
-            cards.forEach(card => {
-                card.rows.forEach(row => {
-                    row.forEach(n => {
-                        if (n >= 1 && n <= 90) counts[n] = (counts[n] || 0) + 1;
-                    });
-                });
-            });
-            return new Set(Object.keys(counts).filter(k => counts[k] > 1).map(Number));
-        }
-
-        /* =========================================================
-           MOTORE AUDIO WEB AUDIO API (Solo vincite + Suspense -1)
-           ========================================================= */
-        const TombolaAudio = (() => {
-            let ctx = null;
-            const N = {
-                D3: 146.83, G3: 196.00, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-                C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-                C6: 1046.50, E6: 1318.51, G6: 1567.98
-            };
-
-            function ensureCtx() {
-                if (!ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return null;
-                    ctx = new AudioCtx();
-                }
-                if (ctx.state === 'suspended') ctx.resume();
-                return ctx;
-            }
-
-            function unlock() { ensureCtx(); }
-
-            function playTone(freq, startOffset, duration, opts = {}) {
-                const c = ensureCtx();
-                if (!c) return;
-                const { type = 'triangle', gain = 0.14, attack = 0.015, release = 0.08, filterFreq = 0 } = opts;
-                const t0 = c.currentTime + startOffset;
-                const osc = c.createOscillator();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, t0);
-
-                const g = c.createGain();
-                g.gain.setValueAtTime(0.0001, t0);
-                g.gain.linearRampToValueAtTime(gain, t0 + attack);
-                g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration + release);
-
-                if (filterFreq > 0) {
-                    const f = c.createBiquadFilter();
-                    f.type = 'lowpass';
-                    f.frequency.setValueAtTime(filterFreq, t0);
-                    osc.connect(f);
-                    f.connect(g);
-                } else {
-                    osc.connect(g);
-                }
-                g.connect(c.destination);
-                osc.start(t0);
-                osc.stop(t0 + duration + release + 0.02);
-            }
-
-            function playAmbo() { [N.C5, N.E5, N.G5].forEach((f, i) => playTone(f, i * 0.11, 0.18, { type: 'triangle', gain: 0.12 })); }
-            function playTerno() {
-                [N.C5, N.E5, N.G5, N.E5, N.C6].forEach((f, i) => playTone(f, i * 0.1, 0.2, { type: 'triangle', gain: 0.13 }));
-                [N.C4, N.G4].forEach((f, i) => playTone(f, i * 0.2, 0.3, { type: 'sine', gain: 0.08 }));
-            }
-            function playQuaterna() {
-                [N.C5, N.D5, N.E5, N.G5, N.E5, N.G5, N.C6].forEach((f, i) => playTone(f, i * 0.095, 0.2, { type: 'triangle', gain: 0.14 }));
-                [N.C4, N.G3, N.C4].forEach((f, i) => playTone(f, i * 0.22, 0.26, { type: 'sine', gain: 0.1 }));
-            }
-            function playCinquina() {
-                [N.G4, N.C5, N.E5, N.G5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => playTone(f, i * 0.09, 0.26, { type: 'sawtooth', gain: 0.07, filterFreq: 2200 }));
-                [N.C4, N.E4, N.G4, N.C5].forEach((f) => playTone(f, 0.65, 0.55, { type: 'triangle', gain: 0.08 }));
-            }
-            function playTombola() {
-                const tarantella = [N.E5, N.G5, N.A5, N.G5, N.E5, N.D5, N.C5, N.D5, N.E5, N.G5, N.C6];
-                tarantella.forEach((f, i) => playTone(f, i * 0.085, 0.18, { type: 'triangle', gain: 0.14 }));
-                const t0 = tarantella.length * 0.085;
-                [N.C5, N.E5, N.G5, N.C6].forEach((f) => playTone(f, t0, 0.65, { type: 'triangle', gain: 0.12 }));
-                [N.E6, N.G6, N.C6, N.E6, N.G6].forEach((f, idx) => playTone(f, t0 + 0.72 + idx * 0.11, 0.32, { type: 'sine', gain: 0.075, attack: 0.01, release: 0.16 }));
-            }
-            function playSuspense() {
-                const c = ensureCtx();
-                if (!c) return;
-                const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 1.15), c.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-                const now = c.currentTime;
-                for (let i = 0; i < 14; i++) {
-                    const p = i / 13;
-                    const t = now + Math.pow(p, 1.35) * 0.92;
-                    const src = c.createBufferSource();
-                    src.buffer = buffer;
-                    const f = c.createBiquadFilter();
-                    f.type = 'bandpass';
-                    f.frequency.setValueAtTime(1100 + p * 900, t);
-                    f.Q.setValueAtTime(1.8, t);
-                    const g = c.createGain();
-                    g.gain.setValueAtTime(0.04 + p * 0.12, t);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-                    src.connect(f); f.connect(g); g.connect(c.destination);
-                    src.start(t); src.stop(t + 0.07);
-                }
-                playTone(N.D3, 0.05, 0.45, { type: 'triangle', gain: 0.11, attack: 0.08, release: 0.12, filterFreq: 550 });
-                playTone(N.D3 * 1.0595, 0.48, 0.55, { type: 'triangle', gain: 0.13, attack: 0.08, release: 0.18, filterFreq: 650 });
-            }
-
-            function playWin(prizeKey, forcePlay = false) {
-                if (!state.soundEnabled && !forcePlay) return;
-                if (prizeKey === 'suspense') playSuspense();
-                else if (prizeKey === 'ambo') playAmbo();
-                else if (prizeKey === 'terno') playTerno();
-                else if (prizeKey === 'quaterna') playQuaterna();
-                else if (prizeKey === 'cinquina') playCinquina();
-                else if (prizeKey === 'tombola') playTombola();
-            }
-
-            return { unlock, playWin };
-        })();
-
-        function launchConfetti() {
-            const canvas = document.getElementById('confettiCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const colors = ['#fde047', '#f59e0b', '#dc2626', '#22c55e', '#3b82f6', '#ffffff'];
-            const pieces = Array.from({ length: 90 }, () => ({
-                x: Math.random() * canvas.width, y: -20 - Math.random() * 150,
-                w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
-                c: colors[Math.floor(Math.random() * colors.length)],
-                vy: 2.5 + Math.random() * 4, vx: -2 + Math.random() * 4, rot: Math.random() * Math.PI
-            }));
-            let frame = 0;
-            function step() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                pieces.forEach(p => {
-                    p.x += p.vx; p.y += p.vy; p.rot += 0.1;
-                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-                    ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
-                });
-                if (++frame < 160) requestAnimationFrame(step);
-                else ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
-            requestAnimationFrame(step);
-        }
-
-        /* =========================================================
-           GENERATORE DETERMINISTICO (FNV-1a + Mulberry32)
-           ========================================================= */
-        function hashStringToSeed(str) {
-            let hash = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                hash ^= str.charCodeAt(i);
-                hash = Math.imul(hash, 16777619);
-            }
-            return hash >>> 0;
-        }
-
-        function createSeededRNG(seed) {
-            let a = seed >>> 0;
-            return function () {
-                a |= 0; a = (a + 0x6d2b79f5) | 0;
-                let t = Math.imul(a ^ (a >>> 15), 1 | a);
-                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-            };
-        }
-
-        function shuffle(array, rng) {
-            const arr = [...array];
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(rng() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
-        function generaSerieTombola({ segno, colore, giorno, iniziale }) {
-            const chiave = [
-                String(segno).trim().toLowerCase(),
-                String(colore).trim().toLowerCase(),
-                String(giorno).trim(),
-                String(iniziale).trim().toLowerCase().charAt(0)
-            ].join('|');
-            const seed = hashStringToSeed(chiave);
-            const rng = createSeededRNG(seed);
-            const colTotals = [9, 10, 10, 10, 10, 10, 10, 10, 11];
-            const counts = Array.from({ length: 6 }, () => Array(9).fill(1));
-            let cardIdx = 0;
-            for (let c = 0; c < 9; c++) {
-                for (let k = 0; k < colTotals[c] - 6; k++) {
-                    counts[cardIdx % 6][c]++;
-                    cardIdx++;
-                }
-            }
-            for (let step = 0; step < 300; step++) {
-                const k1 = Math.floor(rng() * 6), k2 = Math.floor(rng() * 6);
-                const c1 = Math.floor(rng() * 9), c2 = Math.floor(rng() * 9);
-                if (k1 === k2 || c1 === c2) continue;
-                if (counts[k1][c1] < 3 && counts[k2][c2] < 3 && counts[k1][c2] > 1 && counts[k2][c1] > 1) {
-                    counts[k1][c1]++; counts[k2][c2]++; counts[k1][c2]--; counts[k2][c1]--;
-                }
-            }
-            const masks = counts.map(cardCounts => {
-                const mask = Array.from({ length: 3 }, () => Array(9).fill(false));
-                const rowFill = [0, 0, 0];
-                const colsOrder = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).sort((a, b) => cardCounts[b] - cardCounts[a]);
-                for (const c of colsOrder) {
-                    const rowsOrder = shuffle([0, 1, 2], rng).sort((r1, r2) => rowFill[r1] - rowFill[r2]);
-                    for (let i = 0; i < cardCounts[c]; i++) { mask[rowsOrder[i]][c] = true; rowFill[rowsOrder[i]]++; }
-                }
-                return mask;
-            });
-            const pools = colTotals.map((total, c) => shuffle(Array.from({ length: total }, (_, i) => (c === 0 ? 1 : c * 10) + i), rng));
-            const serie = Array.from({ length: 6 }, () => Array.from({ length: 3 }, () => Array(9).fill(null)));
-            for (let c = 0; c < 9; c++) {
-                let cursor = 0;
-                for (let k = 0; k < 6; k++) {
-                    const n = counts[k][c];
-                    const slice = pools[c].slice(cursor, cursor + n).sort((a, b) => a - b);
-                    cursor += n;
-                    let sIdx = 0;
-                    for (let r = 0; r < 3; r++) if (masks[k][r][c]) serie[k][r][c] = slice[sIdx++];
-                }
-            }
-            return { chiave, seed, serie };
-        }
-
-        /* =========================================================
-           RENDERING CARTELLE E ORDINAMENTO DINAMICO
-           ========================================================= */
-        function buildCardsDOM() {
-            const stage = document.getElementById('cardsStage');
-            stage.innerHTML = '';
-            stage.classList.toggle('scrollable', activeCards.length > 6);
-
-            activeCards.forEach(card => {
-                const cardEl = document.createElement('section');
-                cardEl.className = 'tombola-card';
-                cardEl.id = `card-${card.uid}`;
-
-                const header = document.createElement('div');
-                header.className = 'card-header';
-                header.innerHTML = `
-                    <span class="card-title-wrap">
-                        <span class="card-owner-dot" style="background:${card.ownerColor};"></span>
-                        <span>${card.label}</span>
-                    </span>
-                    <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                        <span class="card-badge" id="badge-${card.uid}"></span>
-                        <button type="button" class="zoom-btn" data-zoom="${card.uid}" aria-label="Ingrandisci">🔍</button>
-                    </div>
-                `;
-                header.querySelector('.zoom-btn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    openZoomCard(card.uid);
-                });
-
-                const grid = document.createElement('div');
-                grid.className = 'card-grid';
-
-                card.rows.forEach((row, rowIndex) => {
-                    const rowCols = new Array(9).fill(null);
-                    row.forEach(num => { if (num >= 1 && num <= 90) rowCols[getDecadeCol(num)] = num; });
-                    rowCols.forEach(num => {
-                        const cell = document.createElement('div');
-                        if (num === null) {
-                            cell.className = 'cell empty';
-                        } else {
-                            cell.className = 'cell num';
-                            cell.dataset.num = num;
-                            cell.dataset.row = rowIndex;
-                            cell.textContent = num;
-                            cell.addEventListener('click', () => toggleNumber(num, false));
-                        }
-                        grid.appendChild(cell);
-                    });
-                });
-
-                cardEl.appendChild(header);
-                cardEl.appendChild(grid);
-                stage.appendChild(cardEl);
-            });
-        }
-
-        function buildPrizeStrip() {
-            const strip = document.getElementById('prizeStrip');
-            strip.innerHTML = '';
-            PRIZES.forEach(p => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'prize-chip' + (state.claimedPrizes[p.key] ? ' claimed' : '');
-                btn.textContent = p.label;
-                btn.addEventListener('click', () => {
-                    state.claimedPrizes[p.key] = !state.claimedPrizes[p.key];
-                    saveState();
-                    updateUI();
-                });
-                strip.appendChild(btn);
-            });
-        }
-
-        function getNextActivePrize() {
-            return PRIZES.find(p => !state.claimedPrizes[p.key]) || null;
-        }
-
-        function updateUI() {
-            const markedSet = new Set(state.markedOrder);
-            const latestNum = state.markedOrder.length ? state.markedOrder[state.markedOrder.length - 1] : null;
-
-            document.getElementById('countPill').textContent = `${state.markedOrder.length}/90`;
-            document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
-
-            const lastStrip = document.getElementById('lastStrip');
-            if (!state.markedOrder.length) {
-                lastStrip.textContent = 'Pronto...';
+    function loadStorage() {
+        try {
+            const s = JSON.parse(localStorage.getItem(SERIES_KEY) || 'null');
+            savedSeries = Array.isArray(s) && s.length ? s : [createDefaultSeries()];
+            const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (st) {
+                state.drawn = Array.isArray(st.drawn) ? st.drawn : [];
+                state.wonPrizes = Array.isArray(st.wonPrizes) ? st.wonPrizes : [];
+                state.tombolaWinnerCard = st.tombolaWinnerCard || null;
+                state.theme = st.theme === 'napoli' ? 'napoli' : 'classic';
+                state.sortMode = st.sortMode === 'hot' ? 'hot' : 'fixed';
+                state.soundEnabled = st.soundEnabled !== false;
+                state.selectedSeriesIds = Array.isArray(st.selectedSeriesIds) && st.selectedSeriesIds.length
+                    ? st.selectedSeriesIds
+                    : [savedSeries[0].id];
             } else {
-                const recent = state.markedOrder.slice(-5).reverse();
-                lastStrip.innerHTML = recent.map((n, i) => `<span class="last-ball ${i === 0 ? 'latest' : ''}">${n}</span>`).join('');
+                state.selectedSeriesIds = [savedSeries[0].id];
             }
+        } catch (e) {
+            savedSeries = [createDefaultSeries()];
+            state.selectedSeriesIds = [savedSeries[0].id];
+        }
+        applyTheme(state.theme, true);
+        applySortMode(state.sortMode, true);
+        rebuildActiveDeck();
+        updateUI();
+    }
 
-            buildPrizeStrip();
-
-            const nextPrize = getNextActivePrize();
-            const scoredCards = [];
-
-            activeCards.forEach(card => {
-                const cardEl = document.getElementById(`card-${card.uid}`);
-                if (!cardEl) return;
-
-                let hasLatest = false;
-                let totalMarked = 0;
-                let maxRowMarked = 0;
-                const hotRows = [false, false, false];
-
-                card.rows.forEach((row, rIdx) => {
-                    let rowCount = 0;
-                    row.forEach(n => {
-                        if (markedSet.has(n)) { rowCount++; totalMarked++; }
-                    });
-                    if (rowCount > maxRowMarked) maxRowMarked = rowCount;
-                    if (nextPrize && nextPrize.needRow && rowCount === nextPrize.needRow - 1) hotRows[rIdx] = true;
+    function rebuildActiveDeck() {
+        activeDeck = [];
+        let idx = 1;
+        for (const sid of state.selectedSeriesIds) {
+            const ser = savedSeries.find(x => x.id === sid);
+            if (!ser) continue;
+            for (const c of ser.cards) {
+                if (activeDeck.length >= MAX_CARDS) break;
+                activeDeck.push({
+                    uid: `${ser.id}_${c.id}_${idx}`,
+                    origIdx: idx,
+                    owner: ser.name,
+                    color: ser.color || '#f59e0b',
+                    rows: c.rows
                 });
-
-                const isNearTombola = !!(nextPrize && nextPrize.needTotal && totalMarked === nextPrize.needTotal - 1);
-                cardEl.querySelectorAll('.cell.num').forEach(cell => {
-                    const n = parseInt(cell.dataset.num, 10);
-                    const rIdx = parseInt(cell.dataset.row, 10);
-                    const isMarked = markedSet.has(n);
-                    const isLatest = n === latestNum;
-                    if (isLatest) hasLatest = true;
-                    cell.classList.toggle('marked', isMarked);
-                    cell.classList.toggle('latest', isLatest);
-                    cell.classList.toggle('hot-row', isNearTombola || hotRows[rIdx]);
-                });
-                cardEl.classList.toggle('has-latest', hasLatest);
-
-                const badgeEl = document.getElementById(`badge-${card.uid}`);
-                let badgeText = '';
-                let isNear = false;
-                let score = 0;
-
-                if (totalMarked === 15) {
-                    badgeText = 'TOMBOLA';
-                    score = 1000;
-                } else if (nextPrize) {
-                    if (nextPrize.needTotal && totalMarked === nextPrize.needTotal - 1) {
-                        badgeText = '-1 TOMB';
-                        isNear = true;
-                        score = 800;
-                    } else if (nextPrize.needRow && maxRowMarked === nextPrize.needRow - 1) {
-                        badgeText = `-1 ${nextPrize.label.slice(0, 4).toUpperCase()}`;
-                        isNear = true;
-                        score = 500 + totalMarked * 5;
-                    } else if (nextPrize.needRow && maxRowMarked >= nextPrize.needRow) {
-                        badgeText = nextPrize.label.toUpperCase();
-                        score = 700 + totalMarked * 5;
-                    } else if (maxRowMarked >= 2) {
-                        badgeText = `${maxRowMarked}/5`;
-                        score = maxRowMarked * 25 + totalMarked * 4;
-                    } else {
-                        score = maxRowMarked * 20 + totalMarked * 4;
-                    }
-                } else {
-                    score = maxRowMarked * 20 + totalMarked * 4;
-                }
-
-                if (badgeEl) {
-                    badgeEl.textContent = badgeText;
-                    badgeEl.classList.toggle('near', isNear);
-                }
-
-                scoredCards.push({ cardEl, score, originalIndex: card.originalIndex });
-            });
-
-            // Sposta via via le cartelle più vincenti verso l'alto preservando l'etichetta e l'indice iniziale
-            scoredCards.sort((a, b) => {
-                if (b.score !== a.score) return b.score - a.score;
-                return a.originalIndex - b.originalIndex;
-            });
-            scoredCards.forEach((item, visualIdx) => {
-                item.cardEl.style.order = String(visualIdx);
-            });
-
-            if (document.getElementById('boardModal').classList.contains('open')) {
-                renderBoardGrid();
+                idx++;
             }
         }
+        if (!activeDeck.length && savedSeries.length) {
+            state.selectedSeriesIds = [savedSeries[0].id];
+            savedSeries[0].cards.slice(0, MAX_CARDS).forEach((c, i) => {
+                activeDeck.push({ uid: `fb_${i}`, origIdx: i + 1, owner: savedSeries[0].name, color: savedSeries[0].color || '#f59e0b', rows: c.rows });
+            });
+        }
+    }
 
-        function showWinBanner(title, subtitle, prizeKey, prizeLabel) {
-            const el = document.getElementById('winBanner');
-            el.innerHTML = `
-                <div>${title}</div>
-                <small>${subtitle}</small>
-                <div class="win-banner-actions">
-                    <button type="button" class="win-action-btn" id="winCloseBtn">Chiudi</button>
-                    <button type="button" class="win-action-btn remove" id="winRemovePrizeBtn">✓ Rimuovi ${prizeLabel}</button>
+    function applyTheme(t, skipSave) {
+        state.theme = t === 'napoli' ? 'napoli' : 'classic';
+        document.body.classList.toggle('theme-napoli', state.theme === 'napoli');
+        document.getElementById('homeThemeClassicBtn').classList.toggle('active', state.theme === 'classic');
+        document.getElementById('homeThemeNapoliBtn').classList.toggle('active', state.theme === 'napoli');
+        document.getElementById('drawerThemeLabel').textContent = state.theme === 'napoli' ? 'Napoli' : 'Classica';
+        if (!skipSave) { saveStorage(); updateUI(); }
+    }
+
+    function applySortMode(m, skipSave) {
+        state.sortMode = m === 'hot' ? 'hot' : 'fixed';
+        document.getElementById('drawerSortLabel').textContent = state.sortMode === 'hot' ? 'Dinamico' : 'Fisso';
+        if (!skipSave) { saveStorage(); updateUI(); }
+    }
+
+    function beep(freq = 660, dur = 0.08) {
+        if (!state.soundEnabled) return;
+        try {
+            const ctx = beep._ctx || (beep._ctx = new (window.AudioContext || window.webkitAudioContext)());
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.frequency.value = freq;
+            g.gain.value = 0.06;
+            o.connect(g); g.connect(ctx.destination);
+            o.start(); o.stop(ctx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function getActivePrizes() {
+        if (online.active && online.data?.config) {
+            const hasTomb = online.data.config.tombolino !== false;
+            return PRIZE_META.filter(p => hasTomb || p.key !== 'tombolino');
+        }
+        return PRIZE_META;
+    }
+
+    function getNextPrize() {
+        return getActivePrizes().find(p => !state.wonPrizes.includes(p.key)) || null;
+    }
+
+    function computeCardProximity(card, nextPrize) {
+        if (!nextPrize) return { missing: 99, marked: 0 };
+        const drawnSet = new Set(state.drawn);
+        let totalMarked = 0;
+        let bestMissing = 99;
+        for (const r of card.rows) {
+            const valid = r.filter(n => n > 0);
+            const m = valid.filter(n => drawnSet.has(n)).length;
+            totalMarked += m;
+            if (nextPrize.count <= 5) {
+                const miss = Math.max(0, nextPrize.count - m);
+                if (miss < bestMissing) bestMissing = miss;
+            }
+        }
+        if (nextPrize.count === 15) bestMissing = Math.max(0, 15 - totalMarked);
+        return { missing: bestMissing, marked: totalMarked };
+    }
+
+    function checkNewWins(justDrawn) {
+        const next = getNextPrize();
+        if (!next) return;
+        const drawnSet = new Set(state.drawn);
+        for (const card of activeDeck) {
+            if (next.key === 'tombolino' && state.tombolaWinnerCard && card.uid === state.tombolaWinnerCard) continue;
+            const p = computeCardProximity(card, next);
+            if (p.missing === 0) {
+                showWinBanner(next, card, justDrawn);
+                beep(880, 0.22);
+                break;
+            }
+        }
+    }
+
+    function showWinBanner(prize, card) {
+        currentWinCtx = { prize, card };
+        document.getElementById('winBannerTitle').textContent = `🎉 ${prize.label}!`;
+        document.getElementById('winBannerSub').textContent = `${card.owner} · Cartella #${card.origIdx}`;
+        const btn = document.getElementById('winActionBtn');
+        if (online.active && !online.isHost) {
+            btn.textContent = `📣 Reclama ${prize.label}`;
+        } else {
+            btn.textContent = `✓ Rimuovi ${prize.label}`;
+        }
+        document.getElementById('winBanner').classList.add('show');
+    }
+
+    function hideWinBanner() {
+        document.getElementById('winBanner').classList.remove('show');
+        currentWinCtx = null;
+    }
+
+    function updateUI() {
+        document.getElementById('drawnCountPill').textContent = `${state.drawn.length}/90`;
+        document.getElementById('soundStateLabel').textContent = state.soundEnabled ? 'ON' : 'OFF';
+        document.getElementById('homeManualSub').textContent = state.drawn.length > 0
+            ? `Riprendi partita · ${state.drawn.length}/90 estratti`
+            : 'Tastierino integrato · Gioca subito';
+
+        // Last number bar
+        const last = state.drawn[state.drawn.length - 1];
+        document.getElementById('lastNumBox').textContent = last ? String(last) : '–';
+        if (last) {
+            const sm = SMORFIA[last];
+            document.getElementById('lastNumTitle').textContent = state.theme === 'napoli' && sm ? `${sm[0]} ${sm[1]}` : `Ultimo estratto: ${last}`;
+            document.getElementById('lastNumSub').textContent = `${state.drawn.length} estratti su 90`;
+        } else {
+            document.getElementById('lastNumTitle').textContent = 'Pronto per giocare';
+            document.getElementById('lastNumSub').textContent = 'Tocca un numero o estrai';
+        }
+        const hist = document.getElementById('historyStrip');
+        hist.innerHTML = state.drawn.slice(-7, -1).reverse().map(n => `<span class="hist-chip">${n}</span>`).join('');
+
+        // Prize bar
+        const prizes = getActivePrizes();
+        const nextP = getNextPrize();
+        document.getElementById('prizeBar').innerHTML = prizes.map(p => {
+            const isWon = state.wonPrizes.includes(p.key);
+            const isNext = nextP && nextP.key === p.key;
+            return `<button type="button" class="prize-chip ${isWon ? 'won' : ''} ${isNext ? 'active' : ''}" data-pkey="${p.key}">${p.label}</button>`;
+        }).join('');
+        document.querySelectorAll('.prize-chip').forEach(b => {
+            b.addEventListener('click', () => {
+                if (online.active && !online.isHost) { showToast('Solo l\'Host può modificare i premi'); return; }
+                const k = b.dataset.pkey;
+                if (state.wonPrizes.includes(k)) state.wonPrizes = state.wonPrizes.filter(x => x !== k);
+                else state.wonPrizes.push(k);
+                if (online.active && online.roomRef) online.roomRef.child('wonPrizes').set(state.wonPrizes);
+                saveStorage(); updateUI();
+            });
+        });
+
+        // Cards Grid
+        const grid = document.getElementById('cardsGrid');
+        const drawnSet = new Set(state.drawn);
+        grid.classList.toggle('single-col', activeDeck.length <= 2);
+
+        const enriched = activeDeck.map(card => ({
+            card,
+            prox: computeCardProximity(card, nextP)
+        }));
+        if (state.sortMode === 'hot') {
+            enriched.sort((a, b) => a.prox.missing - b.prox.missing || b.prox.marked - a.prox.marked || a.card.origIdx - b.card.origIdx);
+        }
+
+        grid.innerHTML = enriched.map(({ card, prox }) => {
+            const isHot = nextP && prox.missing === 1;
+            const isWon = nextP && prox.missing === 0;
+            const badge = isWon ? '✓ VINCE!' : (isHot ? '-1' : `${prox.marked}/15`);
+            const cells = card.rows.flat().map(n => {
+                if (!n) return `<div class="cell empty">–</div>`;
+                const isM = drawnSet.has(n);
+                const isL = n === last;
+                const sm = SMORFIA[n] ? SMORFIA[n][0] : '';
+                return `<div class="cell ${isM ? 'marked' : ''} ${isL ? 'last' : ''}" data-num="${n}"><span>${n}</span><span class="smorfia-ico">${sm}</span></div>`;
+            }).join('');
+            return `
+                <article class="card ${isHot ? 'hot' : ''} ${isWon ? 'won-card' : ''}">
+                    <div class="card-head">
+                        <div class="card-label"><span class="dot" style="background:${escapeHtml(card.color)}"></span>#${card.origIdx} ${escapeHtml(card.owner)}</div>
+                        <span class="card-badge ${isHot ? 'hot' : ''} ${isWon ? 'won' : ''}">${badge}</span>
+                    </div>
+                    <div class="card-grid">${cells}</div>
+                </article>
+            `;
+        }).join('');
+
+        grid.querySelectorAll('.cell[data-num]').forEach(el => {
+            el.addEventListener('click', () => {
+                if (online.active) return;
+                const n = parseInt(el.dataset.num, 10);
+                toggleManualNumber(n);
+            });
+        });
+
+        // Online vs Manual UI
+        const locked = online.active && online.data?.status === 'playing';
+        document.getElementById('manualKeypad').style.display = online.active ? 'none' : 'block';
+        document.getElementById('onlineBar').classList.toggle('active', online.active);
+        document.getElementById('openSeriesBtn').disabled = locked;
+        document.getElementById('leaveRoomBtn').style.display = online.active ? 'flex' : 'none';
+        if (online.active && online.data) {
+            const pCount = online.data.players ? Object.keys(online.data.players).length : 1;
+            document.getElementById('playersCountSpan').textContent = pCount;
+            const st = online.data.status === 'playing' ? 'In corso (serie bloccate)' : 'Lobby (in attesa)';
+            document.getElementById('onlineStatusText').innerHTML = `Stanza <strong>${escapeHtml(online.roomCode)}</strong> · ${st}`;
+            document.getElementById('hostControlsRow').style.display = online.isHost ? 'flex' : 'none';
+            document.getElementById('hostStartBtn').style.display = online.data.status === 'playing' ? 'none' : 'inline-flex';
+            document.getElementById('hostDrawBtn').style.display = online.data.status === 'playing' ? 'inline-flex' : 'none';
+            document.getElementById('hostUndoBtn').style.display = online.data.status === 'playing' ? 'inline-flex' : 'none';
+        }
+        document.getElementById('numDisplay').textContent = state.inputBuf || '_ _';
+    }
+
+    function toggleManualNumber(n) {
+        if (!Number.isInteger(n) || n < 1 || n > 90) return;
+        const idx = state.drawn.indexOf(n);
+        if (idx >= 0) {
+            state.drawn.splice(idx, 1);
+            showToast(`Rimosso il ${n}`);
+        } else {
+            state.drawn.push(n);
+            beep(660, 0.08);
+            checkNewWins(n);
+        }
+        saveStorage();
+        updateUI();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('drawerBackdrop').classList.add('open'); }
+    function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerBackdrop').classList.remove('open'); }
+
+    function renderSavedSeriesList() {
+        const box = document.getElementById('savedList');
+        box.innerHTML = savedSeries.map(s => {
+            const checked = state.selectedSeriesIds.includes(s.id) ? 'checked' : '';
+            const isDel = deleteConfirmId === s.id;
+            return `
+                <div class="saved-item">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;">
+                        <input type="checkbox" data-sid="${s.id}" ${checked}>
+                        <span class="dot" style="background:${escapeHtml(s.color || '#f59e0b')}"></span>
+                        <span style="font-size:0.84rem; font-weight:800;">${escapeHtml(s.name)} <small style="color:var(--muted);">(${s.cards.length})</small></span>
+                    </label>
+                    ${savedSeries.length > 1 ? `<button type="button" class="icon-btn" data-del="${s.id}" style="padding:5px 8px;">${isDel ? 'Elimina?' : '🗑'}</button>` : ''}
                 </div>
             `;
-            el.classList.remove('hidden');
-
-            const closeBanner = () => {
-                el.classList.add('hidden');
-                clearTimeout(winTimer);
-            };
-
-            el.querySelector('#winCloseBtn').addEventListener('click', closeBanner);
-            el.querySelector('#winRemovePrizeBtn').addEventListener('click', () => {
-                state.claimedPrizes[prizeKey] = true;
-                saveState();
-                updateUI();
-                closeBanner();
-                showToast(`${prizeLabel} rimosso dai premi`);
-            });
-
-            clearTimeout(winTimer);
-            winTimer = setTimeout(closeBanner, 7500);
-        }
-
-        function checkWinAndSuspense(num) {
-            const hits = NUMBER_MAP[num] || [];
-            if (!hits.length) return;
-            const markedSet = new Set(state.markedOrder);
-            const nextPrize = getNextActivePrize();
-            let won = false;
-            let near = false;
-
-            for (const info of hits) {
-                const card = activeCards.find(c => c.uid === info.uid);
-                if (!card) continue;
-                const rowCount = card.rows[info.rowIndex].filter(n => markedSet.has(n)).length;
-                const totalCount = card.rows.flat().filter(n => markedSet.has(n)).length;
-
-                if (totalCount === 15 && !state.claimedPrizes.tombola) {
-                    TombolaAudio.playWin('tombola');
-                    launchConfetti();
-                    showWinBanner('🎉 TOMBOLA! 🎉', card.label, 'tombola', 'Tombola');
-                    won = true;
-                    break;
-                }
-                if (nextPrize && nextPrize.needRow && rowCount === nextPrize.needRow) {
-                    TombolaAudio.playWin(nextPrize.key);
-                    showWinBanner(
-                        `🎉 ${nextPrize.label.toUpperCase()}!`,
-                        `${card.label} · Riga ${info.rowIndex + 1}`,
-                        nextPrize.key,
-                        nextPrize.label
-                    );
-                    won = true;
-                    break;
-                }
-                if (nextPrize) {
-                    if (nextPrize.needTotal && totalCount === nextPrize.needTotal - 1) near = true;
-                    if (nextPrize.needRow && rowCount === nextPrize.needRow - 1) near = true;
-                }
-            }
-            if (!won && near) TombolaAudio.playWin('suspense');
-        }
-
-        function toggleNumber(num, fromKeypadOrBoard) {
-            if (!Number.isInteger(num) || num < 1 || num > 90) return;
-            TombolaAudio.unlock();
-            const idx = state.markedOrder.indexOf(num);
-            const hits = NUMBER_MAP[num] || [];
-            const cardLabel = hits.length ? hits.map(h => h.label).slice(0, 2).join(', ') : 'Non presente';
-
-            if (idx === -1) {
-                state.markedOrder.push(num);
-                saveState();
-                updateUI();
-                if (fromKeypadOrBoard) setDisplay(`${num} → ${cardLabel}`, hits.length > 0);
-                checkWinAndSuspense(num);
-            } else {
-                state.markedOrder.splice(idx, 1);
-                saveState();
-                updateUI();
-                if (fromKeypadOrBoard) setDisplay(`Rimosso ${num}`, false);
-            }
-        }
-
-        function renderBoardGrid() {
-            const grid = document.getElementById('boardGrid');
-            grid.innerHTML = '';
-            const markedSet = new Set(state.markedOrder);
-            const latest = state.markedOrder[state.markedOrder.length - 1];
-            for (let n = 1; n <= 90; n++) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'board-num' + (markedSet.has(n) ? ' marked' : '') + (n === latest ? ' latest' : '');
-                btn.textContent = n;
-                btn.addEventListener('click', () => toggleNumber(n, true));
-                grid.appendChild(btn);
-            }
-        }
-
-        function openZoomCard(uid) {
-            const card = activeCards.find(c => c.uid === uid);
-            if (!card) return;
-            document.getElementById('zoomTitle').textContent = `🔍 ${card.label}`;
-            const grid = document.getElementById('zoomGrid');
-            grid.innerHTML = '';
-            const markedSet = new Set(state.markedOrder);
-            const latest = state.markedOrder[state.markedOrder.length - 1];
-
-            card.rows.forEach(row => {
-                const rowCols = new Array(9).fill(null);
-                row.forEach(n => { if (n >= 1 && n <= 90) rowCols[getDecadeCol(n)] = n; });
-                rowCols.forEach(num => {
-                    const cell = document.createElement('div');
-                    if (num === null) {
-                        cell.className = 'cell empty';
-                    } else {
-                        cell.className = 'cell num' + (markedSet.has(num) ? ' marked' : '') + (num === latest ? ' latest' : '');
-                        cell.textContent = num;
-                        cell.addEventListener('click', () => {
-                            toggleNumber(num, false);
-                            openZoomCard(uid);
-                        });
-                    }
-                    grid.appendChild(cell);
-                });
-            });
-            document.getElementById('zoomModal').classList.add('open');
-        }
-
-        function renderMiniPreview(containerId, cards, dupSet = new Set()) {
-            const wrap = document.getElementById(containerId);
-            wrap.innerHTML = '';
-            cards.forEach((card, idx) => {
-                const el = document.createElement('div');
-                el.className = 'mini-card';
-                el.innerHTML = `<div class="mini-card-title">Cartella ${card.id || idx + 1}</div>`;
-                const grid = document.createElement('div');
-                grid.className = 'mini-card-grid';
-                card.rows.forEach(row => {
-                    const rowCols = new Array(9).fill(null);
-                    row.forEach(n => { if (n >= 1 && n <= 90) rowCols[getDecadeCol(n)] = n; });
-                    rowCols.forEach(num => {
-                        const c = document.createElement('div');
-                        c.className = 'mini-cell' + (num === null ? ' empty' : (dupSet.has(num) ? ' dup' : ''));
-                        c.textContent = num === null ? '' : num;
-                        grid.appendChild(c);
-                    });
-                });
-                el.appendChild(grid);
-                wrap.appendChild(el);
-            });
-        }
-
-        /* =========================================================
-           FLUSSO A STEP PER LA SCHEDA FOTO
-           ========================================================= */
-        function setScanStep(step) {
-            document.getElementById('scanStepPick').classList.toggle('hidden', step !== 'pick');
-            document.getElementById('scanStepPaste').classList.toggle('hidden', step !== 'paste');
-            document.getElementById('scanStepPreview').classList.toggle('hidden', step !== 'preview');
-            document.getElementById('scanStepLoading').classList.toggle('hidden', step !== 'loading');
-            document.getElementById('scanStepResult').classList.toggle('hidden', step !== 'result');
-            document.getElementById('scanStatus').classList.add('hidden');
-        }
-
-        function showScanError(msg) {
-            const el = document.getElementById('scanStatus');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-        }
-
-        function renderSavedSeriesList() {
-            document.getElementById('savedCount').textContent = savedSeries.length;
-            const totalCards = activeCards.length;
-            document.getElementById('deckSummaryText').textContent =
-                `${activeSeriesIds.length} grupp${activeSeriesIds.length === 1 ? 'o' : 'i'} · ${totalCards}/${MAX_CARDS_LIMIT} cartelle`;
-
-            const list = document.getElementById('savedList');
-            list.innerHTML = '';
-            savedSeries.forEach((s, idx) => {
-                const isActive = activeSeriesIds.includes(s.id);
-                const dotColor = s.color || OWNER_PALETTE[idx % OWNER_PALETTE.length];
-                const item = document.createElement('div');
-                item.className = 'saved-item' + (isActive ? ' active' : '');
-                item.innerHTML = `
-                    <input type="checkbox" class="saved-check" ${isActive ? 'checked' : ''} data-toggle="${s.id}" aria-label="Attiva">
-                    <span class="card-owner-dot" style="background:${dotColor};width:9px;height:9px;"></span>
-                    <div style="min-width:0;flex:1;">
-                        <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</div>
-                        <div style="font-size:10px;color:#71717a;">${s.cards.length} cartell${s.cards.length === 1 ? 'a' : 'e'}${isActive ? ' · Nel mazzo' : ''}</div>
-                    </div>
-                    <div style="display:flex;gap:4px;">
-                        ${s.id !== 'default' ? `<button type="button" class="btn-secondary" data-del="${s.id}" style="padding:5px 8px;color:#991b1b;">🗑</button>` : ''}
-                    </div>
-                `;
-                item.querySelector('[data-toggle]').addEventListener('change', (e) => {
-                    if (e.target.checked) {
-                        if (activeCards.length + s.cards.length > MAX_CARDS_LIMIT) {
-                            e.target.checked = false;
-                            showToast(`Limite massimo di ${MAX_CARDS_LIMIT} cartelle raggiunto`);
-                            return;
-                        }
-                        if (!activeSeriesIds.includes(s.id)) activeSeriesIds.push(s.id);
-                    } else {
-                        if (activeSeriesIds.length <= 1) {
-                            e.target.checked = true;
-                            showToast('Almeno una serie deve restare attiva');
-                            return;
-                        }
-                        activeSeriesIds = activeSeriesIds.filter(x => x !== s.id);
-                    }
-                    rebuildActiveDeck();
-                    buildCardsDOM();
-                    saveState();
-                    updateUI();
-                    renderSavedSeriesList();
-                });
-                const delBtn = item.querySelector('[data-del]');
-                if (delBtn) delBtn.addEventListener('click', () => {
-                    savedSeries = savedSeries.filter(x => x.id !== s.id);
-                    activeSeriesIds = activeSeriesIds.filter(x => x !== s.id);
-                    if (!activeSeriesIds.length) activeSeriesIds = ['default'];
-                    saveSeriesList();
-                    rebuildActiveDeck();
-                    buildCardsDOM();
-                    saveState();
-                    updateUI();
-                    renderSavedSeriesList();
-                });
-                list.appendChild(item);
-            });
-        }
-
-        function saveAndApplySeries(id, name, cards, addToDeck = false) {
-            const existing = savedSeries.find(s => s.id === id);
-            if (!existing) {
-                const color = OWNER_PALETTE[savedSeries.length % OWNER_PALETTE.length];
-                savedSeries.push({ id, name, color, cards: cards.slice(0, MAX_CARDS_LIMIT) });
-                saveSeriesList();
-            }
-            if (addToDeck) {
-                if (activeCards.length + cards.length > MAX_CARDS_LIMIT) {
-                    showToast(`Limite massimo di ${MAX_CARDS_LIMIT} cartelle: salvata in Salvate`);
+        }).join('');
+        box.querySelectorAll('button[data-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.del;
+                if (deleteConfirmId !== id) {
+                    deleteConfirmId = id;
                     renderSavedSeriesList();
                     return;
                 }
-                if (!activeSeriesIds.includes(id)) activeSeriesIds.push(id);
-            } else {
-                activeSeriesIds = [id];
+                deleteConfirmId = null;
+                savedSeries = savedSeries.filter(x => x.id !== id);
+                state.selectedSeriesIds = state.selectedSeriesIds.filter(x => x !== id);
+                if (!state.selectedSeriesIds.length && savedSeries.length) state.selectedSeriesIds = [savedSeries[0].id];
+                saveStorage(); rebuildActiveDeck(); updateUI(); renderSavedSeriesList();
+            });
+        });
+    }
+
+    function renderBoardModal() {
+        const drawnSet = new Set(state.drawn);
+        const last = state.drawn[state.drawn.length - 1];
+        document.getElementById('boardGrid').innerHTML = Array.from({ length: 90 }, (_, i) => i + 1).map(n => {
+            const isD = drawnSet.has(n);
+            const isL = n === last;
+            const sm = state.theme === 'napoli' && SMORFIA[n] ? `<span style="font-size:0.55rem;">${SMORFIA[n][0]}</span>` : '';
+            return `<div class="b-cell ${isD ? 'drawn' : ''} ${isL ? 'last' : ''}">${n}${sm}</div>`;
+        }).join('');
+    }
+
+    function computePayouts() {
+        const cfg = online.data?.config || { cardPrice: 0.5, round: 0.5, tombolino: true };
+        const players = online.data?.players ? Object.values(online.data.players) : [{ cardCount: activeDeck.length }];
+        const totalCards = players.reduce((s, p) => s + (p.cardCount || 0), 0);
+        const pot = totalCards * (parseFloat(cfg.cardPrice) || 0.5);
+        const step = parseFloat(cfg.round) || 0.5;
+        const active = PRIZE_META.filter(p => cfg.tombolino !== false || p.key !== 'tombolino');
+        const sumW = active.reduce((s, p) => s + p.weight, 0);
+        let used = 0;
+        const out = active.map(p => {
+            const raw = (pot * p.weight) / sumW;
+            const val = Math.floor((raw + 1e-9) / step) * step;
+            used += val;
+            return { key: p.key, label: p.label, value: val };
+        });
+        const rest = Math.max(0, pot - used);
+        const tomb = out.find(x => x.key === 'tombola');
+        if (tomb) tomb.value = +(tomb.value + rest).toFixed(2);
+        return { pot, totalCards, list: out };
+    }
+
+    function renderPlayersAndClaims() {
+        const players = online.data?.players ? Object.entries(online.data.players) : [];
+        document.getElementById('playersList').innerHTML = players.length
+            ? players.map(([id, p]) => `
+                <div class="list-row">
+                    <span><strong>${escapeHtml(p.name)}</strong> ${p.isHost ? '👑' : ''}</span>
+                    <span style="color:var(--muted);">${p.cardCount || 0} cartelle
+                        ${online.isHost && id !== online.playerId ? `<button type="button" class="icon-btn" data-kick="${id}" style="padding:3px 6px; margin-left:6px;">×</button>` : ''}
+                    </span>
+                </div>
+            `).join('')
+            : '<div class="info-box">Nessuna stanza online attiva.</div>';
+        document.querySelectorAll('button[data-kick]').forEach(b => {
+            b.addEventListener('click', () => {
+                if (online.roomRef) online.roomRef.child('players/' + b.dataset.kick).remove();
+            });
+        });
+
+        const claims = online.data?.claims ? Object.entries(online.data.claims) : [];
+        const cSec = document.getElementById('claimsSection');
+        if (online.isHost && claims.length) {
+            cSec.classList.remove('hidden');
+            document.getElementById('claimsList').innerHTML = claims.map(([cid, c]) => `
+                <div class="list-row">
+                    <span><strong>${escapeHtml(c.playerName)}</strong> · ${escapeHtml(c.prizeLabel)}</span>
+                    <span style="display:flex; gap:4px;">
+                        <button type="button" class="btn green" data-approve="${cid}" style="padding:4px 8px;">✓</button>
+                        <button type="button" class="btn" data-reject="${cid}" style="padding:4px 8px;">×</button>
+                    </span>
+                </div>
+            `).join('');
+            document.querySelectorAll('button[data-approve]').forEach(b => {
+                b.addEventListener('click', () => {
+                    const c = online.data.claims[b.dataset.approve];
+                    if (!c) return;
+                    const wp = Array.isArray(online.data.wonPrizes) ? [...online.data.wonPrizes] : [];
+                    if (!wp.includes(c.prizeKey)) wp.push(c.prizeKey);
+                    online.roomRef.child('wonPrizes').set(wp);
+                    online.roomRef.child('wins/' + Date.now()).set({ playerName: c.playerName, prizeLabel: c.prizeLabel });
+                    online.roomRef.child('claims/' + b.dataset.approve).remove();
+                });
+            });
+            document.querySelectorAll('button[data-reject]').forEach(b => {
+                b.addEventListener('click', () => online.roomRef.child('claims/' + b.dataset.reject).remove());
+            });
+        } else {
+            cSec.classList.add('hidden');
+        }
+    }
+
+    function renderRankAndLedger() {
+        const pay = computePayouts();
+        document.getElementById('payoutList').innerHTML =
+            `<div class="info-box">Montepremi: <strong>€ ${pay.pot.toFixed(2)}</strong> (${pay.totalCards} cartelle)</div>` +
+            pay.list.map(x => `<div class="list-row"><span>${x.label}</span><strong>€ ${x.value.toFixed(2)}</strong></div>`).join('');
+
+        const wins = online.data?.wins ? Object.values(online.data.wins) : [];
+        const score = {};
+        wins.forEach(w => { score[w.playerName] = (score[w.playerName] || 0) + 1; });
+        const sorted = Object.entries(score).sort((a, b) => b[1] - a[1]);
+        document.getElementById('rankList').innerHTML = sorted.length
+            ? sorted.map(([n, c], i) => `<div class="list-row"><span>#${i + 1} ${escapeHtml(n)}</span><strong>${c} vincite</strong></div>`).join('')
+            : '<div style="font-size:0.8rem; color:var(--muted);">Nessuna vincita registrata.</div>';
+
+        const price = parseFloat(online.data?.config?.cardPrice || 0.5);
+        const players = online.data?.players ? Object.values(online.data.players) : [];
+        document.getElementById('ledgerList').innerHTML = players.length
+            ? players.map(p => `<div class="list-row"><span>${escapeHtml(p.name)} (${p.cardCount || 0})</span><strong>€ ${((p.cardCount || 0) * price).toFixed(2)}</strong></div>`).join('')
+            : '<div style="font-size:0.8rem; color:var(--muted);">Entra in una stanza online per il rendiconto.</div>';
+    }
+
+    function attachRoomListeners(code) {
+        if (online.roomRef) online.roomRef.off();
+        online.roomCode = code;
+        online.roomRef = fbDb.ref('rooms/' + code);
+        online.roomRef.on('value', snap => {
+            const val = snap.val();
+            if (!val) return;
+            online.data = val;
+            const prevLen = state.drawn.length;
+            state.drawn = Array.isArray(val.drawn) ? val.drawn : [];
+            state.wonPrizes = Array.isArray(val.wonPrizes) ? val.wonPrizes : [];
+            if (state.drawn.length > prevLen) {
+                beep(660, 0.08);
+                checkNewWins(state.drawn[state.drawn.length - 1]);
             }
-            rebuildActiveDeck();
-            buildCardsDOM();
-            saveState();
+            if (state.drawn.length >= 90 && hostAutoTimer) setHostAutoTimer(0);
             updateUI();
-            renderSavedSeriesList();
-            document.getElementById('seriesModal').classList.remove('open');
-            showToast(addToDeck ? `Aggiunta al mazzo: ${name}` : `Attiva: ${name}`);
+        });
+    }
+
+    function hostDrawRandom() {
+        if (!online.active || !online.isHost || !online.roomRef) return;
+        const drawnSet = new Set(state.drawn);
+        const avail = [];
+        for (let i = 1; i <= 90; i++) if (!drawnSet.has(i)) avail.push(i);
+        if (!avail.length) { setHostAutoTimer(0); showToast('Tutti i 90 numeri estratti!'); return; }
+        const n = avail[Math.floor(Math.random() * avail.length)];
+        online.roomRef.child('drawn').set([...state.drawn, n]);
+    }
+
+    function setHostAutoTimer(sec) {
+        if (hostAutoTimer) { clearInterval(hostAutoTimer); hostAutoTimer = null; }
+        if (sec > 0 && online.active && online.isHost) {
+            hostAutoTimer = setInterval(hostDrawRandom, sec * 1000);
+            showToast(`Auto-estrazione attiva ogni ${sec}s`);
+        } else if (sec === 0) {
+            showToast('Auto-estrazione disattivata');
         }
+    }
 
-        function compressImageFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1600;
-                        let { width, height } = img;
-                        if (width > maxDim || height > maxDim) {
-                            const ratio = Math.min(maxDim / width, maxDim / height);
-                            width = Math.round(width * ratio);
-                            height = Math.round(height * ratio);
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width;
-                        canvas.height = height;
-                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                        resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        /* =========================================================
-           COLLEGAMENTO EVENTI
-           ========================================================= */
-        function bindEvents() {
-            document.querySelectorAll('.btn-digit').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    TombolaAudio.unlock();
-                    const d = btn.dataset.digit;
-                    if (digitBuffer.length >= 2) digitBuffer = '';
-                    digitBuffer += d;
-                    if (digitBuffer.length === 2) {
-                        const val = parseInt(digitBuffer, 10);
-                        digitBuffer = '';
-                        if (val >= 1 && val <= 90) toggleNumber(val, true);
-                        else setDisplay(`Numero non valido (${val})`, false);
-                    } else {
-                        setDisplay(`Digitato: ${digitBuffer}_`, false, true);
-                    }
-                });
-            });
-
-            document.getElementById('kpConfirmBtn').addEventListener('click', () => {
-                if (!digitBuffer) return;
-                const val = parseInt(digitBuffer, 10);
-                digitBuffer = '';
-                if (val >= 1 && val <= 90) toggleNumber(val, true);
-            });
-
-            document.getElementById('kpBackspaceBtn').addEventListener('click', () => {
-                digitBuffer = digitBuffer.slice(0, -1);
-                setDisplay(digitBuffer ? `Digitato: ${digitBuffer}_` : 'Digita numero (1–90)', false, !!digitBuffer);
-            });
-
-            document.getElementById('kpUndoBtn').addEventListener('click', () => {
-                if (!state.markedOrder.length) return showToast('Nessun numero da annullare');
-                const removed = state.markedOrder.pop();
-                saveState();
-                updateUI();
-                setDisplay(`Annullato ${removed}`, false);
-            });
-
-            document.getElementById('kpToggleBtn').addEventListener('click', () => {
-                keypadCollapsed = !keypadCollapsed;
-                document.getElementById('keypadGrid').classList.toggle('collapsed', keypadCollapsed);
-                document.getElementById('kpToggleBtn').textContent = keypadCollapsed ? '▴' : '▾';
-            });
-
-            document.getElementById('soundToggleBtn').addEventListener('click', () => {
-                state.soundEnabled = !state.soundEnabled;
-                saveState();
-                updateUI();
-                showToast(state.soundEnabled ? 'Audio attivato' : 'Audio silenziato');
-            });
-
-            const openModal = (id) => document.getElementById(id).classList.add('open');
-            const closeModal = (id) => document.getElementById(id).classList.remove('open');
-
-            document.getElementById('openBoardBtn').addEventListener('click', () => { renderBoardGrid(); openModal('boardModal'); });
-            document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
-            document.getElementById('closeZoomBtn').addEventListener('click', () => closeModal('zoomModal'));
-
-            document.getElementById('openSoundTestBtn').addEventListener('click', () => openModal('soundTestModal'));
-            document.getElementById('closeSoundTestBtn').addEventListener('click', () => closeModal('soundTestModal'));
-            document.querySelectorAll('[data-test-sound]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const key = btn.dataset.testSound;
-                    TombolaAudio.unlock();
-                    TombolaAudio.playWin(key, true);
-                    if (key === 'tombola') launchConfetti();
-                });
-            });
-
-            document.getElementById('openResetBtn').addEventListener('click', () => openModal('resetModal'));
-            document.getElementById('closeResetBtn').addEventListener('click', () => closeModal('resetModal'));
-            document.getElementById('cancelResetBtn').addEventListener('click', () => closeModal('resetModal'));
-            document.getElementById('confirmResetBtn').addEventListener('click', () => {
-                state.markedOrder = [];
-                state.claimedPrizes = {};
-                digitBuffer = '';
-                saveState();
-                updateUI();
-                setDisplay('Digita numero (1–90)', false);
-                closeModal('resetModal');
-                showToast('Nuova partita avviata!');
-            });
-
-            document.getElementById('openSeriesBtn').addEventListener('click', () => {
-                renderSavedSeriesList();
-                openModal('seriesModal');
-            });
-            document.getElementById('closeSeriesBtn').addEventListener('click', () => closeModal('seriesModal'));
-
-            const switchTab = (tab) => {
-                document.getElementById('tabScan').classList.toggle('active', tab === 'scan');
-                document.getElementById('tabGenerate').classList.toggle('active', tab === 'gen');
-                document.getElementById('tabSaved').classList.toggle('active', tab === 'saved');
-                document.getElementById('panelScan').classList.toggle('hidden', tab !== 'scan');
-                document.getElementById('panelGenerate').classList.toggle('hidden', tab !== 'gen');
-                document.getElementById('panelSaved').classList.toggle('hidden', tab !== 'saved');
+    function registerPwaManifest() {
+        try {
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23181216'/%3E%3Ccircle cx='96' cy='96' r='74' fill='%23be123c' stroke='%23fde68a' stroke-width='6'/%3E%3Ccircle cx='96' cy='96' r='38' fill='%23fffaf0'/%3E%3Ctext x='96' y='110' text-anchor='middle' font-size='40' font-weight='900' fill='%23be123c' font-family='sans-serif'%3E90%3C/text%3E%3C/svg%3E";
+            const manifest = {
+                name: 'TomboLeo - Tombola Napoletana',
+                short_name: 'TomboLeo',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#0f0f14',
+                theme_color: '#be123c',
+                orientation: 'portrait',
+                icons: [
+                    { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
             };
-            document.getElementById('tabScan').addEventListener('click', () => switchTab('scan'));
-            document.getElementById('tabGenerate').addEventListener('click', () => switchTab('gen'));
-            document.getElementById('tabSaved').addEventListener('click', () => { renderSavedSeriesList(); switchTab('saved'); });
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        } catch (e) {}
+    }
 
-            // Scansione Foto a Step (libera 1..18)
-            const cameraInput = document.getElementById('cameraInput');
-            const galleryInput = document.getElementById('galleryInput');
-            document.getElementById('btnTakePhoto').addEventListener('click', () => cameraInput.click());
-            document.getElementById('btnGallery').addEventListener('click', () => galleryInput.click());
+    function showScanStep(step) {
+        ['scanStepPick', 'scanStepPreview', 'scanStepLoading', 'scanStepResult'].forEach(id => {
+            document.getElementById(id).classList.toggle('hidden', id !== step);
+        });
+    }
 
-            document.getElementById('btnPasteToggle').addEventListener('click', () => setScanStep('paste'));
-            document.getElementById('btnBackFromPaste').addEventListener('click', () => setScanStep('pick'));
-            document.getElementById('btnRetakePhoto').addEventListener('click', () => setScanStep('pick'));
-            document.getElementById('btnBackFromResult').addEventListener('click', () => setScanStep('pick'));
+    function bindEvents() {
+        // Home
+        document.getElementById('homeThemeClassicBtn').addEventListener('click', () => applyTheme('classic'));
+        document.getElementById('homeThemeNapoliBtn').addEventListener('click', () => applyTheme('napoli'));
+        document.getElementById('homeManualBtn').addEventListener('click', () => {
+            document.getElementById('homeOverlay').classList.add('hidden');
+        });
+        document.getElementById('homeHostBtn').addEventListener('click', () => {
+            document.querySelector('[data-otab="host"]').click();
+            openModal('onlineModal');
+        });
+        document.getElementById('homeJoinBtn').addEventListener('click', () => {
+            document.querySelector('[data-otab="join"]').click();
+            openModal('onlineModal');
+        });
 
-            function showScanResult(cards) {
-                pendingScanCards = cards.slice(0, MAX_CARDS_LIMIT);
-                const dups = findDuplicateNumbers(pendingScanCards);
-                const warnEl = document.getElementById('scanWarningBox');
-                if (dups.size > 0 && pendingScanCards.length === 6) {
-                    warnEl.textContent = `⚠️ Attenzione: trovati numeri duplicati (${[...dups].sort((a,b)=>a-b).join(', ')}). Evidenziati in giallo nell'anteprima.`;
-                    warnEl.classList.remove('hidden');
+        // Drawer
+        document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+        document.getElementById('drawerHomeBtn').addEventListener('click', () => { closeDrawer(); document.getElementById('homeOverlay').classList.remove('hidden'); });
+        document.getElementById('drawerOnlineBtn').addEventListener('click', () => { closeDrawer(); openModal('onlineModal'); });
+        document.getElementById('drawerPlayersBtn').addEventListener('click', () => { closeDrawer(); renderPlayersAndClaims(); openModal('playersModal'); });
+        document.getElementById('drawerRankBtn').addEventListener('click', () => { closeDrawer(); renderRankAndLedger(); openModal('rankModal'); });
+        document.getElementById('drawerThemeBtn').addEventListener('click', () => applyTheme(state.theme === 'napoli' ? 'classic' : 'napoli'));
+        document.getElementById('drawerSortBtn').addEventListener('click', () => applySortMode(state.sortMode === 'hot' ? 'fixed' : 'hot'));
+        document.getElementById('soundToggleBtn').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveStorage(); updateUI(); });
+        document.getElementById('autoOffBtn').addEventListener('click', () => setHostAutoTimer(0));
+        document.getElementById('auto5Btn').addEventListener('click', () => setHostAutoTimer(5));
+        document.getElementById('auto10Btn').addEventListener('click', () => setHostAutoTimer(10));
+        document.getElementById('drawerInstallBtn').addEventListener('click', async () => {
+            closeDrawer();
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+            } else {
+                showToast('Safari iOS: Condividi → Aggiungi a Home. Chrome: Menu ⋮ → Installa app.');
+            }
+        });
+        document.getElementById('resetGameBtn').addEventListener('click', () => {
+            closeDrawer();
+            if (!confirm('Azzerare tutti i numeri estratti?')) return;
+            state.drawn = []; state.wonPrizes = []; state.tombolaWinnerCard = null;
+            if (online.active && online.isHost && online.roomRef) {
+                online.roomRef.update({ drawn: [], wonPrizes: [], claims: null });
+            }
+            saveStorage(); updateUI();
+        });
+        document.getElementById('leaveRoomBtn').addEventListener('click', () => {
+            closeDrawer();
+            if (!confirm(`Uscire dalla stanza ${online.roomCode}?`)) return;
+            setHostAutoTimer(0);
+            if (online.roomRef) online.roomRef.off();
+            online.active = false; online.roomCode = null; online.roomRef = null; online.isHost = false; online.data = null;
+            updateUI();
+        });
+
+        // Header modals
+        document.getElementById('openBoardBtn').addEventListener('click', () => { renderBoardModal(); openModal('boardModal'); });
+        document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
+        document.getElementById('openSeriesBtn').addEventListener('click', () => {
+            if (online.active && online.data?.status === 'playing') { showToast('Serie bloccate durante la partita!'); return; }
+            renderSavedSeriesList(); openModal('seriesModal');
+        });
+        document.getElementById('closeSeriesBtn').addEventListener('click', () => closeModal('seriesModal'));
+        document.getElementById('closeOnlineBtn').addEventListener('click', () => closeModal('onlineModal'));
+        document.getElementById('openPlayersBtn').addEventListener('click', () => { renderPlayersAndClaims(); openModal('playersModal'); });
+        document.getElementById('closePlayersBtn').addEventListener('click', () => closeModal('playersModal'));
+        document.getElementById('openRankBtn').addEventListener('click', () => { renderRankAndLedger(); openModal('rankModal'); });
+        document.getElementById('closeRankBtn').addEventListener('click', () => closeModal('rankModal'));
+
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+            bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+        });
+
+        // Keypad
+        document.getElementById('kpGrid').addEventListener('click', e => {
+            const btn = e.target.closest('button[data-d]');
+            if (!btn) return;
+            const d = btn.dataset.d;
+            if (d === 'C') state.inputBuf = '';
+            else if (state.inputBuf.length < 2) state.inputBuf += d;
+            document.getElementById('numDisplay').textContent = state.inputBuf || '_ _';
+        });
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            const n = parseInt(state.inputBuf, 10);
+            state.inputBuf = '';
+            if (n >= 1 && n <= 90) toggleManualNumber(n);
+            else showToast('Inserisci un numero da 1 a 90');
+            document.getElementById('numDisplay').textContent = '_ _';
+        });
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            const rem = state.drawn.pop();
+            if (rem) showToast(`Annullato il ${rem}`);
+            saveStorage(); updateUI();
+        });
+        document.getElementById('randomDrawBtn').addEventListener('click', () => {
+            const s = new Set(state.drawn);
+            const av = [];
+            for (let i = 1; i <= 90; i++) if (!s.has(i)) av.push(i);
+            if (!av.length) { showToast('Tutti i 90 numeri estratti!'); return; }
+            toggleManualNumber(av[Math.floor(Math.random() * av.length)]);
+        });
+
+        // Win banner
+        document.getElementById('winCloseBtn').addEventListener('click', hideWinBanner);
+        document.getElementById('winActionBtn').addEventListener('click', () => {
+            if (!currentWinCtx) return;
+            const { prize, card } = currentWinCtx;
+            if (online.active && !online.isHost && online.roomRef) {
+                online.roomRef.child('claims').push({ playerName: online.playerName, prizeKey: prize.key, prizeLabel: prize.label });
+                showToast(`Reclamo inviato per ${prize.label}!`);
+            } else {
+                if (!state.wonPrizes.includes(prize.key)) state.wonPrizes.push(prize.key);
+                if (prize.key === 'tombola') state.tombolaWinnerCard = card.uid;
+                if (online.active && online.isHost && online.roomRef) {
+                    online.roomRef.child('wonPrizes').set(state.wonPrizes);
+                    online.roomRef.child('wins/' + Date.now()).set({ playerName: online.playerName, prizeLabel: prize.label });
+                }
+                saveStorage(); updateUI();
+            }
+            hideWinBanner();
+        });
+
+        // Series tabs
+        document.querySelectorAll('[data-stab]').forEach(tb => {
+            tb.addEventListener('click', () => {
+                document.querySelectorAll('[data-stab]').forEach(x => x.classList.remove('active'));
+                tb.classList.add('active');
+                const t = tb.dataset.stab;
+                document.getElementById('panelSaved').classList.toggle('hidden', t !== 'saved');
+                document.getElementById('panelGen').classList.toggle('hidden', t !== 'gen');
+                document.getElementById('panelScan').classList.toggle('hidden', t !== 'scan');
+            });
+        });
+
+        document.getElementById('applyDeckBtn').addEventListener('click', () => {
+            const ids = Array.from(document.querySelectorAll('#savedList input[type="checkbox"]:checked')).map(c => c.dataset.sid);
+            if (!ids.length) { showToast('Seleziona almeno una serie'); return; }
+            state.selectedSeriesIds = ids;
+            rebuildActiveDeck(); saveStorage(); updateUI(); closeModal('seriesModal');
+            if (online.active && online.roomRef) online.roomRef.child('players/' + online.playerId + '/cardCount').set(activeDeck.length);
+            showToast(`Mazzo aggiornato (${activeDeck.length} cartelle)`);
+        });
+
+        document.getElementById('btnGenerateSeries').addEventListener('click', () => {
+            const sign = document.getElementById('genSign').value;
+            const [colorName, colorHex] = document.getElementById('genColor').value.split('|');
+            const day = document.getElementById('genDay').value || '1';
+            const init = (document.getElementById('genInit').value || 'L').trim();
+            const seed = `${sign}|${colorName}|${day}|${init}`;
+            const cards = generateSixCardSeries(seed);
+            const ser = { id: 'gen_' + Date.now(), name: `${sign} ${colorName} ${day}${init}`, color: colorHex, seed, cards };
+            savedSeries.push(ser);
+            state.selectedSeriesIds = [ser.id];
+            lastGenerated = ser;
+            saveStorage(); rebuildActiveDeck(); updateUI();
+            document.getElementById('genResultText').textContent = `Serie "${ser.name}" generata e attivata! Chiave: ${seed}`;
+            document.getElementById('genResultBox').classList.remove('hidden');
+            showToast('Serie da 6 creata!');
+        });
+
+        document.getElementById('btnShareGen').addEventListener('click', async () => {
+            if (!lastGenerated) return;
+            const txt = `TomboLeo – La mia serie è: ${lastGenerated.seed}`;
+            try { await navigator.clipboard.writeText(txt); showToast('Chiave copiata negli appunti!'); }
+            catch (e) { showToast(txt); }
+        });
+
+        // Scan AI
+        document.getElementById('scanPickBtn').addEventListener('click', () => document.getElementById('scanFileInput').click());
+        document.getElementById('scanFileInput').addEventListener('change', e => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            scanTempMime = f.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const dataUrl = ev.target.result;
+                document.getElementById('scanPreviewImg').src = dataUrl;
+                scanTempBase64 = dataUrl.split(',')[1];
+                showScanStep('scanStepPreview');
+            };
+            reader.readAsDataURL(f);
+        });
+        document.getElementById('scanBackBtn').addEventListener('click', () => showScanStep('scanStepPick'));
+        document.getElementById('scanResetBtn').addEventListener('click', () => showScanStep('scanStepPick'));
+        document.getElementById('scanAnalyzeBtn').addEventListener('click', async () => {
+            if (!scanTempBase64) return;
+            showScanStep('scanStepLoading');
+            try {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ imageBase64: scanTempBase64, mimeType: scanTempMime, maxCards: 18 })
+                });
+                const data = await res.json();
+                if (!res.ok || !Array.isArray(data.cards)) throw new Error(data.error || 'Errore scansione');
+                scanParsedCards = data.cards;
+                document.getElementById('scanResultSummary').textContent = `Riconosciute ${scanParsedCards.length} cartelle!`;
+                const dupEl = document.getElementById('scanDupWarn');
+                const flat = scanParsedCards.flatMap(c => c.rows.flat()).filter(n => n > 0);
+                const dups = flat.filter((v, i) => flat.indexOf(v) !== i);
+                if (scanParsedCards.length === 6 && dups.length) {
+                    dupEl.textContent = `Attenzione: possibili numeri duplicati rilevati (${[...new Set(dups)].slice(0, 6).join(', ')}).`;
+                    dupEl.classList.remove('hidden');
                 } else {
-                    warnEl.classList.add('hidden');
+                    dupEl.classList.add('hidden');
                 }
-                document.getElementById('scanResultTitle').textContent = `${pendingScanCards.length} Cartell${pendingScanCards.length === 1 ? 'a' : 'e'} Riconosciut${pendingScanCards.length === 1 ? 'a' : 'e'}`;
-                renderMiniPreview('scanMiniPreview', pendingScanCards, dups);
-                setScanStep('result');
+                showScanStep('scanStepResult');
+            } catch (err) {
+                showToast(err.message || 'Errore AI');
+                showScanStep('scanStepPreview');
             }
+        });
+        document.getElementById('scanSaveBtn').addEventListener('click', () => {
+            if (!scanParsedCards?.length) return;
+            const label = document.getElementById('scanOwnerInput').value.trim() || `Scan AI (${scanParsedCards.length})`;
+            const ser = { id: 'scan_' + Date.now(), name: label, color: '#10b981', cards: scanParsedCards };
+            savedSeries.push(ser);
+            state.selectedSeriesIds = [ser.id];
+            saveStorage(); rebuildActiveDeck(); updateUI();
+            showScanStep('scanStepPick'); closeModal('seriesModal');
+            showToast(`${scanParsedCards.length} cartelle salvate!`);
+        });
 
-            document.getElementById('btnParsePaste').addEventListener('click', () => {
-                const raw = document.getElementById('pasteInput').value.trim();
-                try {
-                    let cards = null;
-                    if (raw.startsWith('{') || raw.startsWith('[')) {
-                        const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
-                        cards = Array.isArray(parsed) ? parsed : parsed.cards;
-                    } else {
-                        const nums = (raw.match(/\b([1-9]|[1-8][0-9]|90)\b/g) || []).map(Number);
-                        if (nums.length >= 15) {
-                            cards = [];
-                            for (let c = 0; c < Math.min(MAX_CARDS_LIMIT, Math.floor(nums.length / 15)); c++) {
-                                const base = c * 15;
-                                cards.push({
-                                    id: c + 1,
-                                    rows: [nums.slice(base, base + 5), nums.slice(base + 5, base + 10), nums.slice(base + 10, base + 15)]
-                                });
-                            }
-                        }
-                    }
-                    if (!cards || !cards.length) throw new Error('Servono almeno 15 numeri validi (1–90).');
-                    showScanResult(cards);
-                } catch (err) {
-                    showScanError(err.message);
+        // Online modal tabs & actions
+        document.querySelectorAll('[data-otab]').forEach(tb => {
+            tb.addEventListener('click', () => {
+                document.querySelectorAll('[data-otab]').forEach(x => x.classList.remove('active'));
+                tb.classList.add('active');
+                const isHost = tb.dataset.otab === 'host';
+                document.getElementById('onlineHostPanel').classList.toggle('hidden', !isHost);
+                document.getElementById('onlineJoinPanel').classList.toggle('hidden', isHost);
+            });
+        });
+
+        document.getElementById('btnCreateRoom').addEventListener('click', () => {
+            if (!fbDb) { showToast('Firebase non disponibile offline'); return; }
+            const name = document.getElementById('onlinePlayerName').value.trim() || 'Host';
+            try { localStorage.setItem('tomboleo_player_name', name); } catch (e) {}
+            const code = 'TOMB-' + Math.floor(1000 + Math.random() * 9000);
+            online.active = true; online.isHost = true; online.playerName = name;
+            online.role = document.getElementById('hostRoleSelect').value;
+            const config = {
+                cardPrice: parseFloat(document.getElementById('hostCardPrice').value) || 0.5,
+                round: parseFloat(document.getElementById('hostRoundSelect').value) || 0.5,
+                tombolino: document.getElementById('hostTombolinoSelect').value === '1'
+            };
+            const roomData = {
+                status: 'lobby',
+                drawn: [],
+                wonPrizes: [],
+                config,
+                players: {
+                    [online.playerId]: { name, isHost: true, cardCount: online.role === 'bank' ? 0 : activeDeck.length }
                 }
+            };
+            fbDb.ref('rooms/' + code).set(roomData).then(() => {
+                attachRoomListeners(code);
+                closeModal('onlineModal');
+                document.getElementById('homeOverlay').classList.add('hidden');
+                showToast(`Stanza ${code} creata!`);
             });
+        });
 
-            async function handleImagePicked(file) {
-                if (!file) return;
-                try {
-                    const comp = await compressImageFile(file);
-                    currentScanBase64 = comp.base64;
-                    currentScanMime = comp.mimeType;
-                    document.getElementById('scanPreviewImg').src = comp.dataUrl;
-                    setScanStep('preview');
-                } catch (e) {
-                    showScanError('Impossibile leggere la foto selezionata.');
-                }
-            }
-            cameraInput.addEventListener('change', (e) => handleImagePicked(e.target.files[0]));
-            galleryInput.addEventListener('change', (e) => handleImagePicked(e.target.files[0]));
-
-            document.getElementById('btnAnalyzeAI').addEventListener('click', async () => {
-                if (!currentScanBase64) return;
-                setScanStep('loading');
-                try {
-                    const resp = await fetch('/api/scan', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            imageBase64: currentScanBase64,
-                            mimeType: currentScanMime,
-                            maxCards: MAX_CARDS_LIMIT
-                        })
-                    });
-                    const data = await resp.json();
-                    if (!resp.ok) throw new Error(data.error || `Errore ${resp.status}`);
-                    showScanResult(data.cards);
-                } catch (err) {
-                    setScanStep('preview');
-                    showScanError(`Scansione non riuscita: ${err.message}`);
-                }
+        document.getElementById('btnJoinRoom').addEventListener('click', () => {
+            if (!fbDb) { showToast('Firebase non disponibile offline'); return; }
+            const name = document.getElementById('onlinePlayerName').value.trim() || 'Giocatore';
+            try { localStorage.setItem('tomboleo_player_name', name); } catch (e) {}
+            const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
+            if (!code) { showToast('Inserisci il codice stanza'); return; }
+            fbDb.ref('rooms/' + code).once('value').then(snap => {
+                if (!snap.exists()) { showToast('Stanza non trovata'); return; }
+                online.active = true; online.isHost = false; online.playerName = name;
+                fbDb.ref(`rooms/${code}/players/${online.playerId}`).set({ name, isHost: false, cardCount: activeDeck.length });
+                attachRoomListeners(code);
+                closeModal('onlineModal');
+                document.getElementById('homeOverlay').classList.add('hidden');
+                showToast(`Entrato in ${code}!`);
             });
+        });
 
-            document.getElementById('btnSaveScanSeries').addEventListener('click', () => {
-                if (!pendingScanCards) return;
-                const name = document.getElementById('scanSeriesName').value.trim() || `Foto ${savedSeries.length}`;
-                saveAndApplySeries(`scan_${Date.now()}`, name, pendingScanCards, false);
-                setScanStep('pick');
-            });
+        document.getElementById('copyRoomBtn').addEventListener('click', async () => {
+            if (!online.roomCode) return;
+            try { await navigator.clipboard.writeText(online.roomCode); showToast(`Copiato: ${online.roomCode}`); }
+            catch (e) { showToast(online.roomCode); }
+        });
+        document.getElementById('hostStartBtn').addEventListener('click', () => {
+            if (online.isHost && online.roomRef) online.roomRef.child('status').set('playing');
+        });
+        document.getElementById('hostDrawBtn').addEventListener('click', hostDrawRandom);
+        document.getElementById('hostUndoBtn').addEventListener('click', () => {
+            if (!online.isHost || !online.roomRef || !state.drawn.length) return;
+            online.roomRef.child('drawn').set(state.drawn.slice(0, -1));
+        });
+    }
 
-            document.getElementById('btnAddScanToDeck').addEventListener('click', () => {
-                if (!pendingScanCards) return;
-                const name = document.getElementById('scanSeriesName').value.trim() || `Spaiata ${savedSeries.length}`;
-                saveAndApplySeries(`scan_${Date.now()}`, name, pendingScanCards, true);
-                setScanStep('pick');
-            });
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+    });
 
-            // Generatore Deterministico
-            document.getElementById('btnRunGenerator').addEventListener('click', () => {
-                const segno = document.getElementById('genSegno').value;
-                const colore = document.getElementById('genColore').value;
-                const giorno = document.getElementById('genGiorno').value || '1';
-                const iniziale = (document.getElementById('genIniziale').value || 'A').charAt(0);
-                const res = generaSerieTombola({ segno, colore, giorno, iniziale });
-
-                const cards = res.serie.map((grid, idx) => ({
-                    id: idx + 1,
-                    rows: grid.map(r => r.filter(n => n !== null))
-                }));
-                pendingGenResult = { ...res, cards, label: `${segno} ${colore} ${giorno}${iniziale.toUpperCase()}` };
-                document.getElementById('genMeta').textContent = `Chiave: ${res.chiave} · Seed: ${res.seed}`;
-                renderMiniPreview('genMiniPreview', cards);
-                document.getElementById('genResultBox').classList.remove('hidden');
-            });
-
-            document.getElementById('btnShareGen').addEventListener('click', () => {
-                if (!pendingGenResult) return;
-                const text = `Tombola Napoletana — Usa la mia stessa serie su ${location.origin}\nChiave: ${pendingGenResult.chiave}`;
-                if (navigator.share) {
-                    navigator.share({ title: 'Serie Tombola', text }).catch(() => {});
-                } else if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).then(() => showToast('Serie copiata!')).catch(() => {});
-                }
-            });
-
-            document.getElementById('btnSaveGenSeries').addEventListener('click', () => {
-                if (!pendingGenResult) return;
-                saveAndApplySeries(`gen_${pendingGenResult.seed}`, pendingGenResult.label, pendingGenResult.cards, false);
-            });
-
-            document.getElementById('btnAddGenToDeck').addEventListener('click', () => {
-                if (!pendingGenResult) return;
-                saveAndApplySeries(`gen_${pendingGenResult.seed}`, pendingGenResult.label, pendingGenResult.cards, true);
-            });
-
-            window.addEventListener('keydown', (e) => {
-                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-                if (e.key >= '0' && e.key <= '9') {
-                    digitBuffer += e.key;
-                    if (digitBuffer.length === 2) {
-                        const val = parseInt(digitBuffer, 10);
-                        digitBuffer = '';
-                        if (val >= 1 && val <= 90) toggleNumber(val, true);
-                    } else {
-                        setDisplay(`Digitato: ${digitBuffer}_`, false, true);
-                    }
-                } else if (e.key === 'Enter' && digitBuffer) {
-                    const val = parseInt(digitBuffer, 10);
-                    digitBuffer = '';
-                    if (val >= 1 && val <= 90) toggleNumber(val, true);
-                } else if (e.key === 'Backspace') {
-                    digitBuffer = digitBuffer.slice(0, -1);
-                    setDisplay(digitBuffer ? `Digitato: ${digitBuffer}_` : 'Digita numero (1–90)', false, !!digitBuffer);
-                }
-            });
-        }
-
-        /* =========================================================
-           AVVIO
-           ========================================================= */
-        loadAllData();
-        buildCardsDOM();
+    function bootApp() {
+        if (bootApp._done) return;
+        bootApp._done = true;
+        registerPwaManifest();
+        try {
+            const savedName = localStorage.getItem('tomboleo_player_name');
+            if (savedName) document.getElementById('onlinePlayerName').value = savedName;
+        } catch (e) {}
+        loadStorage();
         bindEvents();
-        updateUI();
-    </script>
+    }
+
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp);
+    else bootApp();
+</script>
 </body>
 </html>
