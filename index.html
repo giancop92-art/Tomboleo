@@ -1,73 +1,79 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Tombola Napoletana - Segna Numeri</title>
     <style>
         /* =========================================================
-           RESET & DESIGN TOKENS (100% Self-Contained Vanilla CSS)
+           DESIGN TOKENS — MODERN MOBILE APP UI
            ========================================================= */
         :root {
-            --bg-wood: #1f1410;
-            --bg-wood-deep: #140c09;
-            --bg-panel: #2b1a14;
-            --parchment: #fdf6e3;
-            --parchment-dark: #f2e4c4;
-            --crimson: #7c1d1d;
-            --crimson-dark: #541212;
-            --crimson-light: #9e2a2b;
-            --gold: #d9a036;
-            --gold-bright: #f5c542;
-            --gold-soft: rgba(217, 160, 54, 0.25);
-            --text-cream: #fdf6e3;
-            --text-muted: #cbb89d;
-            --text-dark: #2c1810;
-            --emerald: #1b6e46;
-            --emerald-bright: #228b57;
-            --danger: #b91c1c;
-            --radius-sm: 6px;
-            --radius-md: 10px;
-            --radius-lg: 14px;
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --font-serif: Georgia, "Times New Roman", serif;
+            --bg-app: #0c0c0f;
+            --bg-surface: #16161b;
+            --bg-elevated: #222229;
+            --bg-elevated-active: #2e2e38;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+
+            --card-bg: #faf8f5;
+            --card-header-bg: #f1ede6;
+            --card-empty: #f0ece4;
+            --card-grid-line: rgba(24, 24, 27, 0.08);
+
+            --accent: #be123c;
+            --accent-hover: #9f1239;
+            --accent-soft: rgba(190, 18, 60, 0.14);
+            --amber: #f59e0b;
+            --amber-light: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --success: #10b981;
+
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-dark: #18181b;
+            --text-dark-muted: #71717a;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
         }
 
-        *, *::before, *::after {
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
-            margin: 0;
-            padding: 0;
+            height: 100%;
             width: 100%;
-            height: 100dvh;
             overflow: hidden;
-            background: radial-gradient(circle at top, #2e1d16 0%, var(--bg-wood-deep) 100%);
-            color: var(--text-cream);
-            font-family: var(--font-sans);
-            user-select: none;
-            -webkit-user-select: none;
+            background: radial-gradient(120% 60% at 50% 0%, #1c1924 0%, var(--bg-app) 65%);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            touch-action: manipulation;
         }
 
         button {
             font-family: inherit;
             cursor: pointer;
             border: none;
-            outline: none;
             background: none;
             color: inherit;
-            padding: 0;
         }
 
-        button:active {
-            transform: scale(0.95);
-        }
-
-        /* Input file sempre nascosti */
-        input[type="file"].hidden-file-input {
-            display: none !important;
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100dvh;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            position: relative;
         }
 
         .hidden {
@@ -75,27 +81,18 @@
         }
 
         /* =========================================================
-           APP SHELL (ZERO-SCROLL 100dvh)
-           ========================================================= */
-        .app-shell {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-        }
-
-        /* =========================================================
            TOP HEADER & PRIZE STRIP
            ========================================================= */
         .top-header {
             flex-shrink: 0;
-            background: linear-gradient(180deg, #2a1812 0%, #1c100c 100%);
-            border-bottom: 1px solid rgba(217, 160, 54, 0.3);
-            padding: 6px 8px 5px;
+            background: rgba(18, 18, 23, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
             z-index: 10;
         }
 
@@ -103,73 +100,62 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
-            min-height: 32px;
+            gap: 8px;
         }
 
-        .header-left {
+        .brand-wrap {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             min-width: 0;
             flex: 1;
         }
 
-        .counter-badge {
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(217, 160, 54, 0.45);
-            color: var(--gold-bright);
-            font-weight: 800;
-            font-size: 12px;
-            padding: 4px 7px;
-            border-radius: var(--radius-sm);
+        .count-pill {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+            padding: 4px 8px;
+            border-radius: 999px;
             white-space: nowrap;
-            flex-shrink: 0;
         }
 
-        .counter-badge span.dim {
-            opacity: 0.6;
-            font-weight: 600;
-        }
-
-        .recent-pills {
+        .last-strip {
             display: flex;
             align-items: center;
             gap: 4px;
             overflow: hidden;
-            min-width: 0;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
         }
 
-        .recent-pill {
-            background: var(--crimson);
-            color: var(--text-cream);
-            border: 1px solid var(--gold);
-            font-weight: 800;
-            font-size: 12px;
-            min-width: 26px;
-            height: 24px;
-            padding: 0 5px;
-            border-radius: 999px;
+        .last-ball {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .recent-pill.latest {
-            background: var(--gold-bright);
-            color: var(--text-dark);
-            border-color: #fff;
-            box-shadow: 0 0 8px rgba(245, 197, 66, 0.5);
-        }
-
-        .recent-empty {
+            min-width: 22px;
+            height: 22px;
+            padding: 0 4px;
+            border-radius: 7px;
             font-size: 11px;
-            color: var(--text-muted);
-            font-style: italic;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .last-ball.latest {
+            background: var(--amber);
+            color: #18181b;
+            border-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
         }
 
         .header-actions {
@@ -179,744 +165,585 @@
             flex-shrink: 0;
         }
 
-        .btn-hdr {
-            background: rgba(217, 160, 54, 0.16);
-            border: 1px solid rgba(217, 160, 54, 0.45);
-            color: var(--text-cream);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 8px;
+        .icon-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             border-radius: var(--radius-sm);
+            height: 28px;
+            padding: 0 8px;
+            font-size: 11px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 4px;
             white-space: nowrap;
+            transition: background 0.12s ease, transform 0.1s ease;
         }
 
-        .btn-hdr:hover {
-            background: rgba(217, 160, 54, 0.28);
+        .icon-btn:active {
+            background: var(--bg-elevated-active);
+            transform: scale(0.95);
         }
 
-        .btn-hdr.danger {
-            background: rgba(158, 42, 43, 0.4);
-            border-color: rgba(239, 68, 68, 0.45);
-            color: #fecaca;
-            padding: 5px 9px;
-            font-size: 13px;
+        .icon-btn.danger {
+            background: rgba(190, 18, 60, 0.18);
+            border-color: rgba(190, 18, 60, 0.35);
+            color: #fda4af;
         }
 
-        /* Barra Premi */
-        .prizes-strip {
+        .prize-strip {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             overflow-x: auto;
             scrollbar-width: none;
         }
 
-        .prizes-strip::-webkit-scrollbar {
+        .prize-strip::-webkit-scrollbar {
             display: none;
         }
 
-        .prize-pill {
+        .prize-chip {
             flex: 1;
-            min-width: 0;
+            min-width: 54px;
             text-align: center;
             font-size: 10px;
-            font-weight: 700;
-            padding: 4px 4px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            padding: 4px 6px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(217, 160, 54, 0.35);
-            color: var(--gold-bright);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             white-space: nowrap;
-            transition: background 0.15s, color 0.15s, opacity 0.15s;
+            transition: all 0.15s ease;
         }
 
-        .prize-pill.claimed {
-            background: rgba(0, 0, 0, 0.35);
-            border-color: rgba(255, 255, 255, 0.12);
-            color: #8c7a6b;
+        .prize-chip.claimed {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.28);
             text-decoration: line-through;
-            opacity: 0.7;
         }
 
         /* =========================================================
-           MAIN CARDS AREA (6 CARTELLE SIMULTANEE, ZERO SCROLL)
+           GRIGLIA DELLE CARTELLE (Adattiva: 1-6 fissa, 7-18 scrollabile)
            ========================================================= */
         .cards-stage {
             flex: 1;
             min-height: 0;
-            padding: 6px;
-            display: flex;
-            flex-direction: column;
+            padding: 7px 8px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+            gap: 7px;
             overflow: hidden;
         }
 
-        .cards-grid {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 6px;
+        .cards-stage.scrollable {
+            grid-template-rows: none;
+            grid-auto-rows: minmax(112px, 1fr);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 14px;
         }
 
-        .cards-grid.count-4 {
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-        }
-
-        .cards-grid.count-2 {
-            grid-template-columns: 1fr;
-            grid-template-rows: repeat(2, 1fr);
-        }
-
-        @media (orientation: landscape) and (min-width: 600px) {
-            .cards-grid {
-                grid-template-columns: repeat(3, 1fr);
-                grid-template-rows: repeat(2, 1fr);
+        @media (orientation: landscape) and (min-width: 640px) {
+            .cards-stage {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(2, minmax(0, 1fr));
             }
-            .cards-grid.count-2 {
-                grid-template-columns: repeat(2, 1fr);
-                grid-template-rows: 1fr;
+            .cards-stage.scrollable {
+                grid-template-rows: none;
+                grid-auto-rows: minmax(120px, 1fr);
             }
         }
 
         .tombola-card {
-            background: var(--parchment);
-            border: 2px solid var(--crimson);
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: var(--radius-md);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
             min-height: 0;
             min-width: 0;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, order 0.25s ease;
         }
 
         .tombola-card.has-latest {
-            border-color: var(--gold-bright);
-            box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 4px 16px rgba(245, 197, 66, 0.35);
+            border-color: var(--amber);
+            box-shadow: 0 0 0 1.5px var(--amber), 0 6px 18px rgba(245, 158, 11, 0.22);
         }
 
         .card-header {
-            flex-shrink: 0;
-            background: linear-gradient(90deg, var(--crimson-dark), var(--crimson));
-            color: var(--text-cream);
-            padding: 2px 6px;
+            background: var(--card-header-bg);
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--card-grid-line);
+            padding: 3px 7px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 4px;
-            min-height: 20px;
-            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
         }
 
-        .card-title-group {
+        .card-title-wrap {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .card-name {
-            font-family: var(--font-serif);
-            font-weight: 700;
-            font-size: 11px;
-            color: var(--gold-bright);
-            white-space: nowrap;
+        .card-owner-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .card-badge {
             font-size: 9px;
-            font-weight: 800;
-            padding: 1px 5px;
+            font-weight: 700;
+            padding: 1px 6px;
             border-radius: 999px;
-            background: var(--gold-bright);
-            color: var(--text-dark);
-            text-transform: uppercase;
+            background: rgba(24, 24, 27, 0.08);
+            color: var(--text-dark-muted);
             white-space: nowrap;
         }
 
+        .card-badge:empty {
+            display: none;
+        }
+
         .card-badge.near {
-            background: #f97316;
-            color: #fff;
-            animation: pulseNear 1.1s infinite;
+            background: var(--amber);
+            color: #18181b;
         }
 
-        @keyframes pulseNear {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.65; }
-        }
-
-        .card-zoom-btn {
+        .zoom-btn {
             font-size: 11px;
-            color: rgba(253, 246, 227, 0.85);
             padding: 0 2px;
-            line-height: 1;
+            opacity: 0.55;
+            transition: opacity 0.15s ease;
+        }
+
+        .zoom-btn:active {
+            opacity: 1;
         }
 
         .card-grid {
             flex: 1;
             min-height: 0;
             display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            background: rgba(124, 29, 29, 0.22);
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
             gap: 1px;
-            padding: 1px;
+            background: var(--card-grid-line);
         }
 
         .cell {
-            background: var(--parchment);
+            background: var(--card-bg);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: clamp(10px, 2.8vw, 15px);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
+            font-size: clamp(11px, 2.9vw, 15px);
             color: var(--text-dark);
             position: relative;
             overflow: hidden;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .cell.empty {
-            background: var(--parchment-dark);
-            opacity: 0.65;
+            background: var(--card-empty);
         }
 
         .cell.num {
             cursor: pointer;
         }
 
+        .cell.hot-row {
+            background: #fef3c7;
+        }
+
         .cell.num.marked {
-            background: var(--crimson);
-            color: var(--gold-bright);
-            box-shadow: inset 0 0 0 1.5px var(--gold);
+            background: var(--card-bg);
+            color: #ffffff;
+            z-index: 1;
+        }
+
+        .cell.num.marked.hot-row {
+            background: #fef3c7;
+        }
+
+        .cell.num.marked::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 6px;
+            background: var(--accent);
+            box-shadow: 0 1px 3px rgba(190, 18, 60, 0.3);
+            z-index: -1;
         }
 
         .cell.num.marked.latest,
         .cell.num.latest {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            color: #1c1917;
-            font-weight: 900;
-            box-shadow: inset 0 0 0 2px #ffffff, 0 0 10px rgba(251, 191, 36, 0.9);
+            color: #18181b;
+            font-weight: 800;
             z-index: 3;
-            animation: latestPulse 1.6s ease-in-out infinite;
         }
 
-        @keyframes latestPulse {
-            0%, 100% {
-                box-shadow: inset 0 0 0 2px #ffffff, 0 0 6px rgba(251, 191, 36, 0.75);
-                transform: scale(1);
-            }
-            50% {
-                box-shadow: inset 0 0 0 2px #fffbeb, 0 0 14px rgba(251, 191, 36, 1);
-                transform: scale(1.04);
-            }
-        }
-
-        .cell.num.flash {
-            animation: goldFlash 0.85s ease-out;
-        }
-
-        @keyframes goldFlash {
-            0% { background: #fff3b0; color: #541212; transform: scale(1.12); z-index: 2; }
-            45% { background: var(--gold-bright); color: #541212; }
-            100% { transform: scale(1); }
+        .cell.num.marked.latest::before,
+        .cell.num.latest::before {
+            content: '';
+            position: absolute;
+            inset: 1.5px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, var(--amber-light) 0%, var(--amber) 100%);
+            box-shadow: 0 0 0 1.5px #ffffff, 0 2px 8px rgba(245, 158, 11, 0.55);
+            z-index: -1;
         }
 
         /* =========================================================
-           BOTTOM INTEGRATED THUMB KEYPAD
+           BOTTOM INTEGRATED KEYPAD (Native App Style)
            ========================================================= */
         .keypad-dock {
             flex-shrink: 0;
-            background: linear-gradient(180deg, #251610 0%, #160d0a 100%);
-            border-top: 1px solid rgba(217, 160, 54, 0.35);
-            padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+            background: rgba(20, 20, 25, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-subtle);
+            padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
             z-index: 15;
         }
 
         .keypad-bar {
             display: flex;
             align-items: center;
-            gap: 5px;
-            height: 36px;
+            gap: 6px;
         }
 
-        .keypad-display {
+        .num-display {
             flex: 1;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(217, 160, 54, 0.35);
-            border-radius: var(--radius-sm);
-            padding: 0 10px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--gold-bright);
-            min-width: 0;
-        }
-
-        .keypad-display .hint {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-muted);
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            transition: border-color 0.15s ease, color 0.15s ease;
         }
 
-        .keypad-display .ok-msg {
+        .num-display.active {
+            color: var(--text-primary);
+            border-color: var(--amber);
+        }
+
+        .num-display.hit {
             color: #6ee7b7;
-            font-size: 12px;
+            border-color: rgba(16, 185, 129, 0.55);
         }
 
-        .btn-kp-ctrl {
-            height: 100%;
-            min-width: 38px;
-            padding: 0 9px;
-            border-radius: var(--radius-sm);
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(217, 160, 54, 0.3);
-            color: var(--text-cream);
-            font-size: 15px;
-            font-weight: 800;
+        .kp-action {
+            height: 36px;
+            min-width: 40px;
+            padding: 0 10px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            transition: background 0.1s ease, transform 0.08s ease;
         }
 
-        .btn-kp-ctrl.confirm {
-            background: var(--emerald);
-            border-color: #34d399;
-            color: #fff;
+        .kp-action:active {
+            background: var(--bg-elevated-active);
+            transform: scale(0.95);
         }
 
-        .btn-kp-ctrl.undo {
-            background: rgba(217, 160, 54, 0.2);
-            color: var(--gold-bright);
+        .kp-action.ok {
+            background: var(--success);
+            border-color: transparent;
+            color: #ffffff;
+            font-weight: 700;
         }
 
-        .keypad-digits {
+        .keypad-grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 5px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 6px;
         }
 
-        .keypad-digits.collapsed {
+        .keypad-grid.collapsed {
             display: none;
         }
 
         .btn-digit {
             height: 40px;
-            border-radius: var(--radius-sm);
-            background: linear-gradient(180deg, #3c251c 0%, #2a1812 100%);
-            border: 1px solid rgba(217, 160, 54, 0.35);
-            color: var(--text-cream);
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             font-size: 18px;
-            font-weight: 800;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            transition: background 0.08s ease, transform 0.08s ease;
         }
 
         .btn-digit:active {
-            background: var(--gold);
-            color: var(--text-dark);
+            background: var(--accent);
+            border-color: transparent;
+            color: #ffffff;
+            transform: scale(0.95);
         }
 
         /* =========================================================
-           TOAST & WIN BANNER
+           MODALI
            ========================================================= */
-        .toast {
-            position: fixed;
-            top: 56px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(20, 12, 9, 0.94);
-            color: var(--gold-bright);
-            border: 1px solid var(--gold);
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            z-index: 90;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-            pointer-events: none;
-            display: none;
-        }
-
-        .toast.show {
-            display: block;
-        }
-
-        .win-banner {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: min(90vw, 330px);
-            background: linear-gradient(160deg, var(--crimson) 0%, var(--crimson-dark) 100%);
-            border: 3px solid var(--gold-bright);
-            border-radius: var(--radius-lg);
-            padding: 18px;
-            text-align: center;
-            z-index: 80;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .win-banner.open {
-            display: flex;
-        }
-
-        .win-title {
-            font-family: var(--font-serif);
-            font-size: 24px;
-            font-weight: 900;
-            color: var(--gold-bright);
-            margin: 0;
-        }
-
-        .win-sub {
-            font-size: 14px;
-            color: var(--text-cream);
-            margin: 0;
-        }
-
-        .win-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 4px;
-        }
-
-        /* Canvas coriandoli per Tombola */
-        .confetti-canvas {
+        .modal-backdrop {
             position: fixed;
             inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 85;
-            display: none;
-        }
-
-        .confetti-canvas.active {
-            display: block;
-        }
-
-        /* Pulsanti prova canzoncine */
-        .sound-test-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .sound-test-btn {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: var(--radius-md);
-            background: #fff;
-            border: 1px solid rgba(124, 29, 29, 0.28);
-            color: var(--text-dark);
-            font-weight: 800;
-            font-size: 13px;
-            text-align: left;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
-        }
-
-        .sound-test-btn:active {
-            background: #fef3c7;
-            border-color: var(--gold);
-        }
-
-        .sound-test-btn.tombola-btn {
-            background: linear-gradient(90deg, var(--crimson) 0%, #9e2a2b 100%);
-            color: var(--gold-bright);
-            border-color: var(--gold);
-        }
-
-        .sound-test-desc {
-            font-size: 11px;
-            font-weight: 600;
-            opacity: 0.75;
-        }
-
-        /* =========================================================
-           MODALS (SEMPRE NASCOSTI DI DEFAULT: display: none)
-           ========================================================= */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 60;
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 14px;
+            z-index: 100;
         }
 
-        .modal-overlay.open {
+        .modal-backdrop.open {
             display: flex;
         }
 
-        .modal-box {
-            background: var(--parchment);
-            color: var(--text-dark);
-            border: 2px solid var(--crimson);
-            border-radius: var(--radius-lg);
+        .modal-card {
             width: 100%;
-            max-width: 520px;
-            max-height: 92dvh;
+            max-width: 460px;
+            max-height: 90dvh;
+            background: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
         }
 
-        .modal-box.small {
-            max-width: 320px;
-        }
-
-        .modal-box.fullscreen-board {
-            max-width: 620px;
-            height: 92dvh;
-        }
-
-        .modal-head {
-            flex-shrink: 0;
-            background: linear-gradient(90deg, var(--crimson-dark), var(--crimson));
-            color: var(--text-cream);
-            padding: 10px 14px;
+        .modal-header {
+            background: #faf8f5;
+            color: var(--text-dark);
+            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+            padding: 12px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
         }
 
-        .modal-head h2 {
-            margin: 0;
-            font-family: var(--font-serif);
-            font-size: 16px;
-            color: var(--gold-bright);
-        }
-
-        .btn-close-modal {
-            background: rgba(0, 0, 0, 0.3);
-            color: #fff;
-            font-weight: 800;
-            font-size: 14px;
-            width: 30px;
-            height: 30px;
-            border-radius: var(--radius-sm);
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(24, 24, 27, 0.07);
+            color: var(--text-dark);
+            font-size: 18px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
         }
 
         .modal-body {
-            flex: 1;
-            min-height: 0;
+            padding: 12px 14px;
             overflow-y: auto;
-            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        /* Tabellone 1-90 senza scroll */
-        .board-90-grid {
-            flex: 1;
-            min-height: 0;
+        .board-grid {
             display: grid;
-            grid-template-columns: repeat(10, 1fr);
-            grid-template-rows: repeat(9, 1fr);
-            gap: 3px;
-            padding: 8px;
-            background: #23140e;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 4px;
         }
 
-        .board-cell {
-            background: var(--parchment);
+        .board-num {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background: #f4f4f5;
             color: var(--text-dark);
-            border-radius: 5px;
-            font-weight: 800;
-            font-size: clamp(11px, 3.2vw, 16px);
+            border: 1px solid rgba(24, 24, 27, 0.06);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgba(124, 29, 29, 0.25);
         }
 
-        .board-cell.marked {
-            background: var(--crimson);
-            color: var(--gold-bright);
-            border-color: var(--gold);
+        .board-num.marked {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: transparent;
         }
 
-        .board-cell.marked.latest,
-        .board-cell.latest {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            color: #1c1917;
-            border-color: #ffffff;
-            box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
-            z-index: 2;
-            animation: latestPulse 1.6s ease-in-out infinite;
+        .board-num.latest {
+            background: var(--amber);
+            color: #18181b;
+            border-color: transparent;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
         }
 
-        /* Zoom singola cartella */
         .zoom-grid {
             display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            grid-template-rows: repeat(3, 54px);
-            gap: 2px;
-            background: rgba(124, 29, 29, 0.3);
-            padding: 2px;
-            border-radius: var(--radius-sm);
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            grid-template-rows: repeat(3, 56px);
+            gap: 1px;
+            background: var(--card-grid-line);
+            border: 1px solid var(--card-grid-line);
+            border-radius: 10px;
+            overflow: hidden;
         }
 
         .zoom-grid .cell {
-            font-size: 18px;
+            font-size: 19px;
         }
 
-        /* Bottoni generici nei modali */
-        .btn-primary {
-            background: var(--crimson);
-            color: var(--gold-bright);
-            font-weight: 800;
-            font-size: 13px;
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn-gold {
-            background: var(--gold-bright);
-            color: var(--text-dark);
-            font-weight: 800;
-            font-size: 13px;
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn-emerald {
-            background: var(--emerald);
-            color: #fff;
-            font-weight: 800;
-            font-size: 14px;
-            padding: 11px 14px;
-            border-radius: var(--radius-md);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            width: 100%;
-        }
-
-        .btn-emerald:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: #e2d5bc;
-            color: var(--text-dark);
-            font-weight: 700;
-            font-size: 13px;
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-            font-weight: 800;
-            font-size: 13px;
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-        }
-
-        /* Tabs Serie */
-        .modal-tabs {
-            flex-shrink: 0;
+        .sound-test-list {
             display: flex;
-            background: var(--parchment-dark);
-            border-bottom: 1px solid rgba(124, 29, 29, 0.2);
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sound-test-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #f4f4f5;
+            border: 1px solid rgba(24, 24, 27, 0.06);
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .sound-test-btn:active {
+            background: #e4e4e7;
+        }
+
+        .sound-test-desc {
+            font-weight: 400;
+            font-size: 11px;
+            color: var(--text-dark-muted);
+        }
+
+        .tabs-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #f4f4f5;
+            padding: 4px;
+            gap: 4px;
+            border-bottom: 1px solid rgba(24, 24, 27, 0.06);
+            flex-shrink: 0;
         }
 
         .tab-btn {
-            flex: 1;
-            padding: 10px 8px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #6b4e3d;
-            border-bottom: 3px solid transparent;
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark-muted);
         }
 
         .tab-btn.active {
-            color: var(--crimson);
-            border-bottom-color: var(--crimson);
-            background: var(--parchment);
+            background: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         }
 
-        .photo-actions-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .preview-box {
-            background: #fff;
-            border: 1px solid rgba(124, 29, 29, 0.25);
-            border-radius: var(--radius-md);
-            padding: 8px;
+        .scan-step-bar {
             display: flex;
-            flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dark);
         }
 
-        .preview-box img {
-            width: 100%;
-            max-height: 200px;
-            object-fit: contain;
-            border-radius: var(--radius-sm);
-            background: #f3f0ea;
+        .step-back-btn {
+            background: #f4f4f5;
+            color: var(--text-dark);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(24, 24, 27, 0.08);
         }
 
-        .loading-box {
-            background: #fff8e7;
-            border: 1px solid var(--gold);
-            border-radius: var(--radius-md);
-            padding: 18px;
+        .scan-dropzone {
+            border: 2px dashed rgba(24, 24, 27, 0.16);
+            border-radius: 14px;
+            background: #faf8f5;
+            padding: 20px 14px;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+        }
+
+        .scan-dropzone-icon {
+            font-size: 30px;
+            line-height: 1;
+        }
+
+        .scan-dropzone-text {
+            font-size: 12px;
+            color: var(--text-dark-muted);
+            line-height: 1.4;
         }
 
         .spinner {
-            width: 30px;
-            height: 30px;
-            border: 4px solid rgba(124, 29, 29, 0.2);
-            border-top-color: var(--crimson);
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(190, 18, 60, 0.15);
+            border-top-color: var(--accent);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
@@ -925,294 +752,289 @@
             to { transform: rotate(360deg); }
         }
 
-        .error-box {
-            background: #fee2e2;
-            border: 1px solid #ef4444;
-            color: #991b1b;
-            padding: 10px;
-            border-radius: var(--radius-md);
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .verify-section {
-            border-top: 1px solid rgba(124, 29, 29, 0.2);
-            padding-top: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .text-input {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid rgba(124, 29, 29, 0.4);
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            font-weight: 700;
-            background: #fff;
-            color: var(--text-dark);
-        }
-
-        .integrity-box {
-            padding: 9px 10px;
-            border-radius: var(--radius-sm);
-            font-size: 12px;
-            font-weight: 700;
-            line-height: 1.4;
-        }
-
-        .integrity-box.ok {
-            background: #dcfce7;
-            border: 1px solid #22c55e;
-            color: #166534;
-        }
-
-        .integrity-box.warn {
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            color: #92400e;
-        }
-
-        .edit-cards-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 8px;
-        }
-
-        @media (min-width: 480px) {
-            .edit-cards-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .edit-card-box {
-            background: #fff;
-            border: 1px solid rgba(124, 29, 29, 0.3);
-            border-radius: var(--radius-sm);
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .edit-card-title {
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--crimson);
-        }
-
-        .edit-row-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 4px;
-        }
-
-        .draft-num-input {
-            width: 100%;
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
             text-align: center;
-            padding: 5px 2px;
-            font-size: 13px;
-            font-weight: 800;
-            border-radius: 5px;
-            border: 1px solid #cbb89d;
-            background: var(--parchment);
+        }
+
+        .btn-secondary {
+            background: #f4f4f5;
             color: var(--text-dark);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 12px;
+            border: 1px solid rgba(24, 24, 27, 0.08);
         }
 
-        .draft-num-input.invalid {
-            border-color: #dc2626;
-            background: #fee2e2;
-            color: #991b1b;
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
         }
 
-        .draft-num-input.selected {
-            outline: 2px solid var(--gold-bright);
-            border-color: var(--crimson);
-            background: #fef3c7;
-        }
-
-        .paste-box {
-            background: #fff;
-            border: 1px solid rgba(124, 29, 29, 0.3);
-            border-radius: var(--radius-md);
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
 
-        .paste-textarea {
-            width: 100%;
-            min-height: 92px;
-            padding: 8px;
-            border: 1px solid #cbb89d;
-            border-radius: var(--radius-sm);
-            font-family: inherit;
-            font-size: 13px;
-            color: var(--text-dark);
-            background: var(--parchment);
-            resize: vertical;
-        }
-
-        .missing-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 6px;
-        }
-
-        .missing-chip {
-            background: #fff;
-            border: 1px solid #ea580c;
-            color: #9a3412;
-            font-weight: 800;
+        .field label {
+            display: block;
             font-size: 11px;
-            padding: 3px 7px;
-            border-radius: 999px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-dark-muted);
         }
 
-        .missing-chip:active {
-            background: #ea580c;
-            color: #fff;
+        .field input, .field select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(24, 24, 27, 0.14);
+            background: #ffffff;
+            color: var(--text-dark);
+            font-size: 13px;
+            font-family: inherit;
         }
 
-        /* Selettore modalità scansione (senza chiavi API) */
-        .scan-mode-row {
+        .preview-img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 1px solid rgba(24, 24, 27, 0.1);
+            background: #18181b;
+        }
+
+        .status-box {
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .status-box.info { background: #fef3c7; color: #92400e; }
+        .status-box.error { background: #fee2e2; color: #991b1b; }
+        .status-box.ok { background: #dcfce7; color: #166534; }
+
+        .mini-cards-preview {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 6px;
         }
 
-        .scan-mode-btn {
-            padding: 8px 6px;
-            border-radius: var(--radius-sm);
-            border: 1px solid rgba(124, 29, 29, 0.3);
-            background: #fff;
-            color: #5c4033;
-            font-size: 12px;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .scan-mode-btn.active {
-            background: var(--crimson);
-            color: var(--gold-bright);
-            border-color: var(--crimson);
-        }
-
-        .ocr-progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(124, 29, 29, 0.15);
-            border-radius: 999px;
+        .mini-card {
+            border: 1px solid rgba(24, 24, 27, 0.12);
+            border-radius: 8px;
             overflow: hidden;
+            background: #ffffff;
         }
 
-        .ocr-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--crimson), var(--gold));
-            transition: width 0.2s ease;
+        .mini-card-title {
+            background: #f4f4f5;
+            color: var(--text-dark);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-bottom: 1px solid rgba(24, 24, 27, 0.08);
         }
 
-        /* Lista Serie Salvate */
+        .mini-card-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 1px;
+            background: rgba(24, 24, 27, 0.08);
+        }
+
+        .mini-cell {
+            background: #ffffff;
+            text-align: center;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 2px 0;
+            color: var(--text-dark);
+        }
+
+        .mini-cell.empty {
+            background: #f4f4f5;
+        }
+
+        .mini-cell.dup {
+            background: #fef08a;
+            color: #991b1b;
+        }
+
         .saved-item {
-            background: #fff;
-            border: 1px solid rgba(124, 29, 29, 0.25);
-            border-radius: var(--radius-md);
-            padding: 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            padding: 10px 10px;
+            border-radius: 10px;
+            background: #fafafa;
+            border: 1px solid rgba(24, 24, 27, 0.08);
         }
 
         .saved-item.active {
-            background: #fef3c7;
-            border-color: var(--crimson);
+            border: 1.5px solid var(--accent);
+            background: #fff1f2;
         }
 
-        .saved-meta {
-            min-width: 0;
-        }
-
-        .saved-name {
-            font-weight: 800;
-            font-size: 14px;
-            color: var(--text-dark);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .active-tag {
-            font-size: 10px;
-            background: var(--emerald);
-            color: #fff;
-            padding: 2px 6px;
-            border-radius: 999px;
-        }
-
-        .saved-sub {
-            font-size: 11px;
-            color: #6b4e3d;
-            margin-top: 2px;
-        }
-
-        .saved-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .saved-check {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
             flex-shrink: 0;
+        }
+
+        .deck-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #faf8f5;
+            border: 1px solid rgba(24, 24, 27, 0.08);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .row-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row-btns > * {
+            flex: 1;
+        }
+
+        /* Toast & Banner Vincita con azione rapida */
+        .toast {
+            position: fixed;
+            top: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 24, 27, 0.94);
+            color: #ffffff;
+            border: 1px solid var(--border-strong);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 200;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+
+        .win-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(24, 24, 27, 0.97);
+            border: 1.5px solid var(--amber);
+            color: var(--amber-light);
+            padding: 20px 24px 16px;
+            border-radius: 18px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            z-index: 220;
+            min-width: 260px;
+            max-width: 90vw;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .win-banner small {
+            display: block;
+            font-size: 13px;
+            color: #e4e4e7;
+            font-weight: 500;
+        }
+
+        .win-banner-actions {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .win-action-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f4f4f5;
+            white-space: nowrap;
+        }
+
+        .win-action-btn.remove {
+            background: var(--accent);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 210;
         }
     </style>
 </head>
 <body>
     <div class="app-shell">
-        <!-- =========================================================
-             TOP HEADER + PRIZE STRIP
-             ========================================================= -->
+        <!-- HEADER SUPERIORE -->
         <header class="top-header">
             <div class="header-row">
-                <div class="header-left">
-                    <div class="counter-badge"><span id="counterText">0</span><span class="dim">/90</span></div>
-                    <div id="recentNumbers" class="recent-pills">
-                        <span class="recent-empty">Pronto...</span>
-                    </div>
+                <div class="brand-wrap">
+                    <span class="count-pill" id="countPill">0/90</span>
+                    <div class="last-strip" id="lastStrip">Pronto...</div>
                 </div>
                 <div class="header-actions">
-                    <button id="btnAudioToggle" type="button" class="btn-hdr" title="Attiva/Disattiva audio">🔊</button>
-                    <button id="openSoundsBtn" type="button" class="btn-hdr" title="Prova canzoncine">🎵</button>
-                    <button id="openBoardBtn" type="button" class="btn-hdr" title="Tabellone 1-90">⊞ 1-90</button>
-                    <button id="openSeriesBtn" type="button" class="btn-hdr" title="Cambia o scansiona serie">📷 Serie</button>
-                    <button id="openResetBtn" type="button" class="btn-hdr danger" title="Azzera partita">↺</button>
+                    <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="Audio">🔊</button>
+                    <button type="button" class="icon-btn" id="openSoundTestBtn" aria-label="Prova suoni">🎵</button>
+                    <button type="button" class="icon-btn" id="openBoardBtn">⊞ 1-90</button>
+                    <button type="button" class="icon-btn" id="openSeriesBtn">📷 Serie</button>
+                    <button type="button" class="icon-btn danger" id="openResetBtn" aria-label="Nuova partita">↺</button>
                 </div>
             </div>
-            <div id="prizesBar" class="prizes-strip"></div>
+            <div class="prize-strip" id="prizeStrip"></div>
         </header>
 
-        <!-- =========================================================
-             CENTER STAGE: ALL 6 CARDS (ZERO-SCROLL)
-             ========================================================= -->
-        <main class="cards-stage">
-            <div id="cardsGrid" class="cards-grid"></div>
-        </main>
+        <!-- GRIGLIA CARTELLE (ADATTIVA, FINO A 18 CARTELLE, ORDINAMENTO DINAMICO) -->
+        <main class="cards-stage" id="cardsStage"></main>
 
-        <!-- =========================================================
-             BOTTOM INTEGRATED THUMB KEYPAD
-             ========================================================= -->
-        <section class="keypad-dock" aria-label="Tastierino rapido">
+        <!-- TASTIERINO INTEGRATO IN BASSO -->
+        <footer class="keypad-dock">
             <div class="keypad-bar">
-                <div id="keypadDisplay" class="keypad-display">
-                    <span class="hint">Digita numero (1–90)</span>
-                </div>
-                <button id="btnConfirm" type="button" class="btn-kp-ctrl confirm" title="Conferma numero">✓</button>
-                <button id="btnBackspace" type="button" class="btn-kp-ctrl" title="Cancella cifra">⌫</button>
-                <button id="btnUndo" type="button" class="btn-kp-ctrl undo" title="Annulla ultimo estratto">↩</button>
-                <button id="btnToggleKeypad" type="button" class="btn-kp-ctrl" title="Riduci/Espandi tastierino">▾</button>
+                <div class="num-display" id="numDisplay">Digita numero (1–90)</div>
+                <button type="button" class="kp-action ok" id="kpConfirmBtn" aria-label="Conferma">✓</button>
+                <button type="button" class="kp-action" id="kpBackspaceBtn" aria-label="Cancella">⌫</button>
+                <button type="button" class="kp-action" id="kpUndoBtn" aria-label="Annulla ultimo">↩</button>
+                <button type="button" class="kp-action" id="kpToggleBtn" aria-label="Comprimi tastierino">▾</button>
             </div>
-            <div id="keypadDigits" class="keypad-digits">
+            <div class="keypad-grid" id="keypadGrid">
                 <button type="button" class="btn-digit" data-digit="1">1</button>
                 <button type="button" class="btn-digit" data-digit="2">2</button>
                 <button type="button" class="btn-digit" data-digit="3">3</button>
@@ -1224,57 +1046,66 @@
                 <button type="button" class="btn-digit" data-digit="9">9</button>
                 <button type="button" class="btn-digit" data-digit="0">0</button>
             </div>
-        </section>
+        </footer>
     </div>
 
-    <!-- TOAST -->
-    <div id="toastEl" class="toast"></div>
-
-    <!-- CONFETTI CANVAS (TOMBOLA) -->
-    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
-
-    <!-- WIN CELEBRATION BANNER -->
-    <div id="winBanner" class="win-banner">
-        <h3 id="winTitle" class="win-title">🎉 AMBO!</h3>
-        <p id="winSub" class="win-sub">Cartella 1 — Numero 45</p>
-        <div class="win-actions">
-            <button id="btnClaimWin" type="button" class="btn-gold" style="flex:1;">Segna Vinto</button>
-            <button id="btnCloseWin" type="button" class="btn-secondary" style="flex:1;">Chiudi</button>
+    <!-- MODALE: TABELLONE 1-90 -->
+    <div class="modal-backdrop" id="boardModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>⊞ Tabellone 1–90</span>
+                <button type="button" class="modal-close" id="closeBoardBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="board-grid" id="boardGrid"></div>
+            </div>
         </div>
     </div>
 
-    <!-- =========================================================
-         MODALE PROVA CANZONCINE
-         ========================================================= -->
-    <div id="soundsModal" class="modal-overlay">
-        <div class="modal-box small">
-            <div class="modal-head">
-                <h2>🎵 Prova Canzoncine</h2>
-                <button id="closeSoundsBtn" type="button" class="btn-close-modal">✕</button>
+    <!-- MODALE: ZOOM CARTELLA -->
+    <div class="modal-backdrop" id="zoomModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span id="zoomTitle">Cartella</span>
+                <button type="button" class="modal-close" id="closeZoomBtn">×</button>
             </div>
             <div class="modal-body">
-                <p style="margin:0; font-size:12px; color:#4b3629;">
-                    Ascolta la progressione musicale delle vincite (dall'Ambo alla festa di Tombola):
-                </p>
+                <div class="zoom-grid" id="zoomGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: PROVA SUONI -->
+    <div class="modal-backdrop" id="soundTestModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>🎵 Prova Canzoncine</span>
+                <button type="button" class="modal-close" id="closeSoundTestBtn">×</button>
+            </div>
+            <div class="modal-body">
                 <div class="sound-test-list">
+                    <button type="button" class="sound-test-btn" data-test-sound="suspense">
+                        <span>🥁 Suspense (-1) <span class="sound-test-desc">· Rullo di tamburi thriller</span></span>
+                        <span>▶</span>
+                    </button>
                     <button type="button" class="sound-test-btn" data-test-sound="ambo">
-                        <span>🎵 Ambo <span class="sound-test-desc">· Sorriso veloce</span></span>
+                        <span>🔔 Ambo <span class="sound-test-desc">· Motivetto leggero</span></span>
                         <span>▶</span>
                     </button>
                     <button type="button" class="sound-test-btn" data-test-sound="terno">
-                        <span>🎵 Terno <span class="sound-test-desc">· Vivace e saltellante</span></span>
+                        <span>🎶 Terno <span class="sound-test-desc">· Carillon allegro</span></span>
                         <span>▶</span>
                     </button>
                     <button type="button" class="sound-test-btn" data-test-sound="quaterna">
-                        <span>🎶 Quaterna <span class="sound-test-desc">· Festoso e ritmato</span></span>
+                        <span>🥳 Quaterna <span class="sound-test-desc">· Ritmo festoso</span></span>
                         <span>▶</span>
                     </button>
                     <button type="button" class="sound-test-btn" data-test-sound="cinquina">
-                        <span>🎺 Cinquina <span class="sound-test-desc">· Fanfara di festa</span></span>
+                        <span>🎺 Cinquina <span class="sound-test-desc">· Fanfara trionfale</span></span>
                         <span>▶</span>
                     </button>
-                    <button type="button" class="sound-test-btn tombola-btn" data-test-sound="tombola">
-                        <span>🎉 TOMBOLA! <span class="sound-test-desc">· Tarantella + Coriandoli</span></span>
+                    <button type="button" class="sound-test-btn" data-test-sound="tombola">
+                        <span>🎉 Tombola! <span class="sound-test-desc">· Tarantella + Coriandoli</span></span>
                         <span>▶</span>
                     </button>
                 </div>
@@ -1282,149 +1113,178 @@
         </div>
     </div>
 
-    <!-- =========================================================
-         MODALE TABELLONE 1-90 (ZERO SCROLL)
-         ========================================================= -->
-    <div id="boardModal" class="modal-overlay">
-        <div class="modal-box fullscreen-board">
-            <div class="modal-head">
-                <h2>Tabellone 1–90</h2>
-                <button id="closeBoardBtn" type="button" class="btn-close-modal">✕</button>
-            </div>
-            <div id="board90Grid" class="board-90-grid"></div>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         MODALE ZOOM SINGOLA CARTELLA
-         ========================================================= -->
-    <div id="zoomModal" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h2 id="zoomCardTitle">Cartella 1</h2>
-                <button id="closeZoomBtn" type="button" class="btn-close-modal">✕</button>
+    <!-- MODALE: CONFERMA RESET -->
+    <div class="modal-backdrop" id="resetModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>Nuova Partita?</span>
+                <button type="button" class="modal-close" id="closeResetBtn">×</button>
             </div>
             <div class="modal-body">
-                <div id="zoomCardGrid" class="zoom-grid"></div>
-                <div id="zoomCardStats" style="font-size:12px; font-weight:700; color:#541212; text-align:center;"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         MODALE CONFERMA RESET
-         ========================================================= -->
-    <div id="resetModal" class="modal-overlay">
-        <div class="modal-box small">
-            <div class="modal-head">
-                <h2>Nuova Partita?</h2>
-                <button id="closeResetBtn" type="button" class="btn-close-modal">✕</button>
-            </div>
-            <div class="modal-body" style="text-align:center;">
-                <p style="margin:4px 0 8px; font-size:13px; color:#4b3629;">
-                    Tutti i numeri segnati e i premi spuntati verranno azzerati.
-                </p>
-                <div style="display:flex; gap:8px;">
-                    <button id="cancelResetBtn" type="button" class="btn-secondary" style="flex:1;">Annulla</button>
-                    <button id="confirmResetBtn" type="button" class="btn-danger" style="flex:1;">Sì, Azzera</button>
+                <p style="font-size:13px;line-height:1.4;">Tutti i numeri segnati e i premi spuntati verranno azzerati.</p>
+                <div class="row-btns">
+                    <button type="button" class="btn-secondary" id="cancelResetBtn">Annulla</button>
+                    <button type="button" class="btn-primary" id="confirmResetBtn">Sì, Azzera</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- =========================================================
-         MODALE GESTORE SERIE & SCANNER FOTO AI
-         ========================================================= -->
-    <div id="seriesModal" class="modal-overlay">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h2>📷 Le tue Serie di Cartelle</h2>
-                <button id="closeSeriesBtn" type="button" class="btn-close-modal">✕</button>
+    <!-- MODALE: GESTIONE SERIE -->
+    <div class="modal-backdrop" id="seriesModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>📷 Le tue Cartelle</span>
+                <button type="button" class="modal-close" id="closeSeriesBtn">×</button>
             </div>
-
-            <div class="modal-tabs">
-                <button id="tabScanBtn" type="button" class="tab-btn active">📷 Scansiona Foto</button>
-                <button id="tabSavedBtn" type="button" class="tab-btn">📚 Serie Salvate (<span id="savedCountBadge">1</span>)</button>
+            <div class="tabs-row">
+                <button type="button" class="tab-btn active" id="tabScan">📷 Foto</button>
+                <button type="button" class="tab-btn" id="tabGenerate">✨ Genera</button>
+                <button type="button" class="tab-btn" id="tabSaved">📚 Salvate (<span id="savedCount">1</span>)</button>
             </div>
-
             <div class="modal-body">
-                <!-- TAB 1: SCANSIONA FOTO -->
-                <div id="panelScan" style="display:flex; flex-direction:column; gap:10px;">
-                    <p style="margin:0; font-size:12px; color:#4b3629; line-height:1.4;">
-                        Fotografa le tue cartelle (anche tutte e 6 insieme). <strong>Gemini AI</strong> leggerà i numeri in pochi secondi e potrai verificarli subito prima di salvare.
-                    </p>
+                <!-- PANNELLO 1: SCANSIONE FOTO AI LIBERA (1..18 CARTELLE) -->
+                <div id="panelScan" style="display:flex;flex-direction:column;gap:10px;">
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+                    <input type="file" id="galleryInput" accept="image/*" class="hidden">
 
-                    <div class="scan-mode-row">
-                        <button id="mode6Btn" type="button" class="scan-mode-btn active">🗂️ 6 Cartelle insieme</button>
-                        <button id="mode1Btn" type="button" class="scan-mode-btn">🃏 1 Cartella sola</button>
-                    </div>
-
-                    <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden-file-input">
-                    <input id="galleryInput" type="file" accept="image/*" class="hidden-file-input">
-
-                    <div class="photo-actions-row">
-                        <button id="btnTakePhoto" type="button" class="btn-primary">📷 Scatta Foto</button>
-                        <button id="btnPickGallery" type="button" class="btn-gold">🖼️ Galleria</button>
-                    </div>
-
-                    <div class="photo-actions-row">
-                        <button id="btnPasteSeries" type="button" class="btn-secondary">📋 Incolla Numeri</button>
-                        <button id="btnManualSeries" type="button" class="btn-secondary">✍️ Inserisci a Mano</button>
-                    </div>
-
-                    <div id="pasteWrap" class="paste-box hidden">
-                        <div style="font-size:12px; color:#4b3629; line-height:1.35;">
-                            <strong>Trucco infallibile (100% preciso):</strong> manda la foto delle cartelle a Gemini o ChatGPT chiedendo <em>"scrivimi i numeri delle 6 cartelle"</em>, poi copia e incolla tutto qui sotto:
+                    <!-- STEP 1: SCELTA SORGENTE -->
+                    <div id="scanStepPick" style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="scan-dropzone">
+                            <div class="scan-dropzone-icon">📸</div>
+                            <div class="scan-dropzone-text">
+                                Fotografa <strong>qualsiasi numero di cartelle</strong> (fino a 18): l'AI le conta e le legge da sola.
+                            </div>
+                            <div class="row-btns" style="width:100%;">
+                                <button type="button" class="btn-primary" id="btnTakePhoto">📷 Scatta Foto</button>
+                                <button type="button" class="btn-secondary" id="btnGallery">🖼️ Galleria</button>
+                            </div>
                         </div>
-                        <textarea id="pasteNumbersInput" class="paste-textarea" placeholder="Incolla qui i numeri (es. 11, 30, 54, 72, 83...)"></textarea>
-                        <button id="btnParsePasted" type="button" class="btn-emerald">✨ Estrai e Carica Cartelle</button>
+                        <button type="button" class="btn-secondary" id="btnPasteToggle" style="width:100%;">📋 Incolla Numeri Manualmente</button>
                     </div>
 
-                    <div id="photoPreviewWrap" class="preview-box hidden">
-                        <img id="photoPreviewImg" alt="Anteprima cartelle">
-                        <button id="btnAnalyzeAI" type="button" class="btn-emerald">✨ Analizza Cartelle con AI</button>
+                    <!-- STEP 1B: INCOLLA NUMERI -->
+                    <div id="scanStepPaste" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                        <div class="scan-step-bar">
+                            <span>📋 Incolla Numeri</span>
+                            <button type="button" class="step-back-btn" id="btnBackFromPaste">← Indietro</button>
+                        </div>
+                        <textarea id="pasteInput" rows="5" placeholder="Incolla gruppi di 15 numeri per cartella (fino a 18 cartelle) oppure una risposta JSON..."></textarea>
+                        <button type="button" class="btn-success" id="btnParsePaste">Importa Numeri</button>
                     </div>
 
-                    <div id="aiLoadingWrap" class="loading-box hidden">
+                    <!-- STEP 2: ANTEPRIMA FOTO -->
+                    <div id="scanStepPreview" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                        <div class="scan-step-bar">
+                            <span>Anteprima Foto</span>
+                            <button type="button" class="step-back-btn" id="btnRetakePhoto">← Cambia Foto</button>
+                        </div>
+                        <img id="scanPreviewImg" class="preview-img" alt="Anteprima cartelle">
+                        <button type="button" class="btn-success" id="btnAnalyzeAI">✨ Analizza con Gemini AI</button>
+                    </div>
+
+                    <!-- STEP 3: ANALISI IN CORSO -->
+                    <div id="scanStepLoading" class="hidden" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 12px;">
                         <div class="spinner"></div>
-                        <div id="ocrStatusTitle" style="font-size:13px; font-weight:800; color:#7c1d1d;">Analisi con Gemini AI in corso...</div>
-                        <div id="ocrStatusSub" style="font-size:11px; color:#6b4e3d;">Riconoscimento cartelle e numeri</div>
+                        <div style="font-size:13px;font-weight:700;">Analisi cartelle in corso...</div>
+                        <div style="font-size:11px;color:var(--text-dark-muted);text-align:center;">Gemini sta contando e leggendo automaticamente le cartelle nella foto.</div>
                     </div>
 
-                    <div id="aiLoadingWrap" class="loading-box hidden">
-                        <div class="spinner"></div>
-                        <div id="ocrStatusTitle" style="font-size:13px; font-weight:800; color:#7c1d1d;">Lettura foto in corso...</div>
-                        <div class="ocr-progress-bar">
-                            <div id="ocrProgressFill" class="ocr-progress-fill"></div>
+                    <!-- STEP 4: RISULTATO E CONTROLLO -->
+                    <div id="scanStepResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                        <div class="scan-step-bar">
+                            <span id="scanResultTitle">Cartelle Riconosciute</span>
+                            <button type="button" class="step-back-btn" id="btnBackFromResult">← Nuova Foto</button>
                         </div>
-                        <div id="ocrStatusSub" style="font-size:11px; color:#6b4e3d;">Riconoscimento numeri sul dispositivo</div>
+                        <div id="scanWarningBox" class="status-box info hidden"></div>
+                        <div class="mini-cards-preview" id="scanMiniPreview"></div>
+                        <div class="field">
+                            <label for="scanSeriesName">Etichetta proprietario / nome</label>
+                            <input type="text" id="scanSeriesName" placeholder="es. Serie Mamma o Spaiata Marco">
+                        </div>
+                        <div class="row-btns">
+                            <button type="button" class="btn-secondary" id="btnAddScanToDeck">➕ Aggiungi al Mazzo</button>
+                            <button type="button" class="btn-success" id="btnSaveScanSeries">✅ Usa solo questa</button>
+                        </div>
                     </div>
 
-                    <div id="aiErrorBox" class="error-box hidden"></div>
+                    <!-- BOX ERRORE COMPATTO -->
+                    <div id="scanStatus" class="status-box error hidden"></div>
+                </div>
 
-                    <div id="verifyWrap" class="verify-section hidden">
-                        <div style="font-family:Georgia,serif; font-weight:800; font-size:15px; color:#541212;">
-                            Verifica &amp; Correggi
+                <!-- PANNELLO 2: GENERATORE DETERMINISTICO -->
+                <div id="panelGenerate" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="genSegno">Segno Zodiacale</label>
+                            <select id="genSegno">
+                                <option>Ariete</option><option>Toro</option><option>Gemelli</option>
+                                <option>Cancro</option><option>Leone</option><option>Vergine</option>
+                                <option selected>Bilancia</option><option>Scorpione</option><option>Sagittario</option>
+                                <option>Capricorno</option><option>Acquario</option><option>Pesci</option>
+                            </select>
                         </div>
-                        <input id="newSeriesNameInput" type="text" class="text-input" placeholder="Nome della serie...">
-                        <div id="integrityReport" class="integrity-box ok"></div>
-                        <div id="editableCardsList" class="edit-cards-grid"></div>
-                        <button id="btnSaveScannedSeries" type="button" class="btn-emerald">✅ Salva e Usa questa Serie</button>
+                        <div class="field">
+                            <label for="genColore">Colore</label>
+                            <select id="genColore">
+                                <option value="Rosso">🔴 Rosso</option>
+                                <option value="Blu" selected>🔵 Blu</option>
+                                <option value="Verde">🟢 Verde</option>
+                                <option value="Giallo">🟡 Giallo</option>
+                                <option value="Viola">🟣 Viola</option>
+                                <option value="Arancione">🟠 Arancione</option>
+                                <option value="Rosa">🩷 Rosa</option>
+                                <option value="Azzurro">🩵 Azzurro</option>
+                                <option value="Nero">⚫ Nero</option>
+                                <option value="Bianco">⚪ Bianco</option>
+                                <option value="Oro">🥇 Oro</option>
+                                <option value="Argento">🥈 Argento</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="genGiorno">Giorno (1–31)</label>
+                            <input type="number" id="genGiorno" min="1" max="31" value="14">
+                        </div>
+                        <div class="field">
+                            <label for="genIniziale">Iniziale Nome</label>
+                            <input type="text" id="genIniziale" maxlength="1" value="G" placeholder="es. M">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" id="btnRunGenerator">✨ Genera le 6 Cartelle</button>
+                    <div id="genResultBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                        <div class="status-box info" id="genMeta"></div>
+                        <div class="mini-cards-preview" id="genMiniPreview"></div>
+                        <div class="row-btns">
+                            <button type="button" class="btn-secondary" id="btnShareGen">🔗 Condividi</button>
+                            <button type="button" class="btn-secondary" id="btnAddGenToDeck">➕ Al Mazzo</button>
+                        </div>
+                        <button type="button" class="btn-success" id="btnSaveGenSeries">✅ Usa solo questa Serie</button>
                     </div>
                 </div>
 
-                <!-- TAB 2: SERIE SALVATE -->
-                <div id="panelSaved" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
-                    <div id="savedSeriesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <!-- PANNELLO 3: SERIE SALVATE & MAZZO ATTIVO (MAX 18 CARTELLE) -->
+                <div id="panelSaved" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                    <div class="deck-summary">
+                        <span id="deckSummaryText">1 gruppo attivo · 6/18 cartelle</span>
+                        <span style="font-size:10px;color:var(--text-dark-muted);">Spunta per combinare</span>
+                    </div>
+                    <div id="savedList" style="display:flex;flex-direction:column;gap:6px;"></div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- FEEDBACK VISIVO -->
+    <div id="toast" class="toast hidden"></div>
+    <div id="winBanner" class="win-banner hidden"></div>
+    <canvas id="confettiCanvas"></canvas>
 
     <script>
         /* =========================================================
-           DATI PREDEFINITI & STATO
+           COSTANTI E LIMITE TECNICO (18 CARTELLE)
            ========================================================= */
+        const MAX_CARDS_LIMIT = 18;
+
         const DEFAULT_CARDS = [
             { id: 1, rows: [[11, 30, 54, 72, 83], [2, 28, 46, 63, 76], [13, 34, 56, 68, 87]] },
             { id: 2, rows: [[4, 20, 45, 53, 70], [12, 39, 57, 74, 81], [9, 27, 49, 61, 88]] },
@@ -1434,6 +1294,8 @@
             { id: 6, rows: [[5, 23, 32, 51, 78], [8, 26, 40, 64, 80], [17, 37, 48, 69, 82]] }
         ];
 
+        const OWNER_PALETTE = ['#be123c', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2'];
+
         const PRIZES = [
             { key: 'ambo', label: 'Ambo', needRow: 2 },
             { key: 'terno', label: 'Terno', needRow: 3 },
@@ -1442,8 +1304,13 @@
             { key: 'tombola', label: 'Tombola', needTotal: 15 }
         ];
 
-        const STORAGE_KEY = 'tombola_napoletana_state_v3';
-        const SERIES_KEY = 'tombola_napoletana_series_v3';
+        const STORAGE_KEY = 'tombola_napoletana_v4_state';
+        const SERIES_KEY = 'tombola_napoletana_v4_series';
+
+        let savedSeries = [];
+        let activeSeriesIds = ['default'];
+        let activeCards = [];
+        let NUMBER_MAP = {};
 
         let state = {
             markedOrder: [],
@@ -1451,113 +1318,147 @@
             soundEnabled: true
         };
 
-        let savedSeries = [];
-        let activeSeriesId = 'default';
-        let activeCards = DEFAULT_CARDS;
-        let NUMBER_MAP = {};
-
-        let inputBuffer = '';
+        let digitBuffer = '';
         let keypadCollapsed = false;
-        let currentZoomCardId = null;
-        let activeWinPrizeKey = null;
+        let currentScanBase64 = '';
+        let currentScanMime = 'image/jpeg';
+        let pendingScanCards = null;
+        let pendingGenResult = null;
         let toastTimer = null;
-
-        let selectedPhotoBase64 = null;
-        let scanCardMode = '6';
-        let draftScannedCards = [];
-        let selectedDraftCell = null;
+        let winTimer = null;
 
         /* =========================================================
-           ELEMENTI DOM
+           UTILITY BASE
            ========================================================= */
-        const counterTextEl = document.getElementById('counterText');
-        const recentNumbersEl = document.getElementById('recentNumbers');
-        const prizesBarEl = document.getElementById('prizesBar');
-        const cardsGridEl = document.getElementById('cardsGrid');
+        function getDecadeCol(num) {
+            if (num === 90) return 8;
+            return Math.floor(num / 10);
+        }
 
-        const keypadDisplayEl = document.getElementById('keypadDisplay');
-        const keypadDigitsEl = document.getElementById('keypadDigits');
-        const btnConfirm = document.getElementById('btnConfirm');
-        const btnBackspace = document.getElementById('btnBackspace');
-        const btnUndo = document.getElementById('btnUndo');
-        const btnToggleKeypad = document.getElementById('btnToggleKeypad');
+        function rebuildActiveDeck() {
+            activeCards = [];
+            NUMBER_MAP = {};
+            const selected = savedSeries.filter(s => activeSeriesIds.includes(s.id));
+            const groups = selected.length ? selected : [savedSeries[0]];
+            activeSeriesIds = groups.map(g => g.id);
 
-        const btnAudioToggle = document.getElementById('btnAudioToggle');
-        const openSoundsBtn = document.getElementById('openSoundsBtn');
-        const soundsModal = document.getElementById('soundsModal');
-        const closeSoundsBtn = document.getElementById('closeSoundsBtn');
-        const confettiCanvas = document.getElementById('confettiCanvas');
+            let globalIdx = 0;
+            groups.forEach((group, gIdx) => {
+                const color = group.color || OWNER_PALETTE[gIdx % OWNER_PALETTE.length];
+                const shortOwner = group.name.length > 14 ? group.name.slice(0, 13) + '…' : group.name;
+                group.cards.forEach((card, cIdx) => {
+                    if (activeCards.length >= MAX_CARDS_LIMIT) return;
+                    const uid = `${group.id}__${cIdx}`;
+                    const originalNumber = card.id || (cIdx + 1);
+                    const label = groups.length > 1
+                        ? `${shortOwner} #${originalNumber}`
+                        : `Cartella ${originalNumber}`;
+                    const entry = {
+                        uid,
+                        originalIndex: globalIdx++,
+                        originalNumber,
+                        label,
+                        ownerColor: color,
+                        rows: card.rows
+                    };
+                    activeCards.push(entry);
+                    entry.rows.forEach((row, rIdx) => {
+                        row.forEach(n => {
+                            if (n >= 1 && n <= 90) {
+                                if (!NUMBER_MAP[n]) NUMBER_MAP[n] = [];
+                                NUMBER_MAP[n].push({ uid, label, rowIndex: rIdx });
+                            }
+                        });
+                    });
+                });
+            });
+        }
 
-        const toastEl = document.getElementById('toastEl');
-        const winBanner = document.getElementById('winBanner');
-        const winTitle = document.getElementById('winTitle');
-        const winSub = document.getElementById('winSub');
-        const btnClaimWin = document.getElementById('btnClaimWin');
-        const btnCloseWin = document.getElementById('btnCloseWin');
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
 
-        const boardModal = document.getElementById('boardModal');
-        const board90Grid = document.getElementById('board90Grid');
-        const openBoardBtn = document.getElementById('openBoardBtn');
-        const closeBoardBtn = document.getElementById('closeBoardBtn');
+        function setDisplay(text, isHit = false, isActive = false) {
+            const el = document.getElementById('numDisplay');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.toggle('hit', isHit);
+            el.classList.toggle('active', isActive);
+        }
 
-        const zoomModal = document.getElementById('zoomModal');
-        const zoomCardTitle = document.getElementById('zoomCardTitle');
-        const zoomCardGrid = document.getElementById('zoomCardGrid');
-        const zoomCardStats = document.getElementById('zoomCardStats');
-        const closeZoomBtn = document.getElementById('closeZoomBtn');
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    ...state,
+                    activeSeriesIds
+                }));
+            } catch (e) {}
+        }
 
-        const resetModal = document.getElementById('resetModal');
-        const openResetBtn = document.getElementById('openResetBtn');
-        const closeResetBtn = document.getElementById('closeResetBtn');
-        const cancelResetBtn = document.getElementById('cancelResetBtn');
-        const confirmResetBtn = document.getElementById('confirmResetBtn');
+        function saveSeriesList() {
+            try {
+                localStorage.setItem(SERIES_KEY, JSON.stringify(savedSeries));
+            } catch (e) {}
+        }
 
-        const seriesModal = document.getElementById('seriesModal');
-        const openSeriesBtn = document.getElementById('openSeriesBtn');
-        const closeSeriesBtn = document.getElementById('closeSeriesBtn');
-        const tabScanBtn = document.getElementById('tabScanBtn');
-        const tabSavedBtn = document.getElementById('tabSavedBtn');
-        const savedCountBadge = document.getElementById('savedCountBadge');
-        const panelScan = document.getElementById('panelScan');
-        const panelSaved = document.getElementById('panelSaved');
-        const cameraInput = document.getElementById('cameraInput');
-        const galleryInput = document.getElementById('galleryInput');
-        const btnTakePhoto = document.getElementById('btnTakePhoto');
-        const btnPickGallery = document.getElementById('btnPickGallery');
-        const photoPreviewWrap = document.getElementById('photoPreviewWrap');
-        const photoPreviewImg = document.getElementById('photoPreviewImg');
-        const btnAnalyzeAI = document.getElementById('btnAnalyzeAI');
-        const aiLoadingWrap = document.getElementById('aiLoadingWrap');
-        const aiErrorBox = document.getElementById('aiErrorBox');
-        const verifyWrap = document.getElementById('verifyWrap');
-        const newSeriesNameInput = document.getElementById('newSeriesNameInput');
-        const integrityReport = document.getElementById('integrityReport');
-        const editableCardsList = document.getElementById('editableCardsList');
-        const btnSaveScannedSeries = document.getElementById('btnSaveScannedSeries');
-        const savedSeriesList = document.getElementById('savedSeriesList');
+        function loadAllData() {
+            try {
+                const rawSeries = localStorage.getItem(SERIES_KEY);
+                savedSeries = rawSeries ? JSON.parse(rawSeries) : [];
+            } catch (e) {
+                savedSeries = [];
+            }
+            if (!savedSeries.some(s => s.id === 'default')) {
+                savedSeries.unshift({ id: 'default', name: 'Originale', color: '#be123c', cards: DEFAULT_CARDS });
+            }
 
-        const mode6Btn = document.getElementById('mode6Btn');
-        const mode1Btn = document.getElementById('mode1Btn');
-        const ocrStatusTitle = document.getElementById('ocrStatusTitle');
-        const ocrStatusSub = document.getElementById('ocrStatusSub');
-        const btnManualSeries = document.getElementById('btnManualSeries');
-        const btnPasteSeries = document.getElementById('btnPasteSeries');
-        const pasteWrap = document.getElementById('pasteWrap');
-        const pasteNumbersInput = document.getElementById('pasteNumbersInput');
-        const btnParsePasted = document.getElementById('btnParsePasted');
+            try {
+                const rawState = localStorage.getItem(STORAGE_KEY);
+                if (rawState) {
+                    const parsed = JSON.parse(rawState);
+                    state.markedOrder = Array.isArray(parsed.markedOrder) ? parsed.markedOrder : [];
+                    state.claimedPrizes = parsed.claimedPrizes || {};
+                    state.soundEnabled = parsed.soundEnabled !== false;
+                    if (Array.isArray(parsed.activeSeriesIds) && parsed.activeSeriesIds.length) {
+                        activeSeriesIds = parsed.activeSeriesIds;
+                    } else if (parsed.activeSeriesId) {
+                        activeSeriesIds = [parsed.activeSeriesId];
+                    }
+                }
+            } catch (e) {}
+
+            rebuildActiveDeck();
+        }
 
         /* =========================================================
-           MOTORE AUDIO PROGRESSIVO (WEB AUDIO API - ZERO FILE ESTERNI)
+           CONTROLLO DUPLICATI
+           ========================================================= */
+        function findDuplicateNumbers(cards) {
+            const counts = {};
+            cards.forEach(card => {
+                card.rows.forEach(row => {
+                    row.forEach(n => {
+                        if (n >= 1 && n <= 90) counts[n] = (counts[n] || 0) + 1;
+                    });
+                });
+            });
+            return new Set(Object.keys(counts).filter(k => counts[k] > 1).map(Number));
+        }
+
+        /* =========================================================
+           MOTORE AUDIO WEB AUDIO API (Solo vincite + Suspense -1)
            ========================================================= */
         const TombolaAudio = (() => {
             let ctx = null;
-
-            // Mappa frequenze note musicali (Hz)
             const N = {
-                C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
-                C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                D3: 146.83, G3: 196.00, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
                 C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-                C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98
+                C6: 1046.50, E6: 1318.51, G6: 1567.98
             };
 
             function ensureCtx() {
@@ -1566,462 +1467,245 @@
                     if (!AudioCtx) return null;
                     ctx = new AudioCtx();
                 }
-                if (ctx.state === 'suspended') {
-                    ctx.resume().catch(() => {});
-                }
+                if (ctx.state === 'suspended') ctx.resume();
                 return ctx;
             }
 
-            function unlock() {
-                ensureCtx();
-            }
+            function unlock() { ensureCtx(); }
 
-            // Sintetizzatore nota con inviluppo ADSR morbido e filtro opzionale
             function playTone(freq, startOffset, duration, opts = {}) {
                 const c = ensureCtx();
                 if (!c) return;
-                const {
-                    type = 'triangle',
-                    gain = 0.16,
-                    attack = 0.015,
-                    decay = 0.08,
-                    sustain = 0.55,
-                    release = 0.09,
-                    filterFreq = 3200
-                } = opts;
-
-                const now = c.currentTime + startOffset;
+                const { type = 'triangle', gain = 0.14, attack = 0.015, release = 0.08, filterFreq = 0 } = opts;
+                const t0 = c.currentTime + startOffset;
                 const osc = c.createOscillator();
-                const filter = c.createBiquadFilter();
-                const env = c.createGain();
-
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.setValueAtTime(freq, t0);
 
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(filterFreq, now);
-                filter.Q.setValueAtTime(1.0, now);
+                const g = c.createGain();
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(gain, t0 + attack);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration + release);
 
-                env.gain.setValueAtTime(0.0001, now);
-                env.gain.linearRampToValueAtTime(gain, now + attack);
-                const sustainLevel = Math.max(0.0001, gain * sustain);
-                const decayEnd = now + attack + Math.min(decay, duration * 0.5);
-                env.gain.exponentialRampToValueAtTime(sustainLevel, decayEnd);
-
-                const releaseStart = Math.max(decayEnd, now + duration - release);
-                env.gain.setValueAtTime(sustainLevel, releaseStart);
-                env.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.02);
-
-                osc.connect(filter);
-                filter.connect(env);
-                env.connect(c.destination);
-
-                osc.start(now);
-                osc.stop(now + duration + 0.04);
+                if (filterFreq > 0) {
+                    const f = c.createBiquadFilter();
+                    f.type = 'lowpass';
+                    f.frequency.setValueAtTime(filterFreq, t0);
+                    osc.connect(f);
+                    f.connect(g);
+                } else {
+                    osc.connect(g);
+                }
+                g.connect(c.destination);
+                osc.start(t0);
+                osc.stop(t0 + duration + release + 0.02);
             }
 
-            function playChord(freqs, startOffset, duration, opts = {}) {
-                const perGain = (opts.gain || 0.14) / Math.max(1, freqs.length * 0.75);
-                freqs.forEach(f => playTone(f, startOffset, duration, { ...opts, gain: perGain }));
-            }
-
-            // Suono discreto al tocco / segnatura numero
-            function playTick() {
-                if (!state.soundEnabled) return;
-                playTone(N.G5, 0, 0.075, { type: 'sine', gain: 0.08, attack: 0.006, decay: 0.03, sustain: 0.2, release: 0.03, filterFreq: 2600 });
-            }
-
-            // Suono morbido discendente su Annulla / Rimozione
-            function playUndo() {
-                if (!state.soundEnabled) return;
-                playTone(N.E5, 0, 0.08, { type: 'sine', gain: 0.075, attack: 0.008, release: 0.04 });
-                playTone(N.C5, 0.06, 0.11, { type: 'sine', gain: 0.07, attack: 0.008, release: 0.05 });
-            }
-
-            // 1. AMBO (~0.55s): Sorriso veloce, 4 note stile marimba/campanellino
-            function playAmbo() {
-                const notes = [
-                    [N.C5, 0.00, 0.12],
-                    [N.E5, 0.10, 0.12],
-                    [N.G5, 0.20, 0.14],
-                    [N.C6, 0.32, 0.24]
-                ];
-                notes.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'sine', gain: 0.16, attack: 0.01, decay: 0.06, sustain: 0.35, release: 0.08, filterFreq: 3600 });
-                    playTone(f * 2, t, d * 0.5, { type: 'sine', gain: 0.035, attack: 0.005, release: 0.04 });
-                });
-            }
-
-            // 2. TERNO (~1.0s): Vivace e saltellante con leggere armonie carillon
+            function playAmbo() { [N.C5, N.E5, N.G5].forEach((f, i) => playTone(f, i * 0.11, 0.18, { type: 'triangle', gain: 0.12 })); }
             function playTerno() {
-                const mel = [
-                    [N.C5, 0.00, 0.12],
-                    [N.E5, 0.11, 0.12],
-                    [N.G5, 0.22, 0.12],
-                    [N.A5, 0.35, 0.14],
-                    [N.G5, 0.49, 0.12],
-                    [N.E5, 0.61, 0.12],
-                    [N.C6, 0.74, 0.28]
-                ];
-                mel.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'triangle', gain: 0.16, attack: 0.01, decay: 0.06, sustain: 0.45, release: 0.08, filterFreq: 3400 });
-                });
-                playChord([N.C4, N.E4], 0.00, 0.32, { type: 'sine', gain: 0.10 });
-                playChord([N.F4, N.A4], 0.35, 0.25, { type: 'sine', gain: 0.10 });
-                playChord([N.C4, N.E4, N.G4], 0.74, 0.30, { type: 'sine', gain: 0.12 });
+                [N.C5, N.E5, N.G5, N.E5, N.C6].forEach((f, i) => playTone(f, i * 0.1, 0.2, { type: 'triangle', gain: 0.13 }));
+                [N.C4, N.G4].forEach((f, i) => playTone(f, i * 0.2, 0.3, { type: 'sine', gain: 0.08 }));
             }
-
-            // 3. QUATERNA (~1.6s): Festoso e ritmato con accordi e basso allegro
             function playQuaterna() {
-                const mel = [
-                    [N.G4, 0.00, 0.12], [N.C5, 0.12, 0.14], [N.E5, 0.26, 0.14], [N.G5, 0.40, 0.18],
-                    [N.F5, 0.60, 0.12], [N.A5, 0.72, 0.16], [N.G5, 0.90, 0.14],
-                    [N.A5, 1.04, 0.12], [N.B5, 1.16, 0.12], [N.C6, 1.30, 0.34]
-                ];
-                mel.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'triangle', gain: 0.17, attack: 0.012, decay: 0.07, sustain: 0.55, release: 0.09, filterFreq: 3600 });
-                });
-                const bass = [
-                    [N.C3, 0.00, 0.24], [N.G3, 0.26, 0.24],
-                    [N.F3, 0.60, 0.26], [N.G3, 0.90, 0.34],
-                    [N.C3, 1.30, 0.34]
-                ];
-                bass.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'sine', gain: 0.15, attack: 0.015, release: 0.08, filterFreq: 900 });
-                });
-                playChord([N.C4, N.E4, N.G4], 0.12, 0.42, { type: 'triangle', gain: 0.10, filterFreq: 2000 });
-                playChord([N.F4, N.A4, N.C5], 0.60, 0.28, { type: 'triangle', gain: 0.10, filterFreq: 2000 });
-                playChord([N.G4, N.B4, N.D5], 0.90, 0.36, { type: 'triangle', gain: 0.10, filterFreq: 2200 });
-                playChord([N.C4, N.E4, N.G4, N.C5], 1.30, 0.36, { type: 'triangle', gain: 0.14, filterFreq: 2800 });
+                [N.C5, N.D5, N.E5, N.G5, N.E5, N.G5, N.C6].forEach((f, i) => playTone(f, i * 0.095, 0.2, { type: 'triangle', gain: 0.14 }));
+                [N.C4, N.G3, N.C4].forEach((f, i) => playTone(f, i * 0.22, 0.26, { type: 'sine', gain: 0.1 }));
             }
-
-            // 4. CINQUINA (~2.3s): Fanfara di grande festa con ottoni caldi, basso e arpeggio finale
             function playCinquina() {
-                const fanfare = [
-                    [N.C5, 0.00, 0.14], [N.C5, 0.15, 0.10], [N.C5, 0.26, 0.10], [N.E5, 0.38, 0.22],
-                    [N.G5, 0.62, 0.20], [N.E5, 0.84, 0.12], [N.G5, 0.98, 0.22],
-                    [N.A5, 1.22, 0.18], [N.G5, 1.42, 0.14], [N.B5, 1.58, 0.16], [N.C6, 1.76, 0.50]
-                ];
-                fanfare.forEach(([f, t, d]) => {
-                    // Voce principale calda (sawtooth filtrata stile ottone festoso)
-                    playTone(f, t, d, { type: 'sawtooth', gain: 0.11, attack: 0.015, decay: 0.08, sustain: 0.6, release: 0.10, filterFreq: 2100 });
-                    // Rinforzo campanellino
-                    playTone(f, t, d, { type: 'triangle', gain: 0.10, attack: 0.01, release: 0.08, filterFreq: 3800 });
-                });
-                // Basso ritmato
-                const bass = [
-                    [N.C3, 0.00, 0.32], [N.G3, 0.38, 0.22], [N.C3, 0.62, 0.32],
-                    [N.F3, 1.22, 0.30], [N.G3, 1.58, 0.16], [N.C3, 1.76, 0.50]
-                ];
-                bass.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'triangle', gain: 0.16, attack: 0.015, release: 0.08, filterFreq: 800 });
-                });
-                // Accordi + arpeggio brillante finale
-                playChord([N.C4, N.E4, N.G4], 0.38, 0.55, { type: 'triangle', gain: 0.11, filterFreq: 2200 });
-                playChord([N.F4, N.A4, N.C5], 1.22, 0.32, { type: 'triangle', gain: 0.11, filterFreq: 2200 });
-                playChord([N.C4, N.E4, N.G4, N.C5], 1.76, 0.54, { type: 'triangle', gain: 0.15, filterFreq: 3000 });
-                [N.E6, N.G6].forEach((f, idx) => {
-                    playTone(f, 1.88 + idx * 0.10, 0.26, { type: 'sine', gain: 0.07, attack: 0.01, release: 0.12 });
-                });
+                [N.G4, N.C5, N.E5, N.G5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => playTone(f, i * 0.09, 0.26, { type: 'sawtooth', gain: 0.07, filterFreq: 2200 }));
+                [N.C4, N.E4, N.G4, N.C5].forEach((f) => playTone(f, 0.65, 0.55, { type: 'triangle', gain: 0.08 }));
             }
-
-            // 5. TOMBOLA! (~3.6s): Tarantella napoletana allegra + fanfara trionfale + scintillii
             function playTombola() {
-                // Parte A: Tarantella vivace in 6/8 (0.0s -> 2.1s)
-                const step = 0.115;
-                const tarantella = [
-                    N.G5, N.E5, N.C5, N.G5, N.E5, N.C5,
-                    N.A5, N.F5, N.D5, N.A5, N.F5, N.D5,
-                    N.B5, N.G5, N.D5, N.G5, N.A5, N.B5
-                ];
-                tarantella.forEach((f, i) => {
-                    const t = i * step;
-                    playTone(f, t, step * 0.92, { type: 'triangle', gain: 0.15, attack: 0.008, decay: 0.04, sustain: 0.5, release: 0.04, filterFreq: 3600 });
-                    playTone(f, t, step * 0.7, { type: 'sawtooth', gain: 0.055, attack: 0.008, release: 0.04, filterFreq: 1900 });
-                });
-
-                // Basso cadenzato tarantella + accordi in levare
-                const bassBeats = [
-                    [N.C3, 0], [N.G3, 3], [N.F3, 6], [N.D3, 9], [N.G3, 12], [N.G3, 15]
-                ];
-                bassBeats.forEach(([f, idx]) => {
-                    const t = idx * step;
-                    playTone(f, t, step * 2.2, { type: 'triangle', gain: 0.17, attack: 0.01, release: 0.08, filterFreq: 750 });
-                });
-                const chordBeats = [
-                    [[N.C4, N.E4, N.G4], 1.5], [[N.C4, N.E4, N.G4], 4.5],
-                    [[N.F4, N.A4, N.C5], 7.5], [[N.F4, N.A4, N.C5], 10.5],
-                    [[N.G4, N.B4, N.D5], 13.5], [[N.G4, N.B4, N.D5], 16.5]
-                ];
-                chordBeats.forEach(([ch, idx]) => {
-                    playChord(ch, idx * step, step * 1.3, { type: 'triangle', gain: 0.10, filterFreq: 2100 });
-                });
-
-                // Parte B: Fanfara finale esultante (2.15s -> 3.65s)
-                const t0 = 2.12;
-                const finale = [
-                    [N.C6, t0 + 0.00, 0.16],
-                    [N.G5, t0 + 0.17, 0.14],
-                    [N.A5, t0 + 0.32, 0.14],
-                    [N.B5, t0 + 0.47, 0.16],
-                    [N.C6, t0 + 0.65, 0.85]
-                ];
-                finale.forEach(([f, t, d]) => {
-                    playTone(f, t, d, { type: 'sawtooth', gain: 0.12, attack: 0.015, decay: 0.1, sustain: 0.65, release: 0.15, filterFreq: 2400 });
-                    playTone(f, t, d, { type: 'triangle', gain: 0.12, attack: 0.01, release: 0.15, filterFreq: 4000 });
-                });
-                playTone(N.C3, t0 + 0.00, 0.45, { type: 'triangle', gain: 0.18, filterFreq: 700 });
-                playTone(N.G3, t0 + 0.47, 0.18, { type: 'triangle', gain: 0.18, filterFreq: 700 });
-                playTone(N.C3, t0 + 0.65, 0.90, { type: 'triangle', gain: 0.20, filterFreq: 700 });
-                playChord([N.C4, N.E4, N.G4, N.C5], t0 + 0.65, 0.92, { type: 'triangle', gain: 0.18, filterFreq: 3200 });
-
-                // Scintillii acuti finali
-                [N.E6, N.G6, N.C6, N.E6, N.G6].forEach((f, idx) => {
-                    playTone(f, t0 + 0.72 + idx * 0.11, 0.32, { type: 'sine', gain: 0.075, attack: 0.01, release: 0.16 });
-                });
+                const tarantella = [N.E5, N.G5, N.A5, N.G5, N.E5, N.D5, N.C5, N.D5, N.E5, N.G5, N.C6];
+                tarantella.forEach((f, i) => playTone(f, i * 0.085, 0.18, { type: 'triangle', gain: 0.14 }));
+                const t0 = tarantella.length * 0.085;
+                [N.C5, N.E5, N.G5, N.C6].forEach((f) => playTone(f, t0, 0.65, { type: 'triangle', gain: 0.12 }));
+                [N.E6, N.G6, N.C6, N.E6, N.G6].forEach((f, idx) => playTone(f, t0 + 0.72 + idx * 0.11, 0.32, { type: 'sine', gain: 0.075, attack: 0.01, release: 0.16 }));
+            }
+            function playSuspense() {
+                const c = ensureCtx();
+                if (!c) return;
+                const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 1.15), c.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+                const now = c.currentTime;
+                for (let i = 0; i < 14; i++) {
+                    const p = i / 13;
+                    const t = now + Math.pow(p, 1.35) * 0.92;
+                    const src = c.createBufferSource();
+                    src.buffer = buffer;
+                    const f = c.createBiquadFilter();
+                    f.type = 'bandpass';
+                    f.frequency.setValueAtTime(1100 + p * 900, t);
+                    f.Q.setValueAtTime(1.8, t);
+                    const g = c.createGain();
+                    g.gain.setValueAtTime(0.04 + p * 0.12, t);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+                    src.connect(f); f.connect(g); g.connect(c.destination);
+                    src.start(t); src.stop(t + 0.07);
+                }
+                playTone(N.D3, 0.05, 0.45, { type: 'triangle', gain: 0.11, attack: 0.08, release: 0.12, filterFreq: 550 });
+                playTone(N.D3 * 1.0595, 0.48, 0.55, { type: 'triangle', gain: 0.13, attack: 0.08, release: 0.18, filterFreq: 650 });
             }
 
             function playWin(prizeKey, forcePlay = false) {
                 if (!state.soundEnabled && !forcePlay) return;
-                if (prizeKey === 'ambo') playAmbo();
+                if (prizeKey === 'suspense') playSuspense();
+                else if (prizeKey === 'ambo') playAmbo();
                 else if (prizeKey === 'terno') playTerno();
                 else if (prizeKey === 'quaterna') playQuaterna();
                 else if (prizeKey === 'cinquina') playCinquina();
                 else if (prizeKey === 'tombola') playTombola();
             }
 
-            return { unlock, playTick, playUndo, playWin };
+            return { unlock, playWin };
         })();
 
-        // Sblocca Web Audio API al primo gesto dell'utente (iOS/Android)
-        window.addEventListener('pointerdown', TombolaAudio.unlock, { once: true });
-        window.addEventListener('keydown', TombolaAudio.unlock, { once: true });
-
-        /* =========================================================
-           ANIMAZIONE CORIANDOLI (CANVAS) PER TOMBOLA!
-           ========================================================= */
-        let confettiAnimId = null;
         function launchConfetti() {
-            const ctx = confettiCanvas.getContext('2d');
-            if (!ctx) return;
-
-            confettiCanvas.width = window.innerWidth;
-            confettiCanvas.height = window.innerHeight;
-            confettiCanvas.classList.add('active');
-
-            const colors = ['#f5c542', '#e11d48', '#22c55e', '#38bdf8', '#fb923c', '#ffffff'];
-            const pieces = Array.from({ length: 110 }, () => ({
-                x: Math.random() * confettiCanvas.width,
-                y: -20 - Math.random() * confettiCanvas.height * 0.4,
-                w: 6 + Math.random() * 6,
-                h: 4 + Math.random() * 5,
-                vx: (Math.random() - 0.5) * 4,
-                vy: 2.5 + Math.random() * 4.5,
-                rot: Math.random() * Math.PI * 2,
-                vrot: (Math.random() - 0.5) * 0.2,
-                color: colors[Math.floor(Math.random() * colors.length)]
+            const canvas = document.getElementById('confettiCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#fde047', '#f59e0b', '#dc2626', '#22c55e', '#3b82f6', '#ffffff'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width, y: -20 - Math.random() * 150,
+                w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
+                c: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 4, vx: -2 + Math.random() * 4, rot: Math.random() * Math.PI
             }));
-
-            const startTime = performance.now();
-            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-
-            function frame(now) {
-                const elapsed = now - startTime;
-                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-
-                let alive = false;
+            let frame = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
                 pieces.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.04;
-                    p.rot += p.vrot;
-                    if (p.y < confettiCanvas.height + 20) alive = true;
-
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    p.x += p.vx; p.y += p.vy; p.rot += 0.1;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                    ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
                     ctx.restore();
                 });
-
-                if (alive && elapsed < 4200) {
-                    confettiAnimId = requestAnimationFrame(frame);
-                } else {
-                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-                    confettiCanvas.classList.remove('active');
-                    confettiAnimId = null;
-                }
+                if (++frame < 160) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
-
-            confettiAnimId = requestAnimationFrame(frame);
+            requestAnimationFrame(step);
         }
 
         /* =========================================================
-           PERSISTENZA LOCALSTORAGE
+           GENERATORE DETERMINISTICO (FNV-1a + Mulberry32)
            ========================================================= */
-        function getDecadeCol(num) {
-            return num === 90 ? 8 : Math.floor(num / 10);
-        }
-
-        function rebuildNumberMap() {
-            NUMBER_MAP = {};
-            activeCards.forEach(card => {
-                card.rows.forEach((row, rowIndex) => {
-                    row.forEach(num => {
-                        NUMBER_MAP[num] = { cardId: card.id, rowIndex };
-                    });
-                });
-            });
-        }
-
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.add('show');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toastEl.classList.remove('show');
-            }, 1800);
-        }
-
-        function setDisplay(text, isOk) {
-            if (!text) {
-                keypadDisplayEl.innerHTML = '<span class="hint">Digita numero (1–90)</span>';
-                return;
+        function hashStringToSeed(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
             }
-            keypadDisplayEl.innerHTML = isOk
-                ? `<span class="ok-msg">✓ ${text}</span>`
-                : `<span>${text}</span>`;
+            return hash >>> 0;
         }
 
-        function loadStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed.markedOrder)) {
-                        state.markedOrder = parsed.markedOrder.filter(n => Number.isInteger(n) && n >= 1 && n <= 90);
-                    }
-                    if (parsed.claimedPrizes && typeof parsed.claimedPrizes === 'object') {
-                        state.claimedPrizes = parsed.claimedPrizes;
-                    }
-                    if (typeof parsed.soundEnabled === 'boolean') {
-                        state.soundEnabled = parsed.soundEnabled;
-                    }
-                }
-            } catch (e) {
-                console.error('Errore lettura stato:', e);
-            }
-
-            const defaultEntry = {
-                id: 'default',
-                name: 'Serie Predefinita',
-                isDefault: true,
-                cards: DEFAULT_CARDS
+        function createSeededRNG(seed) {
+            let a = seed >>> 0;
+            return function () {
+                a |= 0; a = (a + 0x6d2b79f5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
             };
+        }
 
-            try {
-                const rawS = localStorage.getItem(SERIES_KEY);
-                if (rawS) {
-                    const parsed = JSON.parse(rawS);
-                    const custom = Array.isArray(parsed.customSeries) ? parsed.customSeries : [];
-                    savedSeries = [defaultEntry, ...custom];
-                    activeSeriesId = parsed.activeSeriesId || 'default';
-                } else {
-                    savedSeries = [defaultEntry];
-                    activeSeriesId = 'default';
+        function shuffle(array, rng) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generaSerieTombola({ segno, colore, giorno, iniziale }) {
+            const chiave = [
+                String(segno).trim().toLowerCase(),
+                String(colore).trim().toLowerCase(),
+                String(giorno).trim(),
+                String(iniziale).trim().toLowerCase().charAt(0)
+            ].join('|');
+            const seed = hashStringToSeed(chiave);
+            const rng = createSeededRNG(seed);
+            const colTotals = [9, 10, 10, 10, 10, 10, 10, 10, 11];
+            const counts = Array.from({ length: 6 }, () => Array(9).fill(1));
+            let cardIdx = 0;
+            for (let c = 0; c < 9; c++) {
+                for (let k = 0; k < colTotals[c] - 6; k++) {
+                    counts[cardIdx % 6][c]++;
+                    cardIdx++;
                 }
-            } catch (e) {
-                savedSeries = [defaultEntry];
-                activeSeriesId = 'default';
             }
-
-            const found = savedSeries.find(s => s.id === activeSeriesId) || defaultEntry;
-            activeSeriesId = found.id;
-            activeCards = found.cards;
-            rebuildNumberMap();
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('Errore salvataggio stato:', e);
+            for (let step = 0; step < 300; step++) {
+                const k1 = Math.floor(rng() * 6), k2 = Math.floor(rng() * 6);
+                const c1 = Math.floor(rng() * 9), c2 = Math.floor(rng() * 9);
+                if (k1 === k2 || c1 === c2) continue;
+                if (counts[k1][c1] < 3 && counts[k2][c2] < 3 && counts[k1][c2] > 1 && counts[k2][c1] > 1) {
+                    counts[k1][c1]++; counts[k2][c2]++; counts[k1][c2]--; counts[k2][c1]--;
+                }
             }
-        }
-
-        function saveSeriesStorage() {
-            try {
-                const customSeries = savedSeries.filter(s => !s.isDefault);
-                localStorage.setItem(SERIES_KEY, JSON.stringify({
-                    activeSeriesId,
-                    customSeries
-                }));
-            } catch (e) {
-                console.error('Errore salvataggio serie:', e);
+            const masks = counts.map(cardCounts => {
+                const mask = Array.from({ length: 3 }, () => Array(9).fill(false));
+                const rowFill = [0, 0, 0];
+                const colsOrder = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rng).sort((a, b) => cardCounts[b] - cardCounts[a]);
+                for (const c of colsOrder) {
+                    const rowsOrder = shuffle([0, 1, 2], rng).sort((r1, r2) => rowFill[r1] - rowFill[r2]);
+                    for (let i = 0; i < cardCounts[c]; i++) { mask[rowsOrder[i]][c] = true; rowFill[rowsOrder[i]]++; }
+                }
+                return mask;
+            });
+            const pools = colTotals.map((total, c) => shuffle(Array.from({ length: total }, (_, i) => (c === 0 ? 1 : c * 10) + i), rng));
+            const serie = Array.from({ length: 6 }, () => Array.from({ length: 3 }, () => Array(9).fill(null)));
+            for (let c = 0; c < 9; c++) {
+                let cursor = 0;
+                for (let k = 0; k < 6; k++) {
+                    const n = counts[k][c];
+                    const slice = pools[c].slice(cursor, cursor + n).sort((a, b) => a - b);
+                    cursor += n;
+                    let sIdx = 0;
+                    for (let r = 0; r < 3; r++) if (masks[k][r][c]) serie[k][r][c] = slice[sIdx++];
+                }
             }
+            return { chiave, seed, serie };
         }
 
         /* =========================================================
-           COSTRUZIONE DOM (CARTELLE, PREMI, TABELLONE)
+           RENDERING CARTELLE E ORDINAMENTO DINAMICO
            ========================================================= */
-        function buildPrizesBar() {
-            prizesBarEl.innerHTML = '';
-            PRIZES.forEach(p => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'prize-pill';
-                btn.dataset.prize = p.key;
-                btn.textContent = p.label;
-                btn.addEventListener('click', () => {
-                    state.claimedPrizes[p.key] = !state.claimedPrizes[p.key];
-                    saveState();
-                    updateUI();
-                });
-                prizesBarEl.appendChild(btn);
-            });
-        }
-
         function buildCardsDOM() {
-            cardsGridEl.innerHTML = '';
-            cardsGridEl.className = 'cards-grid';
-            if (activeCards.length <= 2) cardsGridEl.classList.add('count-2');
-            else if (activeCards.length <= 4) cardsGridEl.classList.add('count-4');
+            const stage = document.getElementById('cardsStage');
+            stage.innerHTML = '';
+            stage.classList.toggle('scrollable', activeCards.length > 6);
 
             activeCards.forEach(card => {
-                const cardEl = document.createElement('article');
+                const cardEl = document.createElement('section');
                 cardEl.className = 'tombola-card';
-                cardEl.id = `card-${card.id}`;
+                cardEl.id = `card-${card.uid}`;
 
-                // Header cartella (clic per zoom)
-                const head = document.createElement('div');
-                head.className = 'card-header';
-                head.innerHTML = `
-                    <div class="card-title-group">
-                        <span class="card-name">C${card.id}</span>
-                        <span id="badge-${card.id}" class="card-badge hidden"></span>
+                const header = document.createElement('div');
+                header.className = 'card-header';
+                header.innerHTML = `
+                    <span class="card-title-wrap">
+                        <span class="card-owner-dot" style="background:${card.ownerColor};"></span>
+                        <span>${card.label}</span>
+                    </span>
+                    <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                        <span class="card-badge" id="badge-${card.uid}"></span>
+                        <button type="button" class="zoom-btn" data-zoom="${card.uid}" aria-label="Ingrandisci">🔍</button>
                     </div>
-                    <span class="card-zoom-btn" title="Ingrandisci">🔍</span>
                 `;
-                head.addEventListener('click', () => openZoomCard(card.id));
+                header.querySelector('.zoom-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openZoomCard(card.uid);
+                });
 
-                // Griglia 3x9
                 const grid = document.createElement('div');
                 grid.className = 'card-grid';
 
-                card.rows.forEach(row => {
+                card.rows.forEach((row, rowIndex) => {
                     const rowCols = new Array(9).fill(null);
-                    row.forEach(num => {
-                        const col = getDecadeCol(num);
-                        if (rowCols[col] === null) {
-                            rowCols[col] = num;
-                        } else {
-                            // Fallback se decina occupata
-                            const emptyIdx = rowCols.findIndex(v => v === null);
-                            if (emptyIdx !== -1) rowCols[emptyIdx] = num;
-                        }
-                    });
-
+                    row.forEach(num => { if (num >= 1 && num <= 90) rowCols[getDecadeCol(num)] = num; });
                     rowCols.forEach(num => {
                         const cell = document.createElement('div');
                         if (num === null) {
@@ -2029,6 +1713,7 @@
                         } else {
                             cell.className = 'cell num';
                             cell.dataset.num = num;
+                            cell.dataset.row = rowIndex;
                             cell.textContent = num;
                             cell.addEventListener('click', () => toggleNumber(num, false));
                         }
@@ -2036,858 +1721,704 @@
                     });
                 });
 
-                cardEl.appendChild(head);
+                cardEl.appendChild(header);
                 cardEl.appendChild(grid);
-                cardsGridEl.appendChild(cardEl);
+                stage.appendChild(cardEl);
             });
         }
 
-        function buildBoard90DOM() {
-            board90Grid.innerHTML = '';
-            for (let n = 1; n <= 90; n++) {
+        function buildPrizeStrip() {
+            const strip = document.getElementById('prizeStrip');
+            strip.innerHTML = '';
+            PRIZES.forEach(p => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'board-cell';
-                btn.dataset.bnum = n;
-                btn.textContent = n;
-                btn.addEventListener('click', () => toggleNumber(n, true));
-                board90Grid.appendChild(btn);
-            }
+                btn.className = 'prize-chip' + (state.claimedPrizes[p.key] ? ' claimed' : '');
+                btn.textContent = p.label;
+                btn.addEventListener('click', () => {
+                    state.claimedPrizes[p.key] = !state.claimedPrizes[p.key];
+                    saveState();
+                    updateUI();
+                });
+                strip.appendChild(btn);
+            });
         }
 
-        /* =========================================================
-           AGGIORNAMENTO UI & LOGICA VINCITE
-           ========================================================= */
         function getNextActivePrize() {
             return PRIZES.find(p => !state.claimedPrizes[p.key]) || null;
         }
 
         function updateUI() {
             const markedSet = new Set(state.markedOrder);
-            const latestNum = state.markedOrder.length > 0
-                ? state.markedOrder[state.markedOrder.length - 1]
-                : null;
-            const latestCardId = (latestNum !== null && NUMBER_MAP[latestNum])
-                ? NUMBER_MAP[latestNum].cardId
-                : null;
+            const latestNum = state.markedOrder.length ? state.markedOrder[state.markedOrder.length - 1] : null;
 
-            // Contatore
-            counterTextEl.textContent = state.markedOrder.length;
+            document.getElementById('countPill').textContent = `${state.markedOrder.length}/90`;
+            document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
 
-            // Icona Audio
-            btnAudioToggle.textContent = state.soundEnabled ? '🔊' : '🔇';
-            btnAudioToggle.style.opacity = state.soundEnabled ? '1' : '0.6';
-
-            // Ultimi 3 estratti
-            if (state.markedOrder.length === 0) {
-                recentNumbersEl.innerHTML = '<span class="recent-empty">Pronto...</span>';
+            const lastStrip = document.getElementById('lastStrip');
+            if (!state.markedOrder.length) {
+                lastStrip.textContent = 'Pronto...';
             } else {
-                const last3 = state.markedOrder.slice(-3).reverse();
-                recentNumbersEl.innerHTML = last3.map((n, idx) =>
-                    `<span class="recent-pill ${idx === 0 ? 'latest' : ''}">${n}</span>`
-                ).join('');
+                const recent = state.markedOrder.slice(-5).reverse();
+                lastStrip.innerHTML = recent.map((n, i) => `<span class="last-ball ${i === 0 ? 'latest' : ''}">${n}</span>`).join('');
             }
 
-            // Barra premi
-            prizesBarEl.querySelectorAll('.prize-pill').forEach(btn => {
-                const key = btn.dataset.prize;
-                btn.classList.toggle('claimed', !!state.claimedPrizes[key]);
-            });
+            buildPrizeStrip();
 
-            // Celle cartelle
-            cardsGridEl.querySelectorAll('.cell.num').forEach(cell => {
-                const n = parseInt(cell.dataset.num, 10);
-                cell.classList.toggle('marked', markedSet.has(n));
-                cell.classList.toggle('latest', n === latestNum);
-            });
-
-            // Evidenzia bordo della cartella contenente l'ultimo numero estratto
-            activeCards.forEach(card => {
-                const cardEl = document.getElementById(`card-${card.id}`);
-                if (cardEl) {
-                    cardEl.classList.toggle('has-latest', card.id === latestCardId);
-                }
-            });
-
-            // Celle tabellone 1-90
-            board90Grid.querySelectorAll('.board-cell').forEach(btn => {
-                const n = parseInt(btn.dataset.bnum, 10);
-                btn.classList.toggle('marked', markedSet.has(n));
-                btn.classList.toggle('latest', n === latestNum);
-            });
-
-            // Badge e avviso -1 su ogni cartella
             const nextPrize = getNextActivePrize();
+            const scoredCards = [];
+
             activeCards.forEach(card => {
+                const cardEl = document.getElementById(`card-${card.uid}`);
+                if (!cardEl) return;
+
+                let hasLatest = false;
                 let totalMarked = 0;
                 let maxRowMarked = 0;
-                card.rows.forEach(row => {
+                const hotRows = [false, false, false];
+
+                card.rows.forEach((row, rIdx) => {
                     let rowCount = 0;
                     row.forEach(n => {
-                        if (markedSet.has(n)) {
-                            rowCount++;
-                            totalMarked++;
-                        }
+                        if (markedSet.has(n)) { rowCount++; totalMarked++; }
                     });
                     if (rowCount > maxRowMarked) maxRowMarked = rowCount;
+                    if (nextPrize && nextPrize.needRow && rowCount === nextPrize.needRow - 1) hotRows[rIdx] = true;
                 });
 
-                const badgeEl = document.getElementById(`badge-${card.id}`);
-                if (!badgeEl) return;
+                const isNearTombola = !!(nextPrize && nextPrize.needTotal && totalMarked === nextPrize.needTotal - 1);
+                cardEl.querySelectorAll('.cell.num').forEach(cell => {
+                    const n = parseInt(cell.dataset.num, 10);
+                    const rIdx = parseInt(cell.dataset.row, 10);
+                    const isMarked = markedSet.has(n);
+                    const isLatest = n === latestNum;
+                    if (isLatest) hasLatest = true;
+                    cell.classList.toggle('marked', isMarked);
+                    cell.classList.toggle('latest', isLatest);
+                    cell.classList.toggle('hot-row', isNearTombola || hotRows[rIdx]);
+                });
+                cardEl.classList.toggle('has-latest', hasLatest);
 
+                const badgeEl = document.getElementById(`badge-${card.uid}`);
                 let badgeText = '';
                 let isNear = false;
+                let score = 0;
 
                 if (totalMarked === 15) {
                     badgeText = 'TOMBOLA';
+                    score = 1000;
                 } else if (nextPrize) {
                     if (nextPrize.needTotal && totalMarked === nextPrize.needTotal - 1) {
                         badgeText = '-1 TOMB';
                         isNear = true;
+                        score = 800;
                     } else if (nextPrize.needRow && maxRowMarked === nextPrize.needRow - 1) {
                         badgeText = `-1 ${nextPrize.label.slice(0, 4).toUpperCase()}`;
                         isNear = true;
+                        score = 500 + totalMarked * 5;
+                    } else if (nextPrize.needRow && maxRowMarked >= nextPrize.needRow) {
+                        badgeText = nextPrize.label.toUpperCase();
+                        score = 700 + totalMarked * 5;
                     } else if (maxRowMarked >= 2) {
-                        const names = { 2: 'AMBO', 3: 'TERNO', 4: 'QUAT', 5: 'CINQ' };
-                        badgeText = names[maxRowMarked] || '';
+                        badgeText = `${maxRowMarked}/5`;
+                        score = maxRowMarked * 25 + totalMarked * 4;
+                    } else {
+                        score = maxRowMarked * 20 + totalMarked * 4;
                     }
-                } else if (maxRowMarked >= 2) {
-                    const names = { 2: 'AMBO', 3: 'TERNO', 4: 'QUAT', 5: 'CINQ' };
-                    badgeText = names[maxRowMarked] || '';
+                } else {
+                    score = maxRowMarked * 20 + totalMarked * 4;
                 }
 
-                if (badgeText) {
+                if (badgeEl) {
                     badgeEl.textContent = badgeText;
-                    badgeEl.classList.remove('hidden');
                     badgeEl.classList.toggle('near', isNear);
-                } else {
-                    badgeEl.classList.add('hidden');
                 }
+
+                scoredCards.push({ cardEl, score, originalIndex: card.originalIndex });
             });
 
-            // Aggiorna modale zoom se aperto
-            if (currentZoomCardId !== null && zoomModal.classList.contains('open')) {
-                renderZoomCard(currentZoomCardId);
+            // Sposta via via le cartelle più vincenti verso l'alto preservando l'etichetta e l'indice iniziale
+            scoredCards.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.originalIndex - b.originalIndex;
+            });
+            scoredCards.forEach((item, visualIdx) => {
+                item.cardEl.style.order = String(visualIdx);
+            });
+
+            if (document.getElementById('boardModal').classList.contains('open')) {
+                renderBoardGrid();
             }
         }
 
-        function flashNumber(num) {
-            const cell = cardsGridEl.querySelector(`.cell.num[data-num="${num}"]`);
-            if (!cell) return;
-            cell.classList.remove('flash');
-            void cell.offsetWidth;
-            cell.classList.add('flash');
+        function showWinBanner(title, subtitle, prizeKey, prizeLabel) {
+            const el = document.getElementById('winBanner');
+            el.innerHTML = `
+                <div>${title}</div>
+                <small>${subtitle}</small>
+                <div class="win-banner-actions">
+                    <button type="button" class="win-action-btn" id="winCloseBtn">Chiudi</button>
+                    <button type="button" class="win-action-btn remove" id="winRemovePrizeBtn">✓ Rimuovi ${prizeLabel}</button>
+                </div>
+            `;
+            el.classList.remove('hidden');
+
+            const closeBanner = () => {
+                el.classList.add('hidden');
+                clearTimeout(winTimer);
+            };
+
+            el.querySelector('#winCloseBtn').addEventListener('click', closeBanner);
+            el.querySelector('#winRemovePrizeBtn').addEventListener('click', () => {
+                state.claimedPrizes[prizeKey] = true;
+                saveState();
+                updateUI();
+                closeBanner();
+                showToast(`${prizeLabel} rimosso dai premi`);
+            });
+
+            clearTimeout(winTimer);
+            winTimer = setTimeout(closeBanner, 7500);
         }
 
-        function checkWin(num) {
-            const info = NUMBER_MAP[num];
-            if (!info) return;
-            const card = activeCards.find(c => c.id === info.cardId);
-            if (!card) return;
-
+        function checkWinAndSuspense(num) {
+            const hits = NUMBER_MAP[num] || [];
+            if (!hits.length) return;
             const markedSet = new Set(state.markedOrder);
-            const row = card.rows[info.rowIndex];
-            const rowCount = row.filter(n => markedSet.has(n)).length;
-            const totalCount = card.rows.flat().filter(n => markedSet.has(n)).length;
+            const nextPrize = getNextActivePrize();
+            let won = false;
+            let near = false;
 
-            let wonPrize = null;
-            if (totalCount === 15 && !state.claimedPrizes.tombola) {
-                wonPrize = PRIZES.find(p => p.key === 'tombola');
-            } else if (rowCount === 5 && !state.claimedPrizes.cinquina) {
-                wonPrize = PRIZES.find(p => p.key === 'cinquina');
-            } else if (rowCount === 4 && !state.claimedPrizes.quaterna) {
-                wonPrize = PRIZES.find(p => p.key === 'quaterna');
-            } else if (rowCount === 3 && !state.claimedPrizes.terno) {
-                wonPrize = PRIZES.find(p => p.key === 'terno');
-            } else if (rowCount === 2 && !state.claimedPrizes.ambo) {
-                wonPrize = PRIZES.find(p => p.key === 'ambo');
-            }
+            for (const info of hits) {
+                const card = activeCards.find(c => c.uid === info.uid);
+                if (!card) continue;
+                const rowCount = card.rows[info.rowIndex].filter(n => markedSet.has(n)).length;
+                const totalCount = card.rows.flat().filter(n => markedSet.has(n)).length;
 
-            if (wonPrize) {
-                activeWinPrizeKey = wonPrize.key;
-                winTitle.textContent = `🎵 ${wonPrize.label.toUpperCase()}!`;
-                winSub.textContent = `Cartella ${card.id} — Numero ${num}`;
-                winBanner.classList.add('open');
-                TombolaAudio.playWin(wonPrize.key);
-                if (wonPrize.key === 'tombola') {
+                if (totalCount === 15 && !state.claimedPrizes.tombola) {
+                    TombolaAudio.playWin('tombola');
                     launchConfetti();
+                    showWinBanner('🎉 TOMBOLA! 🎉', card.label, 'tombola', 'Tombola');
+                    won = true;
+                    break;
                 }
-                return true;
+                if (nextPrize && nextPrize.needRow && rowCount === nextPrize.needRow) {
+                    TombolaAudio.playWin(nextPrize.key);
+                    showWinBanner(
+                        `🎉 ${nextPrize.label.toUpperCase()}!`,
+                        `${card.label} · Riga ${info.rowIndex + 1}`,
+                        nextPrize.key,
+                        nextPrize.label
+                    );
+                    won = true;
+                    break;
+                }
+                if (nextPrize) {
+                    if (nextPrize.needTotal && totalCount === nextPrize.needTotal - 1) near = true;
+                    if (nextPrize.needRow && rowCount === nextPrize.needRow - 1) near = true;
+                }
             }
-            return false;
+            if (!won && near) TombolaAudio.playWin('suspense');
         }
 
         function toggleNumber(num, fromKeypadOrBoard) {
             if (!Number.isInteger(num) || num < 1 || num > 90) return;
-            const info = NUMBER_MAP[num];
-            const cardLabel = info ? `C${info.cardId}` : 'Fuori serie';
+            TombolaAudio.unlock();
             const idx = state.markedOrder.indexOf(num);
+            const hits = NUMBER_MAP[num] || [];
+            const cardLabel = hits.length ? hits.map(h => h.label).slice(0, 2).join(', ') : 'Non presente';
 
             if (idx === -1) {
                 state.markedOrder.push(num);
                 saveState();
                 updateUI();
-                if (info) flashNumber(num);
-                if (fromKeypadOrBoard) setDisplay(`${num} → ${cardLabel}`, !!info);
-                const triggeredWin = info ? checkWin(num) : false;
-                if (!triggeredWin) TombolaAudio.playTick();
+                if (fromKeypadOrBoard) setDisplay(`${num} → ${cardLabel}`, hits.length > 0);
+                checkWinAndSuspense(num);
             } else {
                 state.markedOrder.splice(idx, 1);
                 saveState();
                 updateUI();
-                if (info) flashNumber(num);
-                TombolaAudio.playUndo();
-                setDisplay(`${num} rimosso (${cardLabel})`, false);
-                showToast(`${num} rimosso (${cardLabel})`);
+                if (fromKeypadOrBoard) setDisplay(`Rimosso ${num}`, false);
             }
         }
 
-        /* =========================================================
-           TASTIERINO RAPIDO (AUTO-CONFERMA A 2 CIFRE)
-           ========================================================= */
-        function handleDigit(d) {
-            if (inputBuffer.length >= 2) inputBuffer = '';
-            inputBuffer += d;
-            setDisplay(inputBuffer, false);
-
-            if (inputBuffer.length === 2) {
-                const val = parseInt(inputBuffer, 10);
-                inputBuffer = '';
-                if (val >= 1 && val <= 90) {
-                    toggleNumber(val, true);
-                } else {
-                    setDisplay('Numero non valido (1-90)', false);
-                    showToast('Inserisci un numero tra 1 e 90');
-                }
-            }
-        }
-
-        function handleConfirmBuffer() {
-            if (!inputBuffer) return;
-            const val = parseInt(inputBuffer, 10);
-            inputBuffer = '';
-            if (val >= 1 && val <= 90) {
-                toggleNumber(val, true);
-            } else {
-                setDisplay('Numero non valido', false);
-            }
-        }
-
-        keypadDigitsEl.querySelectorAll('.btn-digit').forEach(btn => {
-            btn.addEventListener('click', () => handleDigit(btn.dataset.digit));
-        });
-
-        btnConfirm.addEventListener('click', handleConfirmBuffer);
-
-        btnBackspace.addEventListener('click', () => {
-            if (inputBuffer.length > 0) {
-                inputBuffer = inputBuffer.slice(0, -1);
-                setDisplay(inputBuffer, false);
-            }
-        });
-
-        btnUndo.addEventListener('click', () => {
-            if (state.markedOrder.length === 0) {
-                showToast('Nessun numero da annullare');
-                return;
-            }
-            const removed = state.markedOrder.pop();
-            saveState();
-            updateUI();
-            TombolaAudio.playUndo();
-            const info = NUMBER_MAP[removed];
-            const label = info ? `C${info.cardId}` : '—';
-            setDisplay(`Annullato ${removed} (${label})`, false);
-            showToast(`Annullato ${removed}`);
-        });
-
-        btnToggleKeypad.addEventListener('click', () => {
-            keypadCollapsed = !keypadCollapsed;
-            keypadDigitsEl.classList.toggle('collapsed', keypadCollapsed);
-            btnToggleKeypad.textContent = keypadCollapsed ? '▴' : '▾';
-        });
-
-        /* =========================================================
-           MODALI: TABELLONE, ZOOM, RESET, WIN BANNER
-           ========================================================= */
-        function openModal(el) { el.classList.add('open'); }
-        function closeModal(el) { el.classList.remove('open'); }
-
-        openBoardBtn.addEventListener('click', () => openModal(boardModal));
-        closeBoardBtn.addEventListener('click', () => closeModal(boardModal));
-        boardModal.addEventListener('click', (e) => { if (e.target === boardModal) closeModal(boardModal); });
-
-        // Audio toggle & modale prova canzoncine
-        btnAudioToggle.addEventListener('click', () => {
-            state.soundEnabled = !state.soundEnabled;
-            saveState();
-            updateUI();
-            if (state.soundEnabled) {
-                TombolaAudio.unlock();
-                TombolaAudio.playTick();
-                showToast('Audio attivato 🔊');
-            } else {
-                showToast('Audio disattivato 🔇');
-            }
-        });
-
-        openSoundsBtn.addEventListener('click', () => {
-            TombolaAudio.unlock();
-            openModal(soundsModal);
-        });
-        closeSoundsBtn.addEventListener('click', () => closeModal(soundsModal));
-        soundsModal.addEventListener('click', (e) => { if (e.target === soundsModal) closeModal(soundsModal); });
-        soundsModal.querySelectorAll('[data-test-sound]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.testSound;
-                TombolaAudio.unlock();
-                TombolaAudio.playWin(key, true);
-                if (key === 'tombola') launchConfetti();
-            });
-        });
-
-        function openZoomCard(cardId) {
-            currentZoomCardId = cardId;
-            renderZoomCard(cardId);
-            openModal(zoomModal);
-        }
-
-        function renderZoomCard(cardId) {
-            const card = activeCards.find(c => c.id === cardId);
-            if (!card) return;
+        function renderBoardGrid() {
+            const grid = document.getElementById('boardGrid');
+            grid.innerHTML = '';
             const markedSet = new Set(state.markedOrder);
-            const latestNum = state.markedOrder.length > 0
-                ? state.markedOrder[state.markedOrder.length - 1]
-                : null;
-            zoomCardTitle.textContent = `Cartella ${card.id}`;
-            zoomCardGrid.innerHTML = '';
+            const latest = state.markedOrder[state.markedOrder.length - 1];
+            for (let n = 1; n <= 90; n++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'board-num' + (markedSet.has(n) ? ' marked' : '') + (n === latest ? ' latest' : '');
+                btn.textContent = n;
+                btn.addEventListener('click', () => toggleNumber(n, true));
+                grid.appendChild(btn);
+            }
+        }
 
-            let total = 0;
+        function openZoomCard(uid) {
+            const card = activeCards.find(c => c.uid === uid);
+            if (!card) return;
+            document.getElementById('zoomTitle').textContent = `🔍 ${card.label}`;
+            const grid = document.getElementById('zoomGrid');
+            grid.innerHTML = '';
+            const markedSet = new Set(state.markedOrder);
+            const latest = state.markedOrder[state.markedOrder.length - 1];
+
             card.rows.forEach(row => {
                 const rowCols = new Array(9).fill(null);
-                row.forEach(num => {
-                    const col = getDecadeCol(num);
-                    if (rowCols[col] === null) rowCols[col] = num;
-                    else {
-                        const emptyIdx = rowCols.findIndex(v => v === null);
-                        if (emptyIdx !== -1) rowCols[emptyIdx] = num;
-                    }
-                });
-
+                row.forEach(n => { if (n >= 1 && n <= 90) rowCols[getDecadeCol(n)] = n; });
                 rowCols.forEach(num => {
                     const cell = document.createElement('div');
                     if (num === null) {
                         cell.className = 'cell empty';
                     } else {
-                        const isMarked = markedSet.has(num);
-                        const isLatest = num === latestNum;
-                        if (isMarked) total++;
-                        cell.className = `cell num${isMarked ? ' marked' : ''}${isLatest ? ' latest' : ''}`;
+                        cell.className = 'cell num' + (markedSet.has(num) ? ' marked' : '') + (num === latest ? ' latest' : '');
                         cell.textContent = num;
-                        cell.addEventListener('click', () => toggleNumber(num, false));
+                        cell.addEventListener('click', () => {
+                            toggleNumber(num, false);
+                            openZoomCard(uid);
+                        });
                     }
-                    zoomCardGrid.appendChild(cell);
+                    grid.appendChild(cell);
                 });
             });
-
-            zoomCardStats.textContent = `Numeri segnati su questa cartella: ${total} / 15`;
+            document.getElementById('zoomModal').classList.add('open');
         }
 
-        closeZoomBtn.addEventListener('click', () => { closeModal(zoomModal); currentZoomCardId = null; });
-        zoomModal.addEventListener('click', (e) => { if (e.target === zoomModal) { closeModal(zoomModal); currentZoomCardId = null; } });
-
-        openResetBtn.addEventListener('click', () => openModal(resetModal));
-        closeResetBtn.addEventListener('click', () => closeModal(resetModal));
-        cancelResetBtn.addEventListener('click', () => closeModal(resetModal));
-        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeModal(resetModal); });
-        confirmResetBtn.addEventListener('click', () => {
-            state.markedOrder = [];
-            state.claimedPrizes = {};
-            inputBuffer = '';
-            saveState();
-            updateUI();
-            setDisplay('', false);
-            closeModal(resetModal);
-            winBanner.classList.remove('open');
-            showToast('Partita azzerata!');
-        });
-
-        btnCloseWin.addEventListener('click', () => winBanner.classList.remove('open'));
-        btnClaimWin.addEventListener('click', () => {
-            if (activeWinPrizeKey) {
-                state.claimedPrizes[activeWinPrizeKey] = true;
-                saveState();
-                updateUI();
-            }
-            winBanner.classList.remove('open');
-        });
+        function renderMiniPreview(containerId, cards, dupSet = new Set()) {
+            const wrap = document.getElementById(containerId);
+            wrap.innerHTML = '';
+            cards.forEach((card, idx) => {
+                const el = document.createElement('div');
+                el.className = 'mini-card';
+                el.innerHTML = `<div class="mini-card-title">Cartella ${card.id || idx + 1}</div>`;
+                const grid = document.createElement('div');
+                grid.className = 'mini-card-grid';
+                card.rows.forEach(row => {
+                    const rowCols = new Array(9).fill(null);
+                    row.forEach(n => { if (n >= 1 && n <= 90) rowCols[getDecadeCol(n)] = n; });
+                    rowCols.forEach(num => {
+                        const c = document.createElement('div');
+                        c.className = 'mini-cell' + (num === null ? ' empty' : (dupSet.has(num) ? ' dup' : ''));
+                        c.textContent = num === null ? '' : num;
+                        grid.appendChild(c);
+                    });
+                });
+                el.appendChild(grid);
+                wrap.appendChild(el);
+            });
+        }
 
         /* =========================================================
-           MODALE SERIE & SCANNER FOTO GEMINI AI
+           FLUSSO A STEP PER LA SCHEDA FOTO
            ========================================================= */
-        function switchSeriesTab(tab) {
-            const isScan = tab === 'scan';
-            tabScanBtn.classList.toggle('active', isScan);
-            tabSavedBtn.classList.toggle('active', !isScan);
-            panelScan.classList.toggle('hidden', !isScan);
-            panelSaved.classList.toggle('hidden', isScan);
-            if (!isScan) renderSavedSeriesList();
+        function setScanStep(step) {
+            document.getElementById('scanStepPick').classList.toggle('hidden', step !== 'pick');
+            document.getElementById('scanStepPaste').classList.toggle('hidden', step !== 'paste');
+            document.getElementById('scanStepPreview').classList.toggle('hidden', step !== 'preview');
+            document.getElementById('scanStepLoading').classList.toggle('hidden', step !== 'loading');
+            document.getElementById('scanStepResult').classList.toggle('hidden', step !== 'result');
+            document.getElementById('scanStatus').classList.add('hidden');
         }
 
-        openSeriesBtn.addEventListener('click', () => {
-            savedCountBadge.textContent = savedSeries.length;
-            renderSavedSeriesList();
-            openModal(seriesModal);
-        });
-        closeSeriesBtn.addEventListener('click', () => closeModal(seriesModal));
-        seriesModal.addEventListener('click', (e) => { if (e.target === seriesModal) closeModal(seriesModal); });
-        tabScanBtn.addEventListener('click', () => switchSeriesTab('scan'));
-        tabSavedBtn.addEventListener('click', () => switchSeriesTab('saved'));
-
-        function activateSeries(seriesId) {
-            const found = savedSeries.find(s => s.id === seriesId);
-            if (!found) return;
-            activeSeriesId = found.id;
-            activeCards = found.cards;
-            rebuildNumberMap();
-            saveSeriesStorage();
-            buildCardsDOM();
-            updateUI();
-            closeModal(seriesModal);
-            showToast(`Serie attiva: ${found.name}`);
-        }
-
-        function deleteCustomSeries(seriesId) {
-            savedSeries = savedSeries.filter(s => s.id !== seriesId || s.isDefault);
-            if (activeSeriesId === seriesId) {
-                activateSeries('default');
-            } else {
-                saveSeriesStorage();
-                savedCountBadge.textContent = savedSeries.length;
-                renderSavedSeriesList();
-            }
-            showToast('Serie eliminata');
+        function showScanError(msg) {
+            const el = document.getElementById('scanStatus');
+            el.textContent = msg;
+            el.classList.remove('hidden');
         }
 
         function renderSavedSeriesList() {
-            savedCountBadge.textContent = savedSeries.length;
-            savedSeriesList.innerHTML = '';
-            savedSeries.forEach(s => {
-                const isActive = s.id === activeSeriesId;
+            document.getElementById('savedCount').textContent = savedSeries.length;
+            const totalCards = activeCards.length;
+            document.getElementById('deckSummaryText').textContent =
+                `${activeSeriesIds.length} grupp${activeSeriesIds.length === 1 ? 'o' : 'i'} · ${totalCards}/${MAX_CARDS_LIMIT} cartelle`;
+
+            const list = document.getElementById('savedList');
+            list.innerHTML = '';
+            savedSeries.forEach((s, idx) => {
+                const isActive = activeSeriesIds.includes(s.id);
+                const dotColor = s.color || OWNER_PALETTE[idx % OWNER_PALETTE.length];
                 const item = document.createElement('div');
-                item.className = `saved-item${isActive ? ' active' : ''}`;
-
-                const meta = document.createElement('div');
-                meta.className = 'saved-meta';
-                meta.innerHTML = `
-                    <div class="saved-name">
-                        <span>${s.name}</span>
-                        ${isActive ? '<span class="active-tag">ATTIVA</span>' : ''}
+                item.className = 'saved-item' + (isActive ? ' active' : '');
+                item.innerHTML = `
+                    <input type="checkbox" class="saved-check" ${isActive ? 'checked' : ''} data-toggle="${s.id}" aria-label="Attiva">
+                    <span class="card-owner-dot" style="background:${dotColor};width:9px;height:9px;"></span>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</div>
+                        <div style="font-size:10px;color:#71717a;">${s.cards.length} cartell${s.cards.length === 1 ? 'a' : 'e'}${isActive ? ' · Nel mazzo' : ''}</div>
                     </div>
-                    <div class="saved-sub">${s.cards.length} cartelle</div>
+                    <div style="display:flex;gap:4px;">
+                        ${s.id !== 'default' ? `<button type="button" class="btn-secondary" data-del="${s.id}" style="padding:5px 8px;color:#991b1b;">🗑</button>` : ''}
+                    </div>
                 `;
-
-                const actions = document.createElement('div');
-                actions.className = 'saved-actions';
-
-                if (!isActive) {
-                    const useBtn = document.createElement('button');
-                    useBtn.type = 'button';
-                    useBtn.className = 'btn-primary';
-                    useBtn.style.padding = '6px 12px';
-                    useBtn.textContent = 'Usa';
-                    useBtn.addEventListener('click', () => activateSeries(s.id));
-                    actions.appendChild(useBtn);
-                }
-
-                if (!s.isDefault) {
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.className = 'btn-danger';
-                    delBtn.style.padding = '6px 10px';
-                    delBtn.textContent = '🗑️';
-                    delBtn.title = 'Elimina serie';
-                    delBtn.addEventListener('click', () => deleteCustomSeries(s.id));
-                    actions.appendChild(delBtn);
-                }
-
-                item.appendChild(meta);
-                item.appendChild(actions);
-                savedSeriesList.appendChild(item);
-            });
-        }
-
-        btnTakePhoto.addEventListener('click', () => cameraInput.click());
-        btnPickGallery.addEventListener('click', () => galleryInput.click());
-        cameraInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
-        galleryInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
-
-        mode6Btn.addEventListener('click', () => {
-            scanCardMode = '6';
-            mode6Btn.classList.add('active');
-            mode1Btn.classList.remove('active');
-        });
-
-        mode1Btn.addEventListener('click', () => {
-            scanCardMode = '1';
-            mode1Btn.classList.add('active');
-            mode6Btn.classList.remove('active');
-        });
-
-        btnManualSeries.addEventListener('click', () => {
-            aiErrorBox.classList.add('hidden');
-            pasteWrap.classList.add('hidden');
-            const count = scanCardMode === '1' ? 1 : 6;
-            draftScannedCards = Array.from({ length: count }, (_, idx) => ({
-                id: idx + 1,
-                rows: [
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0]
-                ]
-            }));
-            selectedDraftCell = { cIdx: 0, rIdx: 0, nIdx: 0 };
-            const now = new Date();
-            const dd = String(now.getDate()).padStart(2, '0');
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            newSeriesNameInput.value = `Serie Manuale ${dd}/${mm}`;
-            renderEditableDraft();
-            verifyWrap.classList.remove('hidden');
-            verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-
-        btnPasteSeries.addEventListener('click', () => {
-            aiErrorBox.classList.add('hidden');
-            pasteWrap.classList.toggle('hidden');
-            if (!pasteWrap.classList.contains('hidden')) {
-                pasteNumbersInput.focus();
-            }
-        });
-
-        btnParsePasted.addEventListener('click', () => {
-            aiErrorBox.classList.add('hidden');
-            const raw = pasteNumbersInput.value || '';
-            // Rimuove eventuali prefissi tipo "Cartella 1:" o "Riga 2:" prima di estrarre i numeri
-            const cleaned = raw.replace(/(?:cartella|scheda|riga)\s*\d+\s*[:.)-]*/gi, ' ');
-            const matches = cleaned.match(/\d+/g) || [];
-            const nums = matches
-                .map(s => parseInt(s, 10))
-                .filter(n => Number.isInteger(n) && n >= 1 && n <= 90);
-
-            if (nums.length < 15) {
-                aiErrorBox.textContent = `Trovati solo ${nums.length} numeri validi (1–90). Servono almeno 15 numeri per 1 cartella o 90 per 6 cartelle.`;
-                aiErrorBox.classList.remove('hidden');
-                return;
-            }
-
-            const cardCount = Math.min(6, Math.max(1, Math.ceil(nums.length / 15)));
-            const cards = [];
-            let ptr = 0;
-            for (let c = 0; c < cardCount; c++) {
-                const rows = [];
-                for (let r = 0; r < 3; r++) {
-                    const row = [];
-                    for (let k = 0; k < 5; k++) {
-                        row.push(ptr < nums.length ? nums[ptr++] : 0);
-                    }
-                    rows.push(row);
-                }
-                cards.push({ id: c + 1, rows });
-            }
-
-            draftScannedCards = cards;
-            selectedDraftCell = null;
-            const now = new Date();
-            const dd = String(now.getDate()).padStart(2, '0');
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            newSeriesNameInput.value = `Serie Importata ${dd}/${mm}`;
-            pasteWrap.classList.add('hidden');
-            renderEditableDraft();
-            verifyWrap.classList.remove('hidden');
-            verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-
-        function handleImageFile(file) {
-            if (!file) return;
-            aiErrorBox.classList.add('hidden');
-            verifyWrap.classList.add('hidden');
-            pasteWrap.classList.add('hidden');
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    // Comprime e ridimensiona a max 1600px per invio rapido su Vercel (< 400KB)
-                    const MAX_DIM = 1600;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > MAX_DIM || h > MAX_DIM) {
-                        if (w > h) {
-                            h = Math.round((h * MAX_DIM) / w);
-                            w = MAX_DIM;
-                        } else {
-                            w = Math.round((w * MAX_DIM) / h);
-                            h = MAX_DIM;
-                        }
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                    selectedPhotoBase64 = dataUrl.split(',')[1];
-                    photoPreviewImg.src = dataUrl;
-                    photoPreviewWrap.classList.remove('hidden');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        btnAnalyzeAI.addEventListener('click', async () => {
-            if (!selectedPhotoBase64) return;
-            aiErrorBox.classList.add('hidden');
-            verifyWrap.classList.add('hidden');
-            aiLoadingWrap.classList.remove('hidden');
-            ocrStatusTitle.textContent = 'Analisi con Gemini AI in corso...';
-            ocrStatusSub.textContent = 'Lettura precisa delle cartelle';
-            btnAnalyzeAI.disabled = true;
-
-            try {
-                const response = await fetch('/api/scan', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        imageBase64: selectedPhotoBase64,
-                        mimeType: 'image/jpeg',
-                        cardCount: scanCardMode
-                    })
-                });
-
-                const rawText = await response.text();
-                let data = {};
-                try {
-                    data = JSON.parse(rawText);
-                } catch (e) {
-                    throw new Error('Endpoint /api/scan non trovato. Pubblica l\'app su Vercel (con api/scan.js) oppure usa "📋 Incolla Numeri".');
-                }
-
-                if (!response.ok) {
-                    throw new Error(data.error || `Errore server (${response.status})`);
-                }
-
-                if (!Array.isArray(data.cards) || data.cards.length === 0) {
-                    throw new Error('Nessuna cartella riconosciuta. Riprova con una foto più nitida.');
-                }
-
-                draftScannedCards = data.cards;
-                selectedDraftCell = null;
-
-                const now = new Date();
-                const dd = String(now.getDate()).padStart(2, '0');
-                const mm = String(now.getMonth() + 1).padStart(2, '0');
-                const hh = String(now.getHours()).padStart(2, '0');
-                const min = String(now.getMinutes()).padStart(2, '0');
-                newSeriesNameInput.value = `Serie ${dd}/${mm} ${hh}:${min}`;
-
-                renderEditableDraft();
-                verifyWrap.classList.remove('hidden');
-                verifyWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } catch (err) {
-                aiErrorBox.textContent = `Scansione non riuscita: ${err.message}`;
-                aiErrorBox.classList.remove('hidden');
-            } finally {
-                aiLoadingWrap.classList.add('hidden');
-                btnAnalyzeAI.disabled = false;
-            }
-        });
-
-        function fillNextDraftSlot(num) {
-            const counts = {};
-            draftScannedCards.forEach(c => c.rows.forEach(r => r.forEach(n => {
-                if (Number.isInteger(n) && n >= 1 && n <= 90) counts[n] = (counts[n] || 0) + 1;
-            })));
-
-            // Se l'utente ha selezionato una casella, usa quella
-            if (selectedDraftCell) {
-                const { cIdx, rIdx, nIdx } = selectedDraftCell;
-                if (draftScannedCards[cIdx] && draftScannedCards[cIdx].rows[rIdx]) {
-                    draftScannedCards[cIdx].rows[rIdx][nIdx] = num;
-                    selectedDraftCell = null;
-                    renderEditableDraft();
-                    return;
-                }
-            }
-
-            // Altrimenti riempi la prima casella vuota o duplicata
-            for (let c = 0; c < draftScannedCards.length; c++) {
-                for (let r = 0; r < 3; r++) {
-                    for (let k = 0; k < 5; k++) {
-                        const v = draftScannedCards[c].rows[r][k];
-                        if (!Number.isInteger(v) || v < 1 || v > 90 || counts[v] > 1) {
-                            draftScannedCards[c].rows[r][k] = num;
-                            renderEditableDraft();
+                item.querySelector('[data-toggle]').addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        if (activeCards.length + s.cards.length > MAX_CARDS_LIMIT) {
+                            e.target.checked = false;
+                            showToast(`Limite massimo di ${MAX_CARDS_LIMIT} cartelle raggiunto`);
                             return;
                         }
-                    }
-                }
-            }
-        }
-
-        function renderEditableDraft() {
-            const counts = {};
-            draftScannedCards.forEach(card => {
-                card.rows.forEach(row => {
-                    row.forEach(n => {
-                        if (Number.isInteger(n) && n >= 1 && n <= 90) {
-                            counts[n] = (counts[n] || 0) + 1;
+                        if (!activeSeriesIds.includes(s.id)) activeSeriesIds.push(s.id);
+                    } else {
+                        if (activeSeriesIds.length <= 1) {
+                            e.target.checked = true;
+                            showToast('Almeno una serie deve restare attiva');
+                            return;
                         }
-                    });
+                        activeSeriesIds = activeSeriesIds.filter(x => x !== s.id);
+                    }
+                    rebuildActiveDeck();
+                    buildCardsDOM();
+                    saveState();
+                    updateUI();
+                    renderSavedSeriesList();
                 });
-            });
-
-            const duplicates = Object.keys(counts).map(Number).filter(n => counts[n] > 1).sort((a, b) => a - b);
-            const missing = [];
-            if (draftScannedCards.length === 6) {
-                for (let i = 1; i <= 90; i++) {
-                    if (!counts[i]) missing.push(i);
-                }
-            }
-
-            if (duplicates.length === 0 && missing.length === 0) {
-                integrityReport.className = 'integrity-box ok';
-                integrityReport.textContent = draftScannedCards.length === 6
-                    ? '✅ Perfetto! Tutti i 90 numeri (1–90) sono presenti senza duplicati.'
-                    : `✅ Perfetto! ${draftScannedCards.length} cartelle valide senza duplicati.`;
-            } else {
-                integrityReport.className = 'integrity-box warn';
-                integrityReport.innerHTML = '';
-                if (duplicates.length > 0) {
-                    const dupDiv = document.createElement('div');
-                    dupDiv.style.color = '#b91c1c';
-                    dupDiv.textContent = `⚠️ Duplicati: ${duplicates.join(', ')}`;
-                    integrityReport.appendChild(dupDiv);
-                }
-                if (missing.length > 0) {
-                    const missTitle = document.createElement('div');
-                    missTitle.style.color = '#c2410c';
-                    missTitle.textContent = `🔸 Mancanti (${missing.length}) — tocca un numero per inserirlo subito:`;
-                    integrityReport.appendChild(missTitle);
-
-                    const chipsWrap = document.createElement('div');
-                    chipsWrap.className = 'missing-chips';
-                    missing.forEach(mNum => {
-                        const chip = document.createElement('button');
-                        chip.type = 'button';
-                        chip.className = 'missing-chip';
-                        chip.textContent = mNum;
-                        chip.addEventListener('click', () => fillNextDraftSlot(mNum));
-                        chipsWrap.appendChild(chip);
-                    });
-                    integrityReport.appendChild(chipsWrap);
-                }
-            }
-
-            editableCardsList.innerHTML = '';
-            draftScannedCards.forEach((card, cIdx) => {
-                const box = document.createElement('div');
-                box.className = 'edit-card-box';
-
-                const title = document.createElement('div');
-                title.className = 'edit-card-title';
-                title.textContent = `Cartella ${cIdx + 1}`;
-                box.appendChild(title);
-
-                card.rows.forEach((row, rIdx) => {
-                    const rDiv = document.createElement('div');
-                    rDiv.className = 'edit-row-grid';
-                    row.forEach((num, nIdx) => {
-                        const isInvalid = !Number.isInteger(num) || num < 1 || num > 90 || counts[num] > 1;
-                        const isSelected = selectedDraftCell &&
-                            selectedDraftCell.cIdx === cIdx &&
-                            selectedDraftCell.rIdx === rIdx &&
-                            selectedDraftCell.nIdx === nIdx;
-                        const inp = document.createElement('input');
-                        inp.type = 'number';
-                        inp.min = '1';
-                        inp.max = '90';
-                        inp.value = (Number.isInteger(num) && num >= 1 && num <= 90) ? num : '';
-                        inp.className = `draft-num-input${isInvalid ? ' invalid' : ''}${isSelected ? ' selected' : ''}`;
-                        inp.addEventListener('focus', () => {
-                            selectedDraftCell = { cIdx, rIdx, nIdx };
-                            editableCardsList.querySelectorAll('.draft-num-input.selected').forEach(el => el.classList.remove('selected'));
-                            inp.classList.add('selected');
-                        });
-                        inp.addEventListener('change', (e) => {
-                            const v = parseInt(e.target.value, 10);
-                            draftScannedCards[cIdx].rows[rIdx][nIdx] = Number.isInteger(v) ? v : 0;
-                            renderEditableDraft();
-                        });
-                        rDiv.appendChild(inp);
-                    });
-                    box.appendChild(rDiv);
+                const delBtn = item.querySelector('[data-del]');
+                if (delBtn) delBtn.addEventListener('click', () => {
+                    savedSeries = savedSeries.filter(x => x.id !== s.id);
+                    activeSeriesIds = activeSeriesIds.filter(x => x !== s.id);
+                    if (!activeSeriesIds.length) activeSeriesIds = ['default'];
+                    saveSeriesList();
+                    rebuildActiveDeck();
+                    buildCardsDOM();
+                    saveState();
+                    updateUI();
+                    renderSavedSeriesList();
                 });
-
-                editableCardsList.appendChild(box);
+                list.appendChild(item);
             });
         }
 
-        btnSaveScannedSeries.addEventListener('click', () => {
-            if (draftScannedCards.length === 0) return;
-            const name = (newSeriesNameInput.value || '').trim() || `Serie ${savedSeries.length}`;
-            const cleanedCards = draftScannedCards.map((c, idx) => ({
-                id: idx + 1,
-                rows: c.rows.map(r => [...r].filter(n => Number.isInteger(n) && n >= 1 && n <= 90).sort((a, b) => a - b))
-            }));
-            const newId = 'series_' + Date.now();
-            savedSeries.push({
-                id: newId,
-                name,
-                isDefault: false,
-                cards: cleanedCards
+        function saveAndApplySeries(id, name, cards, addToDeck = false) {
+            const existing = savedSeries.find(s => s.id === id);
+            if (!existing) {
+                const color = OWNER_PALETTE[savedSeries.length % OWNER_PALETTE.length];
+                savedSeries.push({ id, name, color, cards: cards.slice(0, MAX_CARDS_LIMIT) });
+                saveSeriesList();
+            }
+            if (addToDeck) {
+                if (activeCards.length + cards.length > MAX_CARDS_LIMIT) {
+                    showToast(`Limite massimo di ${MAX_CARDS_LIMIT} cartelle: salvata in Salvate`);
+                    renderSavedSeriesList();
+                    return;
+                }
+                if (!activeSeriesIds.includes(id)) activeSeriesIds.push(id);
+            } else {
+                activeSeriesIds = [id];
+            }
+            rebuildActiveDeck();
+            buildCardsDOM();
+            saveState();
+            updateUI();
+            renderSavedSeriesList();
+            document.getElementById('seriesModal').classList.remove('open');
+            showToast(addToDeck ? `Aggiunta al mazzo: ${name}` : `Attiva: ${name}`);
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 1600;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const ratio = Math.min(maxDim / width, maxDim / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
             });
-            activateSeries(newId);
-        });
+        }
 
         /* =========================================================
-           SUPPORTO TASTIERA FISICA (DESKTOP)
+           COLLEGAMENTO EVENTI
            ========================================================= */
-        document.addEventListener('keydown', (e) => {
-            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
-                if (e.key === 'Escape') closeModal(seriesModal);
-                return;
+        function bindEvents() {
+            document.querySelectorAll('.btn-digit').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    TombolaAudio.unlock();
+                    const d = btn.dataset.digit;
+                    if (digitBuffer.length >= 2) digitBuffer = '';
+                    digitBuffer += d;
+                    if (digitBuffer.length === 2) {
+                        const val = parseInt(digitBuffer, 10);
+                        digitBuffer = '';
+                        if (val >= 1 && val <= 90) toggleNumber(val, true);
+                        else setDisplay(`Numero non valido (${val})`, false);
+                    } else {
+                        setDisplay(`Digitato: ${digitBuffer}_`, false, true);
+                    }
+                });
+            });
+
+            document.getElementById('kpConfirmBtn').addEventListener('click', () => {
+                if (!digitBuffer) return;
+                const val = parseInt(digitBuffer, 10);
+                digitBuffer = '';
+                if (val >= 1 && val <= 90) toggleNumber(val, true);
+            });
+
+            document.getElementById('kpBackspaceBtn').addEventListener('click', () => {
+                digitBuffer = digitBuffer.slice(0, -1);
+                setDisplay(digitBuffer ? `Digitato: ${digitBuffer}_` : 'Digita numero (1–90)', false, !!digitBuffer);
+            });
+
+            document.getElementById('kpUndoBtn').addEventListener('click', () => {
+                if (!state.markedOrder.length) return showToast('Nessun numero da annullare');
+                const removed = state.markedOrder.pop();
+                saveState();
+                updateUI();
+                setDisplay(`Annullato ${removed}`, false);
+            });
+
+            document.getElementById('kpToggleBtn').addEventListener('click', () => {
+                keypadCollapsed = !keypadCollapsed;
+                document.getElementById('keypadGrid').classList.toggle('collapsed', keypadCollapsed);
+                document.getElementById('kpToggleBtn').textContent = keypadCollapsed ? '▴' : '▾';
+            });
+
+            document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                state.soundEnabled = !state.soundEnabled;
+                saveState();
+                updateUI();
+                showToast(state.soundEnabled ? 'Audio attivato' : 'Audio silenziato');
+            });
+
+            const openModal = (id) => document.getElementById(id).classList.add('open');
+            const closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+            document.getElementById('openBoardBtn').addEventListener('click', () => { renderBoardGrid(); openModal('boardModal'); });
+            document.getElementById('closeBoardBtn').addEventListener('click', () => closeModal('boardModal'));
+            document.getElementById('closeZoomBtn').addEventListener('click', () => closeModal('zoomModal'));
+
+            document.getElementById('openSoundTestBtn').addEventListener('click', () => openModal('soundTestModal'));
+            document.getElementById('closeSoundTestBtn').addEventListener('click', () => closeModal('soundTestModal'));
+            document.querySelectorAll('[data-test-sound]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.testSound;
+                    TombolaAudio.unlock();
+                    TombolaAudio.playWin(key, true);
+                    if (key === 'tombola') launchConfetti();
+                });
+            });
+
+            document.getElementById('openResetBtn').addEventListener('click', () => openModal('resetModal'));
+            document.getElementById('closeResetBtn').addEventListener('click', () => closeModal('resetModal'));
+            document.getElementById('cancelResetBtn').addEventListener('click', () => closeModal('resetModal'));
+            document.getElementById('confirmResetBtn').addEventListener('click', () => {
+                state.markedOrder = [];
+                state.claimedPrizes = {};
+                digitBuffer = '';
+                saveState();
+                updateUI();
+                setDisplay('Digita numero (1–90)', false);
+                closeModal('resetModal');
+                showToast('Nuova partita avviata!');
+            });
+
+            document.getElementById('openSeriesBtn').addEventListener('click', () => {
+                renderSavedSeriesList();
+                openModal('seriesModal');
+            });
+            document.getElementById('closeSeriesBtn').addEventListener('click', () => closeModal('seriesModal'));
+
+            const switchTab = (tab) => {
+                document.getElementById('tabScan').classList.toggle('active', tab === 'scan');
+                document.getElementById('tabGenerate').classList.toggle('active', tab === 'gen');
+                document.getElementById('tabSaved').classList.toggle('active', tab === 'saved');
+                document.getElementById('panelScan').classList.toggle('hidden', tab !== 'scan');
+                document.getElementById('panelGenerate').classList.toggle('hidden', tab !== 'gen');
+                document.getElementById('panelSaved').classList.toggle('hidden', tab !== 'saved');
+            };
+            document.getElementById('tabScan').addEventListener('click', () => switchTab('scan'));
+            document.getElementById('tabGenerate').addEventListener('click', () => switchTab('gen'));
+            document.getElementById('tabSaved').addEventListener('click', () => { renderSavedSeriesList(); switchTab('saved'); });
+
+            // Scansione Foto a Step (libera 1..18)
+            const cameraInput = document.getElementById('cameraInput');
+            const galleryInput = document.getElementById('galleryInput');
+            document.getElementById('btnTakePhoto').addEventListener('click', () => cameraInput.click());
+            document.getElementById('btnGallery').addEventListener('click', () => galleryInput.click());
+
+            document.getElementById('btnPasteToggle').addEventListener('click', () => setScanStep('paste'));
+            document.getElementById('btnBackFromPaste').addEventListener('click', () => setScanStep('pick'));
+            document.getElementById('btnRetakePhoto').addEventListener('click', () => setScanStep('pick'));
+            document.getElementById('btnBackFromResult').addEventListener('click', () => setScanStep('pick'));
+
+            function showScanResult(cards) {
+                pendingScanCards = cards.slice(0, MAX_CARDS_LIMIT);
+                const dups = findDuplicateNumbers(pendingScanCards);
+                const warnEl = document.getElementById('scanWarningBox');
+                if (dups.size > 0 && pendingScanCards.length === 6) {
+                    warnEl.textContent = `⚠️ Attenzione: trovati numeri duplicati (${[...dups].sort((a,b)=>a-b).join(', ')}). Evidenziati in giallo nell'anteprima.`;
+                    warnEl.classList.remove('hidden');
+                } else {
+                    warnEl.classList.add('hidden');
+                }
+                document.getElementById('scanResultTitle').textContent = `${pendingScanCards.length} Cartell${pendingScanCards.length === 1 ? 'a' : 'e'} Riconosciut${pendingScanCards.length === 1 ? 'a' : 'e'}`;
+                renderMiniPreview('scanMiniPreview', pendingScanCards, dups);
+                setScanStep('result');
             }
-            if (e.key === 'Escape') {
-                closeModal(boardModal);
-                closeModal(zoomModal);
-                closeModal(resetModal);
-                closeModal(seriesModal);
-                closeModal(soundsModal);
-                winBanner.classList.remove('open');
-                return;
-            }
-            if (e.key >= '0' && e.key <= '9') {
-                handleDigit(e.key);
-            } else if (e.key === 'Enter') {
-                handleConfirmBuffer();
-            } else if (e.key === 'Backspace') {
-                if (inputBuffer.length > 0) {
-                    inputBuffer = inputBuffer.slice(0, -1);
-                    setDisplay(inputBuffer, false);
+
+            document.getElementById('btnParsePaste').addEventListener('click', () => {
+                const raw = document.getElementById('pasteInput').value.trim();
+                try {
+                    let cards = null;
+                    if (raw.startsWith('{') || raw.startsWith('[')) {
+                        const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+                        cards = Array.isArray(parsed) ? parsed : parsed.cards;
+                    } else {
+                        const nums = (raw.match(/\b([1-9]|[1-8][0-9]|90)\b/g) || []).map(Number);
+                        if (nums.length >= 15) {
+                            cards = [];
+                            for (let c = 0; c < Math.min(MAX_CARDS_LIMIT, Math.floor(nums.length / 15)); c++) {
+                                const base = c * 15;
+                                cards.push({
+                                    id: c + 1,
+                                    rows: [nums.slice(base, base + 5), nums.slice(base + 5, base + 10), nums.slice(base + 10, base + 15)]
+                                });
+                            }
+                        }
+                    }
+                    if (!cards || !cards.length) throw new Error('Servono almeno 15 numeri validi (1–90).');
+                    showScanResult(cards);
+                } catch (err) {
+                    showScanError(err.message);
+                }
+            });
+
+            async function handleImagePicked(file) {
+                if (!file) return;
+                try {
+                    const comp = await compressImageFile(file);
+                    currentScanBase64 = comp.base64;
+                    currentScanMime = comp.mimeType;
+                    document.getElementById('scanPreviewImg').src = comp.dataUrl;
+                    setScanStep('preview');
+                } catch (e) {
+                    showScanError('Impossibile leggere la foto selezionata.');
                 }
             }
-        });
+            cameraInput.addEventListener('change', (e) => handleImagePicked(e.target.files[0]));
+            galleryInput.addEventListener('change', (e) => handleImagePicked(e.target.files[0]));
+
+            document.getElementById('btnAnalyzeAI').addEventListener('click', async () => {
+                if (!currentScanBase64) return;
+                setScanStep('loading');
+                try {
+                    const resp = await fetch('/api/scan', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            imageBase64: currentScanBase64,
+                            mimeType: currentScanMime,
+                            maxCards: MAX_CARDS_LIMIT
+                        })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) throw new Error(data.error || `Errore ${resp.status}`);
+                    showScanResult(data.cards);
+                } catch (err) {
+                    setScanStep('preview');
+                    showScanError(`Scansione non riuscita: ${err.message}`);
+                }
+            });
+
+            document.getElementById('btnSaveScanSeries').addEventListener('click', () => {
+                if (!pendingScanCards) return;
+                const name = document.getElementById('scanSeriesName').value.trim() || `Foto ${savedSeries.length}`;
+                saveAndApplySeries(`scan_${Date.now()}`, name, pendingScanCards, false);
+                setScanStep('pick');
+            });
+
+            document.getElementById('btnAddScanToDeck').addEventListener('click', () => {
+                if (!pendingScanCards) return;
+                const name = document.getElementById('scanSeriesName').value.trim() || `Spaiata ${savedSeries.length}`;
+                saveAndApplySeries(`scan_${Date.now()}`, name, pendingScanCards, true);
+                setScanStep('pick');
+            });
+
+            // Generatore Deterministico
+            document.getElementById('btnRunGenerator').addEventListener('click', () => {
+                const segno = document.getElementById('genSegno').value;
+                const colore = document.getElementById('genColore').value;
+                const giorno = document.getElementById('genGiorno').value || '1';
+                const iniziale = (document.getElementById('genIniziale').value || 'A').charAt(0);
+                const res = generaSerieTombola({ segno, colore, giorno, iniziale });
+
+                const cards = res.serie.map((grid, idx) => ({
+                    id: idx + 1,
+                    rows: grid.map(r => r.filter(n => n !== null))
+                }));
+                pendingGenResult = { ...res, cards, label: `${segno} ${colore} ${giorno}${iniziale.toUpperCase()}` };
+                document.getElementById('genMeta').textContent = `Chiave: ${res.chiave} · Seed: ${res.seed}`;
+                renderMiniPreview('genMiniPreview', cards);
+                document.getElementById('genResultBox').classList.remove('hidden');
+            });
+
+            document.getElementById('btnShareGen').addEventListener('click', () => {
+                if (!pendingGenResult) return;
+                const text = `Tombola Napoletana — Usa la mia stessa serie su ${location.origin}\nChiave: ${pendingGenResult.chiave}`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Serie Tombola', text }).catch(() => {});
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => showToast('Serie copiata!')).catch(() => {});
+                }
+            });
+
+            document.getElementById('btnSaveGenSeries').addEventListener('click', () => {
+                if (!pendingGenResult) return;
+                saveAndApplySeries(`gen_${pendingGenResult.seed}`, pendingGenResult.label, pendingGenResult.cards, false);
+            });
+
+            document.getElementById('btnAddGenToDeck').addEventListener('click', () => {
+                if (!pendingGenResult) return;
+                saveAndApplySeries(`gen_${pendingGenResult.seed}`, pendingGenResult.label, pendingGenResult.cards, true);
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+                if (e.key >= '0' && e.key <= '9') {
+                    digitBuffer += e.key;
+                    if (digitBuffer.length === 2) {
+                        const val = parseInt(digitBuffer, 10);
+                        digitBuffer = '';
+                        if (val >= 1 && val <= 90) toggleNumber(val, true);
+                    } else {
+                        setDisplay(`Digitato: ${digitBuffer}_`, false, true);
+                    }
+                } else if (e.key === 'Enter' && digitBuffer) {
+                    const val = parseInt(digitBuffer, 10);
+                    digitBuffer = '';
+                    if (val >= 1 && val <= 90) toggleNumber(val, true);
+                } else if (e.key === 'Backspace') {
+                    digitBuffer = digitBuffer.slice(0, -1);
+                    setDisplay(digitBuffer ? `Digitato: ${digitBuffer}_` : 'Digita numero (1–90)', false, !!digitBuffer);
+                }
+            });
+        }
 
         /* =========================================================
-           AVVIO APPLICAZIONE
+           AVVIO
            ========================================================= */
-        loadStorage();
-        buildPrizesBar();
+        loadAllData();
         buildCardsDOM();
-        buildBoard90DOM();
+        bindEvents();
         updateUI();
     </script>
 </body>
